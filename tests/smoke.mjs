@@ -14,7 +14,7 @@ import { createServer } from '../scripts/serve.mjs';
 import { launchChromium } from '../scripts/playwright.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DIST = path.join(ROOT, 'dist');
+const DIST = process.env.OUT_DIR ? path.resolve(process.env.OUT_DIR) : path.join(ROOT, 'dist');
 const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'site.json'), 'utf8'));
 const LANGS = site.languages;
 const DEFAULT = site.defaultLanguage;
