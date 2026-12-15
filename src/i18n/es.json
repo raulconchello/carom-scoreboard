@@ -9,44 +9,44 @@
     "ogLocale": "es_ES"
   },
   "seo": {
-    "title": "Marcador de carambola gratis – billar a tres bandas",
-    "description": "Marcador de billar a tres bandas y carambola gratis para el móvil: carambolas, entradas, serie mayor y promedio. Sin registro, sin instalar nada y funciona sin conexión.",
-    "h1": "Marcador de carambola",
+    "title": "Marcador de billar a tres bandas y carambola gratis",
+    "description": "Marcador de billar a tres bandas gratis para el móvil: entradas, serie mayor y promedio al instante. Sin registro ni anuncios y funciona sin conexión.",
+    "h1": "Marcador de billar a tres bandas",
     "appName": "Marcador de carambola",
     "shortName": "Carambola",
-    "imageAlt": "Marcador de carambola: marcador para el móvil de billar a tres bandas con las bolas blanca, amarilla y roja"
+    "imageAlt": "Marcador de carambola: marcador gratis de billar a tres bandas en el móvil, con entradas, serie mayor y promedio, y las bolas blanca, amarilla y roja"
   },
   "ui": {
-    "changeTarget": "Cambiar meta",
+    "changeTarget": "Cambiar la meta",
     "targetChip": "Meta",
     "inningChip": "Entrada",
     "undo": "Deshacer",
     "menu": "Ajustes y nueva partida",
     "language": "Idioma",
-    "sub": "Carambola · dos jugadores",
+    "sub": "Billar de carambola · dos jugadores",
     "whiteBall": "Bola blanca",
     "yellowBall": "Bola amarilla",
     "namePlaceholder": "Nombre",
-    "breaks": "Sale",
+    "breaks": "Quién sale",
     "targetLabel": "Meta (carambolas)",
     "otherTarget": "Otra",
-    "customTarget": "Meta personalizada",
+    "customTarget": "Otra meta de carambolas",
     "limitLabel": "Límite de entradas",
     "noLimit": "Sin límite",
     "otherLimit": "Otro",
-    "customLimit": "Límite personalizado",
+    "customLimit": "Otro límite de entradas",
     "equalLabel": "Igualar entradas",
     "yes": "Sí",
     "no": "No",
-    "equalHelp": "Si el que sale llega a la meta, el otro tiene una última entrada para empatar.",
+    "equalHelp": "Si el que sale llega a la meta, el contrario tiene una última entrada para empatar.",
     "apply": "Guardar cambios sin reiniciar",
     "back": "Volver al marcador",
     "history": "Historial",
     "clearHistory": "Borrar historial",
     "rematch": "Revancha",
-    "undoLast": "Deshacer última jugada",
-    "viewBoard": "Ver marcador",
-    "privacy": "Sin cookies. Los nombres y los marcadores se quedan en este dispositivo. Solo contamos visitas y partidas de forma anónima con GoatCounter."
+    "undoLast": "Deshacer la última jugada",
+    "viewBoard": "Ver el marcador",
+    "privacy": "Sin cookies. Los nombres y los resultados se quedan en este dispositivo. Solo contamos visitas y partidas de forma anónima con GoatCounter."
   },
   "js": {
     "playing": "JUEGA",
@@ -61,8 +61,8 @@
     "renameWhite": "Nombre (bola blanca)",
     "renameYellow": "Nombre (bola amarilla)",
     "ties": { "one": "{n} empate", "many": "{n} empates", "other": "{n} empates" },
-    "historyPrefix": "Historial: {tally}",
-    "bannerFinal": "Última entrada de {name} para igualar · necesita {n}",
+    "historyPrefix": "Enfrentamientos: {tally}",
+    "bannerFinal": "Última entrada de {name} · {n} para empatar",
     "bannerLimit": "Última entrada (límite de {limit})",
     "gameOverBtn": "Partida terminada · ver resultado",
     "missBtn": "Fallo · turno de {name}",
@@ -77,65 +77,65 @@
     "player2": "Jugador 2",
     "settings": "Ajustes",
     "newGame": "Nueva partida",
-    "startNew": "Empezar partida nueva",
+    "startNew": "Empezar una partida nueva",
     "start": "Empezar partida",
     "innShort": { "one": "{n} entr.", "many": "{n} entr.", "other": "{n} entr." },
     "errBoth": "Escribe el nombre de los dos jugadores.",
     "errOne": "Falta el nombre de un jugador.",
-    "errSame": "Los dos jugadores necesitan nombres distintos.",
+    "errSame": "Los dos jugadores deben tener nombres distintos.",
     "confirmNew": "¿Empezar una partida nueva? Se perderá el marcador actual.",
     "saved": "Cambios guardados",
     "confirmClear": "¿Borrar todo el historial de partidas?",
     "breaksToast": "Sale {name}",
     "rematchToast": "Revancha · sale {name}",
-    "renameAria": "Cambiar nombre",
+    "renameAria": "Cambiar el nombre",
     "minusAria": "Quitar una carambola",
     "statRun": "Serie",
     "statHigh": "Mayor",
     "statAvg": "Promedio",
     "statInn": "Entradas",
     "plusSmall": "carambola",
-    "seriesHint": "Series por entrada"
+    "seriesHint": "Serie de cada entrada"
   },
   "about": {
-    "title": "Un marcador gratis para billar de carambola",
-    "intro": "El marcador de carambola lleva la cuenta de partidas a tres bandas, a una banda, a la libre y de cualquier otra modalidad de carambola, directamente en el móvil. Déjalo junto a la mesa: un botón grande suma una carambola al jugador que está en la mesa y otro cierra la entrada.",
+    "title": "Un marcador gratis para billar a tres bandas y carambola",
+    "intro": "El marcador de carambola lleva la cuenta de tus partidas de tres bandas, una banda, libre, cuadro o cualquier otra modalidad de billar francés, directamente en tu móvil o celular. Déjalo junto a la mesa: un botón grande suma una carambola al jugador que está en la mesa y otro cierra la entrada cuando falla. Las entradas, la serie mayor y el promedio se calculan solos.",
     "featuresTitle": "Qué incluye",
     "features": [
-      "Un botón grande de +1 para el jugador que está en la mesa y un toque para cerrar la entrada.",
+      "Un botón grande de +1 para el jugador que está en la mesa y un toque para cerrar la entrada cuando falla.",
       "Entradas, serie actual, serie mayor y promedio de los dos jugadores, y la serie de cada entrada.",
-      "Cualquier meta de carambolas, límite de entradas opcional e igualar entradas.",
+      "Partidas a cualquier número de carambolas, límite de entradas opcional e igualar entradas.",
       "Deshacer y corrección de −1 para cada jugador.",
       "Resumen de la partida, revancha e historial de enfrentamientos.",
-      "Mantiene la pantalla encendida, no pierde la partida al recargar y funciona sin conexión."
+      "Mantiene la pantalla encendida, no pierde la partida al recargar y funciona sin conexión. Sin registro ni anuncios."
     ],
     "howTitle": "Cómo se usa",
     "how": [
-      "Escribe el nombre de los dos jugadores y elige quién sale, la meta y, si quieres, un límite de entradas.",
-      "Pulsa «+1 carambola» cada vez que el jugador que está en la mesa haga carambola.",
-      "Cuando falle, pulsa «Fallo»: se cierra la entrada y pasa a jugar el contrario.",
-      "Cuando un jugador llega a la meta (o se acaban las entradas) verás el resumen de la partida y podrás jugar la revancha."
+      "Escribe el nombre de los dos jugadores y elige quién sale, a cuántas carambolas se juega y, si quieres, un límite de entradas.",
+      "Toca «+1 carambola» cada vez que el jugador que está en la mesa haga carambola.",
+      "Cuando falle, toca «Fallo»: se cierra la entrada y pasa a la mesa el contrario.",
+      "Cuando un jugador llega a la meta (o se agotan las entradas) verás el resumen de la partida y podrás jugar la revancha."
     ],
     "faqTitle": "Preguntas frecuentes",
     "faq": [
       {
-        "q": "¿Cómo se cuentan los puntos en carambola?",
-        "a": "Cada carambola vale un punto. El jugador sigue tirando hasta que falla; ese turno en la mesa es una entrada, y las carambolas que hace en ella son su serie. El promedio es carambolas entre entradas, y la serie mayor es la mejor serie de la partida."
+        "q": "¿Cómo se cuentan los puntos en el billar a tres bandas?",
+        "a": "Cada carambola vale un punto. El jugador sigue tirando hasta que falla; ese turno en la mesa es una entrada, y las carambolas seguidas que hace en ella son su serie (o tacada). El promedio es carambolas entre entradas, y la serie mayor es la mejor serie de la partida."
       },
       {
-        "q": "¿Qué es igualar entradas?",
-        "a": "Con igualar entradas activado, si el jugador que salió llega a la meta, el contrario todavía tiene una última entrada, para que los dos jueguen las mismas entradas. Si también llega a la meta, la partida acaba en empate."
+        "q": "¿Qué es igualar entradas o contrasalida?",
+        "a": "Con igualar entradas activado, si el jugador que salió llega a la meta, el contrario todavía tiene una última entrada (la contrasalida), para que los dos jueguen las mismas entradas. Si también llega a la meta, la partida acaba en empate."
       },
       {
-        "q": "¿Qué modalidades puedo anotar?",
-        "a": "Tres bandas, una banda, libre, cuadro y cualquier otra modalidad de carambola para dos jugadores que se cuente por carambolas y entradas."
+        "q": "¿Sirve para una banda, libre o cuadro?",
+        "a": "Sí. Sirve para tres bandas, una banda, libre, cuadro y cualquier otra modalidad de carambola para dos jugadores que se cuente por carambolas y entradas."
       },
       {
-        "q": "¿Es gratis? ¿Hay que registrarse?",
-        "a": "Es totalmente gratis, sin registro y sin anuncios. No hay que instalar nada: funciona en el navegador, también sin conexión. Puedes añadirlo a la pantalla de inicio para usarlo como una app."
+        "q": "¿Es gratis? ¿Hay que descargar algo o registrarse?",
+        "a": "Es totalmente gratis, sin registro y sin anuncios. No hay que descargar nada: funciona en el navegador, también sin conexión. Puedes añadirlo a la pantalla de inicio para usarlo como una app."
       },
       {
-        "q": "¿Dónde se guardan los nombres y los marcadores?",
+        "q": "¿Dónde se guardan los nombres y los resultados?",
         "a": "Solo en tu dispositivo, en el almacenamiento local del navegador. No se envía nada a ningún servidor y la partida no se pierde al recargar. Solo contamos visitas y partidas de forma anónima, sin cookies."
       }
     ],

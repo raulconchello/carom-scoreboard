@@ -9,12 +9,12 @@
     "ogLocale": "it_IT"
   },
   "seo": {
-    "title": "Segnapunti carambola gratis – biliardo a tre sponde",
-    "description": "Segnapunti gratuito per il biliardo a carambola sullo smartphone: tre sponde, una sponda e libera, con riprese, serie massima e media. Senza registrazione, anche offline.",
-    "h1": "Segnapunti per biliardo a carambola",
+    "title": "Segnapunti gratis per biliardo a tre sponde e carambola",
+    "description": "Segnapunti gratis per biliardo a tre sponde e carambola sullo smartphone: riprese, media e miglior serie in automatico. Senza registrazione, anche offline.",
+    "h1": "Segnapunti per carambola e tre sponde",
     "appName": "Segnapunti carambola",
     "shortName": "Carambola",
-    "imageAlt": "Segnapunti carambola: tabellone sullo smartphone per il biliardo a tre sponde con le biglie bianca, gialla e rossa"
+    "imageAlt": "Segnapunti carambola: segnapunti gratuito per il biliardo a tre sponde sullo smartphone, con riprese, miglior serie e media, e le bilie bianca, gialla e rossa"
   },
   "ui": {
     "changeTarget": "Cambia obiettivo",
@@ -23,9 +23,9 @@
     "undo": "Annulla",
     "menu": "Impostazioni e nuova partita",
     "language": "Lingua",
-    "sub": "Carambola · due giocatori",
-    "whiteBall": "Biglia bianca",
-    "yellowBall": "Biglia gialla",
+    "sub": "Biliardo a carambola · due giocatori",
+    "whiteBall": "Bilia bianca",
+    "yellowBall": "Bilia gialla",
     "namePlaceholder": "Nome",
     "breaks": "Chi inizia",
     "targetLabel": "Obiettivo (punti)",
@@ -34,7 +34,7 @@
     "limitLabel": "Limite di riprese",
     "noLimit": "Senza limite",
     "otherLimit": "Altro",
-    "customLimit": "Limite di riprese personalizzato",
+    "customLimit": "Altro limite di riprese",
     "equalLabel": "Parità di riprese",
     "yes": "Sì",
     "no": "No",
@@ -58,11 +58,11 @@
     "undoPlus": "Annullato: +1 a {name}",
     "undoMiss": "Annullato: errore · torna a giocare {name}",
     "undoMinus": "Annullato: −1 a {name}",
-    "renameWhite": "Nome (biglia bianca)",
-    "renameYellow": "Nome (biglia gialla)",
+    "renameWhite": "Nome (bilia bianca)",
+    "renameYellow": "Nome (bilia gialla)",
     "ties": { "one": "{n} pareggio", "many": "{n} pareggi", "other": "{n} pareggi" },
-    "historyPrefix": "Storico: {tally}",
-    "bannerFinal": "Ultima ripresa di {name} per pareggiare · punti mancanti: {n}",
+    "historyPrefix": "Scontri diretti: {tally}",
+    "bannerFinal": "Ultima ripresa di {name} · {n} per pareggiare",
     "bannerLimit": "Ultima ripresa (limite di {limit})",
     "gameOverBtn": "Partita finita · vedi il risultato",
     "missBtn": "Errore · tocca a {name}",
@@ -72,7 +72,7 @@
     "rowPoints": "Punti",
     "rowInnings": "Riprese",
     "rowAvg": "Media",
-    "rowHigh": "Serie massima",
+    "rowHigh": "Miglior serie",
     "player1": "Giocatore 1",
     "player2": "Giocatore 2",
     "settings": "Impostazioni",
@@ -98,41 +98,41 @@
     "seriesHint": "Serie di ogni ripresa"
   },
   "about": {
-    "title": "Un segnapunti gratuito per il biliardo a carambola",
-    "intro": "Il segnapunti carambola tiene il punteggio di tre sponde, una sponda, partita libera e qualsiasi altra specialità di carambola, direttamente sullo smartphone. Lascialo accanto al biliardo: un grande pulsante dà un punto al giocatore al tavolo, un altro chiude la ripresa.",
+    "title": "Un segnapunti gratuito per il biliardo a tre sponde e la carambola",
+    "intro": "Il Segnapunti carambola tiene il punteggio delle partite a tre sponde, una sponda, libera, quadro e di qualsiasi altra specialità di carambola, il biliardo senza birilli, direttamente sullo smartphone. Lascialo accanto al biliardo: un grande pulsante dà un punto al giocatore al tavolo, un altro chiude la ripresa quando sbaglia. Riprese, serie, miglior serie e media si calcolano da sole.",
     "featuresTitle": "Funzioni",
     "features": [
-      "Un grande pulsante +1 per il giocatore al tavolo e un tocco per chiudere la ripresa.",
-      "Riprese, serie in corso, serie massima e media di entrambi i giocatori, più la serie di ogni ripresa.",
-      "Qualsiasi obiettivo, un limite di riprese facoltativo e la parità di riprese.",
+      "Un grande pulsante +1 per il giocatore al tavolo e un tocco per chiudere la ripresa quando sbaglia.",
+      "Riprese, serie in corso, miglior serie e media di entrambi i giocatori, più la serie di ogni ripresa.",
+      "Partite a qualsiasi punteggio, un limite di riprese facoltativo e la parità di riprese.",
       "Annulla e correzione di −1 per ogni giocatore.",
       "Riepilogo della partita, rivincita e bilancio degli scontri diretti.",
-      "Tiene lo schermo acceso, non perde la partita se ricarichi la pagina e funziona offline."
+      "Tiene lo schermo acceso, non perde la partita se ricarichi la pagina e funziona offline. Senza registrazione né pubblicità."
     ],
     "howTitle": "Come si usa",
     "how": [
-      "Scrivi il nome dei due giocatori e scegli chi inizia, l’obiettivo e, se vuoi, un limite di riprese.",
+      "Scrivi il nome dei due giocatori e scegli chi inizia, a quanti punti si gioca e, se vuoi, un limite di riprese.",
       "Tocca «+1 punto» ogni volta che il giocatore al tavolo fa punto.",
-      "Quando sbaglia, tocca «Errore»: la ripresa finisce e tocca all’avversario.",
+      "Quando sbaglia, tocca «Errore»: la ripresa finisce e passa al tavolo l’avversario.",
       "Quando un giocatore raggiunge l’obiettivo (o si arriva al limite di riprese) vedi il riepilogo della partita e puoi giocare la rivincita."
     ],
     "faqTitle": "Domande frequenti",
     "faq": [
       {
-        "q": "Come si contano i punti nel biliardo a carambola?",
-        "a": "Ogni carambola vale un punto. Il giocatore continua a tirare finché non sbaglia; quel turno al tavolo è una ripresa, e i punti fatti in quel turno sono la sua serie. La media è il numero di punti diviso per le riprese, e la serie massima è la serie migliore della partita."
+        "q": "Come si conta il punteggio nel biliardo a tre sponde?",
+        "a": "Ogni carambola vale un punto. Il giocatore continua a tirare finché non sbaglia; quel turno al tavolo è una ripresa, e i punti fatti di fila sono la sua serie. La media è il numero di punti diviso per le riprese, e la miglior serie (o serie massima) è la serie più lunga della partita."
       },
       {
         "q": "Che cos’è la parità di riprese?",
-        "a": "Con la parità di riprese attiva, se chi ha iniziato raggiunge l’obiettivo, l’avversario gioca ancora un’ultima ripresa, così entrambi hanno giocato lo stesso numero di riprese. Se raggiunge anche lui l’obiettivo, la partita finisce in pareggio."
+        "a": "Con la parità di riprese attiva, se chi ha iniziato raggiunge l’obiettivo, l’avversario gioca ancora un’ultima ripresa, così entrambi hanno giocato lo stesso numero di riprese. Se lo raggiunge anche lui, la partita finisce in pareggio."
       },
       {
-        "q": "Quali specialità posso segnare?",
-        "a": "Tre sponde, una sponda, partita libera, quadro e qualsiasi altra specialità di carambola per due giocatori che si conti in punti e riprese."
+        "q": "Va bene anche per una sponda, libera e quadro?",
+        "a": "Sì: tre sponde, una sponda, libera, quadro e qualsiasi altra specialità di carambola per due giocatori che si conti in punti e riprese. Non è adatto a 5 birilli, goriziana e boccette, che si contano in un altro modo."
       },
       {
-        "q": "È gratis? Bisogna registrarsi?",
-        "a": "È completamente gratis, senza registrazione e senza pubblicità. Non devi installare niente: funziona nel browser, anche offline. Puoi aggiungerlo alla schermata Home e usarlo come un’app."
+        "q": "È gratis? Bisogna scaricare un’app o registrarsi?",
+        "a": "È completamente gratis, senza registrazione e senza pubblicità. Non devi scaricare niente: funziona nel browser, anche offline. Puoi aggiungerlo alla schermata Home e usarlo come un’app."
       },
       {
         "q": "Dove vengono salvati nomi e punteggi?",
