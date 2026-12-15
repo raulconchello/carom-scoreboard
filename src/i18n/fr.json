@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "code": "fr",
+    "name": "Français",
+    "hreflang": "fr",
+    "locale": "fr",
+    "numLocale": "fr",
+    "dir": "ltr",
+    "ogLocale": "fr_FR"
+  },
+  "seo": {
+    "title": "Compteur de points carambole gratuit – billard 3 bandes",
+    "description": "Tableau de marque gratuit pour le billard carambole sur mobile : 3 bandes, 1 bande, partie libre. Reprises, meilleure série et moyenne. Sans inscription, hors ligne.",
+    "h1": "Compteur de points carambole",
+    "appName": "Compteur de points carambole",
+    "shortName": "Carambole",
+    "imageAlt": "Compteur de points carambole : tableau de marque sur mobile pour le billard 3 bandes, avec les billes blanche, jaune et rouge"
+  },
+  "ui": {
+    "changeTarget": "Modifier l’objectif",
+    "targetChip": "Objectif",
+    "inningChip": "Reprise",
+    "undo": "Annuler",
+    "menu": "Réglages et nouvelle partie",
+    "language": "Langue",
+    "sub": "Carambole · deux joueurs",
+    "whiteBall": "Bille blanche",
+    "yellowBall": "Bille jaune",
+    "namePlaceholder": "Nom",
+    "breaks": "Qui commence",
+    "targetLabel": "Objectif (points)",
+    "otherTarget": "Autre",
+    "customTarget": "Objectif personnalisé",
+    "limitLabel": "Limite de reprises",
+    "noLimit": "Sans limite",
+    "otherLimit": "Autre",
+    "customLimit": "Limite de reprises personnalisée",
+    "equalLabel": "Reprise d’égalisation",
+    "yes": "Oui",
+    "no": "Non",
+    "equalHelp": "Si le joueur qui a commencé atteint l’objectif, l’adversaire joue une dernière reprise pour égaliser.",
+    "apply": "Enregistrer sans recommencer",
+    "back": "Retour au tableau",
+    "history": "Historique",
+    "clearHistory": "Effacer l’historique",
+    "rematch": "Revanche",
+    "undoLast": "Annuler la dernière action",
+    "viewBoard": "Voir le tableau",
+    "privacy": "Aucun cookie. Les noms et les scores restent sur cet appareil. Nous comptons seulement les visites et les parties, de façon anonyme, avec GoatCounter."
+  },
+  "js": {
+    "playing": "JOUE",
+    "winner": "GAGNE",
+    "left": { "one": "encore {n}", "many": "encore {n}", "other": "encore {n}" },
+    "targetReached": "objectif atteint",
+    "noPoints": "Aucun point à retirer",
+    "minusToast": "−1 pour {name}",
+    "undoPlus": "Annulé : +1 pour {name}",
+    "undoMiss": "Annulé : manqué · {name} rejoue",
+    "undoMinus": "Annulé : −1 pour {name}",
+    "renameWhite": "Nom (bille blanche)",
+    "renameYellow": "Nom (bille jaune)",
+    "ties": { "one": "{n} égalité", "many": "{n} égalités", "other": "{n} égalités" },
+    "historyPrefix": "Historique : {tally}",
+    "bannerFinal": "Dernière reprise de {name} pour égaliser · il lui faut {n}",
+    "bannerLimit": "Dernière reprise (limite de {limit})",
+    "gameOverBtn": "Partie terminée · voir le résultat",
+    "missBtn": "Manqué · à {name} de jouer",
+    "tie": "Égalité",
+    "wins": "{name} gagne !",
+    "innings": { "one": "{n} reprise", "many": "{n} reprises", "other": "{n} reprises" },
+    "rowPoints": "Points",
+    "rowInnings": "Reprises",
+    "rowAvg": "Moyenne",
+    "rowHigh": "Meilleure série",
+    "player1": "Joueur 1",
+    "player2": "Joueur 2",
+    "settings": "Réglages",
+    "newGame": "Nouvelle partie",
+    "startNew": "Commencer une nouvelle partie",
+    "start": "Commencer la partie",
+    "innShort": { "one": "{n} rep.", "many": "{n} rep.", "other": "{n} rep." },
+    "errBoth": "Saisissez le nom des deux joueurs.",
+    "errOne": "Il manque le nom d’un joueur.",
+    "errSame": "Les deux joueurs doivent avoir des noms différents.",
+    "confirmNew": "Commencer une nouvelle partie ? Le score actuel sera perdu.",
+    "saved": "Modifications enregistrées",
+    "confirmClear": "Effacer tout l’historique des parties ?",
+    "breaksToast": "{name} commence",
+    "rematchToast": "Revanche · {name} commence",
+    "renameAria": "Modifier le nom",
+    "minusAria": "Retirer un point",
+    "statRun": "Série",
+    "statHigh": "Série max",
+    "statAvg": "Moyenne",
+    "statInn": "Reprises",
+    "plusSmall": "point",
+    "seriesHint": "Série de chaque reprise"
+  },
+  "about": {
+    "title": "Un compteur de points gratuit pour le billard carambole",
+    "intro": "Le compteur de points carambole tient la marque des parties de 3 bandes, de 1 bande, de partie libre et de tout autre jeu de carambole, directement sur votre téléphone. Posez-le près du billard : un grand bouton ajoute un point au joueur qui est à la table, un autre termine la reprise.",
+    "featuresTitle": "Fonctionnalités",
+    "features": [
+      "Un grand bouton +1 pour le joueur à la table et un seul geste pour terminer la reprise.",
+      "Reprises, série en cours, meilleure série et moyenne des deux joueurs, ainsi que la série de chaque reprise.",
+      "N’importe quel objectif, une limite de reprises facultative et la reprise d’égalisation.",
+      "Annulation et correction de −1 pour chaque joueur.",
+      "Résumé de la partie, revanche et bilan des confrontations.",
+      "Garde l’écran allumé, résiste au rechargement de la page et fonctionne hors ligne."
+    ],
+    "howTitle": "Mode d’emploi",
+    "how": [
+      "Saisissez le nom des deux joueurs et choisissez qui commence, l’objectif et, si vous le souhaitez, une limite de reprises.",
+      "Touchez « +1 point » à chaque carambole du joueur à la table.",
+      "Quand il manque, touchez « Manqué » : la reprise se termine et l’adversaire vient à la table.",
+      "Quand un joueur atteint l’objectif (ou que la limite de reprises est atteinte), le résumé de la partie s’affiche et vous pouvez lancer la revanche."
+    ],
+    "faqTitle": "Questions fréquentes",
+    "faq": [
+      {
+        "q": "Comment compte-t-on les points au billard carambole ?",
+        "a": "Chaque carambole vaut un point. Le joueur continue tant qu’il réussit ; son passage à la table est une reprise, et les points marqués pendant celle-ci forment sa série. La moyenne est le nombre de points divisé par le nombre de reprises, et la meilleure série est la plus longue de la partie."
+      },
+      {
+        "q": "Qu’est-ce que la reprise d’égalisation ?",
+        "a": "Lorsqu’elle est activée, si le joueur qui a commencé atteint l’objectif, l’adversaire joue encore une dernière reprise, pour que les deux aient joué le même nombre de reprises. S’il atteint lui aussi l’objectif, la partie se termine sur une égalité."
+      },
+      {
+        "q": "Quels jeux puis-je compter ?",
+        "a": "Le 3 bandes, le 1 bande, la partie libre, le cadre et tout autre jeu de carambole à deux joueurs qui se compte en points et en reprises."
+      },
+      {
+        "q": "Est-ce gratuit ? Faut-il s’inscrire ?",
+        "a": "C’est entièrement gratuit, sans inscription et sans publicité. Il n’y a rien à installer : tout fonctionne dans le navigateur, même hors ligne. Vous pouvez l’ajouter à l’écran d’accueil pour l’utiliser comme une application."
+      },
+      {
+        "q": "Où sont enregistrés les noms et les scores ?",
+        "a": "Uniquement sur votre appareil, dans le stockage local du navigateur. Rien n’est envoyé à un serveur, et la partie n’est pas perdue si vous rechargez la page. Nous comptons seulement les visites et les parties, de façon anonyme et sans cookies."
+      }
+    ],
+    "languagesTitle": "Langues"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "back": "Aller au compteur de points"
+  }
+}

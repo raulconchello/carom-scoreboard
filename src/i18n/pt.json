@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "code": "pt",
+    "name": "Português",
+    "hreflang": "pt",
+    "locale": "pt",
+    "numLocale": "pt",
+    "dir": "ltr",
+    "ogLocale": "pt_BR"
+  },
+  "seo": {
+    "title": "Marcador de carambola grátis – placar de bilhar três tabelas",
+    "description": "Marcador e placar grátis de bilhar de carambola no telefone: três tabelas, uma tabela e livre, com entradas, maior série e média. Sem criar conta, funciona offline.",
+    "h1": "Marcador de bilhar de carambola",
+    "appName": "Marcador de carambola",
+    "shortName": "Carambola",
+    "imageAlt": "Marcador de carambola: placar no telefone para bilhar de três tabelas com as bolas branca, amarela e vermelha"
+  },
+  "ui": {
+    "changeTarget": "Alterar meta",
+    "targetChip": "Meta",
+    "inningChip": "Entrada",
+    "undo": "Desfazer",
+    "menu": "Ajustes e nova partida",
+    "language": "Idioma",
+    "sub": "Carambola · dois jogadores",
+    "whiteBall": "Bola branca",
+    "yellowBall": "Bola amarela",
+    "namePlaceholder": "Nome",
+    "breaks": "Quem começa",
+    "targetLabel": "Meta (pontos)",
+    "otherTarget": "Outra",
+    "customTarget": "Meta personalizada",
+    "limitLabel": "Limite de entradas",
+    "noLimit": "Sem limite",
+    "otherLimit": "Outro",
+    "customLimit": "Limite de entradas personalizado",
+    "equalLabel": "Igualar entradas",
+    "yes": "Sim",
+    "no": "Não",
+    "equalHelp": "Se quem começou chegar à meta, o adversário tem uma última entrada para empatar.",
+    "apply": "Aplicar alterações sem reiniciar",
+    "back": "Voltar ao marcador",
+    "history": "Histórico",
+    "clearHistory": "Apagar histórico",
+    "rematch": "Revanche",
+    "undoLast": "Desfazer última jogada",
+    "viewBoard": "Ver marcador",
+    "privacy": "Sem cookies. Os nomes e os resultados ficam neste dispositivo. Só contamos visitas e partidas, sem dados pessoais, com o GoatCounter."
+  },
+  "js": {
+    "playing": "JOGA",
+    "winner": "VENCE",
+    "left": { "one": "falta {n}", "many": "faltam {n}", "other": "faltam {n}" },
+    "targetReached": "meta atingida",
+    "noPoints": "Não há pontos para tirar",
+    "minusToast": "−1 para {name}",
+    "undoPlus": "Desfeito: +1 de {name}",
+    "undoMiss": "Desfeito: falha · volta {name}",
+    "undoMinus": "Desfeito: −1 de {name}",
+    "renameWhite": "Nome (bola branca)",
+    "renameYellow": "Nome (bola amarela)",
+    "ties": { "one": "{n} empate", "many": "{n} empates", "other": "{n} empates" },
+    "historyPrefix": "Histórico: {tally}",
+    "bannerFinal": "Última entrada de {name} para igualar · precisa de {n}",
+    "bannerLimit": "Última entrada (limite de {limit})",
+    "gameOverBtn": "Partida terminada · ver resultado",
+    "missBtn": "Falha · vez de {name}",
+    "tie": "Empate",
+    "wins": "{name} vence!",
+    "innings": { "one": "{n} entrada", "many": "{n} entradas", "other": "{n} entradas" },
+    "rowPoints": "Pontos",
+    "rowInnings": "Entradas",
+    "rowAvg": "Média",
+    "rowHigh": "Maior série",
+    "player1": "Jogador 1",
+    "player2": "Jogador 2",
+    "settings": "Ajustes",
+    "newGame": "Nova partida",
+    "startNew": "Começar nova partida",
+    "start": "Começar partida",
+    "innShort": { "one": "{n} entr.", "many": "{n} entr.", "other": "{n} entr." },
+    "errBoth": "Escreva o nome dos dois jogadores.",
+    "errOne": "Falta o nome de um jogador.",
+    "errSame": "Os dois jogadores precisam de nomes diferentes.",
+    "confirmNew": "Começar uma nova partida? O resultado atual será perdido.",
+    "saved": "Alterações aplicadas",
+    "confirmClear": "Apagar todo o histórico de partidas?",
+    "breaksToast": "Começa {name}",
+    "rematchToast": "Revanche · começa {name}",
+    "renameAria": "Mudar nome",
+    "minusAria": "Tirar um ponto",
+    "statRun": "Série",
+    "statHigh": "Maior",
+    "statAvg": "Média",
+    "statInn": "Entradas",
+    "plusSmall": "ponto",
+    "seriesHint": "Série de cada entrada"
+  },
+  "about": {
+    "title": "Um marcador grátis para bilhar de carambola",
+    "intro": "O marcador de carambola acompanha o resultado de partidas de três tabelas, uma tabela, partida livre e qualquer outra modalidade de carambola, diretamente no telefone. Deixe-o junto à mesa: um botão grande dá um ponto ao jogador que está na mesa e outro encerra a entrada.",
+    "featuresTitle": "O que inclui",
+    "features": [
+      "Um botão grande de +1 para o jogador na mesa e um toque para encerrar a entrada.",
+      "Entradas, série atual, maior série e média dos dois jogadores, e a série de cada entrada.",
+      "Qualquer meta, limite de entradas opcional e igualar entradas.",
+      "Desfazer e correção de −1 para cada jogador.",
+      "Resumo da partida, revanche e histórico de confrontos.",
+      "Mantém a tela acesa durante o jogo, não perde a partida ao recarregar a página e funciona offline."
+    ],
+    "howTitle": "Como usar",
+    "how": [
+      "Escreva o nome dos dois jogadores e escolha quem começa, a meta e, se quiser, um limite de entradas.",
+      "Toque em “+1 ponto” cada vez que o jogador na mesa fizer carambola.",
+      "Quando ele errar, toque em “Falha”: a entrada termina e passa a jogar o adversário.",
+      "Quando um jogador chegar à meta (ou se esgotarem as entradas), aparece o resumo da partida e pode jogar a revanche."
+    ],
+    "faqTitle": "Perguntas frequentes",
+    "faq": [
+      {
+        "q": "Como se contam os pontos no bilhar de carambola?",
+        "a": "Cada carambola vale um ponto. O jogador continua a jogar até errar; essa vez na mesa é uma entrada, e os pontos feitos nela são a sua série. A média é o número de pontos dividido pelas entradas, e a maior série é a melhor série da partida."
+      },
+      {
+        "q": "O que é igualar entradas?",
+        "a": "Com a opção ativada, se o jogador que começou chegar à meta, o adversário ainda tem uma última entrada, para que os dois joguem o mesmo número de entradas. Se ele também chegar à meta, a partida termina empatada."
+      },
+      {
+        "q": "Que modalidades posso marcar?",
+        "a": "Três tabelas, uma tabela, partida livre, quadro e qualquer outra modalidade de carambola para dois jogadores que se conte em pontos e entradas."
+      },
+      {
+        "q": "É grátis? É preciso criar conta?",
+        "a": "É totalmente grátis, sem criar conta e sem anúncios. Não é preciso instalar nada: funciona no navegador, também offline. Pode adicioná-lo à tela inicial do telefone para abri-lo com um toque, como qualquer app."
+      },
+      {
+        "q": "Onde ficam guardados os nomes e os resultados?",
+        "a": "Só no seu dispositivo, no armazenamento local do navegador. Nada é enviado para um servidor e a partida não se perde ao recarregar a página. Só contamos visitas e partidas, sem dados pessoais e sem cookies."
+      }
+    ],
+    "languagesTitle": "Idiomas"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "back": "Ir para o marcador"
+  }
+}

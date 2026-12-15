@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "code": "tr",
+    "name": "Türkçe",
+    "hreflang": "tr",
+    "locale": "tr",
+    "numLocale": "tr",
+    "dir": "ltr",
+    "ogLocale": "tr_TR"
+  },
+  "seo": {
+    "title": "3 Bant Bilardo Skor Tablosu – Ücretsiz Karambol Skor Tutma",
+    "description": "Telefonunuz için ücretsiz 3 bant bilardo skor tablosu: isteka, seri, en yüksek seri ve ortalama. 3 bant, tek bant ve serbest karambol için. Üyelik yok, internetsiz de çalışır.",
+    "h1": "3 bant bilardo skor tablosu",
+    "appName": "3 Bant Skor Tablosu",
+    "shortName": "3 Bant",
+    "imageAlt": "3 bant bilardo skor tablosu: beyaz, sarı ve kırmızı toplarla telefon için karambol skor tablosu"
+  },
+  "ui": {
+    "changeTarget": "Hedefi değiştir",
+    "targetChip": "Hedef",
+    "inningChip": "İsteka",
+    "undo": "Geri al",
+    "menu": "Ayarlar ve yeni maç",
+    "language": "Dil",
+    "sub": "Karambol · iki oyuncu",
+    "whiteBall": "Beyaz top",
+    "yellowBall": "Sarı top",
+    "namePlaceholder": "İsim",
+    "breaks": "Başlayan",
+    "targetLabel": "Hedef (sayı)",
+    "otherTarget": "Diğer",
+    "customTarget": "Özel hedef",
+    "limitLabel": "İsteka sınırı",
+    "noLimit": "Sınırsız",
+    "otherLimit": "Diğer",
+    "customLimit": "Özel isteka sınırı",
+    "equalLabel": "Eşit isteka",
+    "yes": "Evet",
+    "no": "Hayır",
+    "equalHelp": "Başlayan oyuncu hedefe ulaşırsa rakibi, eşitlemek için son bir isteka oynar.",
+    "apply": "Yeniden başlatmadan kaydet",
+    "back": "Skor tablosuna dön",
+    "history": "Geçmiş",
+    "clearHistory": "Geçmişi sil",
+    "rematch": "Rövanş",
+    "undoLast": "Son hamleyi geri al",
+    "viewBoard": "Skor tablosunu gör",
+    "privacy": "Çerez yok. İsimler ve skorlar bu cihazda kalır. GoatCounter ile yalnızca ziyaretleri ve maçları anonim olarak sayıyoruz."
+  },
+  "js": {
+    "playing": "OYNUYOR",
+    "winner": "KAZANDI",
+    "left": { "one": "{n} kaldı", "other": "{n} kaldı" },
+    "targetReached": "hedefe ulaştı",
+    "noPoints": "Silinecek sayı yok",
+    "minusToast": "−1 · {name}",
+    "undoPlus": "Geri alındı: +1 · {name}",
+    "undoMiss": "Geri alındı: ıska · sıra yine {name}",
+    "undoMinus": "Geri alındı: −1 · {name}",
+    "renameWhite": "İsim (beyaz top)",
+    "renameYellow": "İsim (sarı top)",
+    "ties": { "one": "{n} beraberlik", "other": "{n} beraberlik" },
+    "historyPrefix": "Geçmiş: {tally}",
+    "bannerFinal": "Eşitlemek için son isteka: {name} · gereken {n}",
+    "bannerLimit": "Son isteka (sınır {limit})",
+    "gameOverBtn": "Maç bitti · sonucu gör",
+    "missBtn": "Iska · sıra: {name}",
+    "tie": "Berabere",
+    "wins": "Kazanan: {name}!",
+    "innings": { "one": "{n} isteka", "other": "{n} isteka" },
+    "rowPoints": "Sayı",
+    "rowInnings": "İsteka",
+    "rowAvg": "Ortalama",
+    "rowHigh": "En yüksek seri",
+    "player1": "Oyuncu 1",
+    "player2": "Oyuncu 2",
+    "settings": "Ayarlar",
+    "newGame": "Yeni maç",
+    "startNew": "Yeni maç başlat",
+    "start": "Maçı başlat",
+    "innShort": { "one": "{n} ist.", "other": "{n} ist." },
+    "errBoth": "İki oyuncunun da ismini yazın.",
+    "errOne": "Bir oyuncunun ismi eksik.",
+    "errSame": "İki oyuncunun isimleri farklı olmalı.",
+    "confirmNew": "Yeni maç başlatılsın mı? Mevcut skor silinecek.",
+    "saved": "Değişiklikler kaydedildi",
+    "confirmClear": "Tüm maç geçmişi silinsin mi?",
+    "breaksToast": "Başlayan: {name}",
+    "rematchToast": "Rövanş · başlayan: {name}",
+    "renameAria": "İsmi değiştir",
+    "minusAria": "Bir sayı sil",
+    "statRun": "Seri",
+    "statHigh": "En yüksek",
+    "statAvg": "Ortalama",
+    "statInn": "İsteka",
+    "plusSmall": "sayı",
+    "seriesHint": "Her istekanın serisi"
+  },
+  "about": {
+    "title": "Karambol bilardo için ücretsiz skor tablosu",
+    "intro": "3 Bant Skor Tablosu; 3 bant, tek bant, serbest ve diğer tüm karambol oyunlarının skorunu doğrudan telefonunuzda tutar. Telefonu masanın yanına bırakın: büyük bir düğme masadaki oyuncuya bir sayı ekler, diğeri istekayı bitirir.",
+    "featuresTitle": "Özellikler",
+    "features": [
+      "Masadaki oyuncu için büyük bir +1 düğmesi ve istekayı tek dokunuşla bitirme.",
+      "İki oyuncu için isteka, mevcut seri, en yüksek seri ve ortalama; ayrıca her istekanın serisi.",
+      "İstediğiniz hedef sayı, isteğe bağlı isteka sınırı ve eşit isteka.",
+      "Geri alma ve her oyuncu için −1 düzeltmesi.",
+      "Maç özeti, rövanş ve karşılıklı maç geçmişi.",
+      "Ekranı açık tutar, sayfa yenilense de maçı kaybetmez ve internetsiz de çalışır."
+    ],
+    "howTitle": "Nasıl kullanılır",
+    "how": [
+      "İki oyuncunun ismini yazın; kimin başlayacağını, hedef sayıyı ve isterseniz isteka sınırını seçin.",
+      "Masadaki oyuncu her sayı yaptığında “+1 sayı” düğmesine dokunun.",
+      "Oyuncu ıskaladığında “Iska” düğmesine dokunun: isteka biter ve sıra rakibe geçer.",
+      "Bir oyuncu hedefe ulaştığında (ya da isteka sınırı dolduğunda) maç özetini görürsünüz ve rövanş başlatabilirsiniz."
+    ],
+    "faqTitle": "Sık sorulan sorular",
+    "faq": [
+      {
+        "q": "3 bant bilardoda sayılar nasıl hesaplanır?",
+        "a": "Her karambol bir sayıdır. Oyuncu ıskalayana kadar oynamaya devam eder; masadaki bu sıraya isteka, o istekada yaptığı sayılara da seri denir. Ortalama, sayıların isteka sayısına bölümüdür; en yüksek seri ise maçtaki en iyi seridir."
+      },
+      {
+        "q": "Eşit isteka nedir?",
+        "a": "Eşit isteka açıksa ve başlayan oyuncu hedefe ulaşırsa, rakip son bir isteka daha oynar; böylece iki oyuncu da aynı sayıda isteka oynamış olur. Rakip de hedefe ulaşırsa maç berabere biter."
+      },
+      {
+        "q": "Hangi oyunlarda kullanabilirim?",
+        "a": "3 bant, tek bant, serbest, kadro ve sayı ile isteka üzerinden oynanan iki kişilik diğer tüm karambol oyunlarında."
+      },
+      {
+        "q": "Ücretsiz mi? Üye olmam gerekiyor mu?",
+        "a": "Tamamen ücretsizdir; üyelik ve reklam yoktur. Hiçbir şey yüklemeniz gerekmez: tarayıcıda çalışır, internet olmadan da kullanılabilir. Uygulama gibi kullanmak için ana ekranınıza ekleyebilirsiniz."
+      },
+      {
+        "q": "İsimler ve skorlar nerede saklanır?",
+        "a": "Yalnızca sizin cihazınızda, tarayıcının yerel depolama alanında. Hiçbir şey bir sunucuya gönderilmez ve sayfa yenilense de maç kaybolmaz. Ziyaretleri ve maçları yalnızca anonim olarak, çerez kullanmadan sayıyoruz."
+      }
+    ],
+    "languagesTitle": "Diller"
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "back": "Skor tablosuna git"
+  }
+}

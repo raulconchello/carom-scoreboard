@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "code": "it",
+    "name": "Italiano",
+    "hreflang": "it",
+    "locale": "it",
+    "numLocale": "it",
+    "dir": "ltr",
+    "ogLocale": "it_IT"
+  },
+  "seo": {
+    "title": "Segnapunti carambola gratis – biliardo a tre sponde",
+    "description": "Segnapunti gratuito per il biliardo a carambola sullo smartphone: tre sponde, una sponda e libera, con riprese, serie massima e media. Senza registrazione, anche offline.",
+    "h1": "Segnapunti per biliardo a carambola",
+    "appName": "Segnapunti carambola",
+    "shortName": "Carambola",
+    "imageAlt": "Segnapunti carambola: tabellone sullo smartphone per il biliardo a tre sponde con le biglie bianca, gialla e rossa"
+  },
+  "ui": {
+    "changeTarget": "Cambia obiettivo",
+    "targetChip": "Obiettivo",
+    "inningChip": "Ripresa",
+    "undo": "Annulla",
+    "menu": "Impostazioni e nuova partita",
+    "language": "Lingua",
+    "sub": "Carambola · due giocatori",
+    "whiteBall": "Biglia bianca",
+    "yellowBall": "Biglia gialla",
+    "namePlaceholder": "Nome",
+    "breaks": "Chi inizia",
+    "targetLabel": "Obiettivo (punti)",
+    "otherTarget": "Altro",
+    "customTarget": "Obiettivo personalizzato",
+    "limitLabel": "Limite di riprese",
+    "noLimit": "Senza limite",
+    "otherLimit": "Altro",
+    "customLimit": "Limite di riprese personalizzato",
+    "equalLabel": "Parità di riprese",
+    "yes": "Sì",
+    "no": "No",
+    "equalHelp": "Se chi ha iniziato raggiunge l’obiettivo, l’avversario ha un’ultima ripresa per pareggiare.",
+    "apply": "Salva le modifiche senza ricominciare",
+    "back": "Torna al segnapunti",
+    "history": "Storico",
+    "clearHistory": "Cancella lo storico",
+    "rematch": "Rivincita",
+    "undoLast": "Annulla l’ultima azione",
+    "viewBoard": "Vedi il segnapunti",
+    "privacy": "Nessun cookie. I nomi e i punteggi restano su questo dispositivo. Contiamo solo visite e partite in forma anonima con GoatCounter."
+  },
+  "js": {
+    "playing": "GIOCA",
+    "winner": "VINCE",
+    "left": { "one": "manca {n}", "many": "mancano {n}", "other": "mancano {n}" },
+    "targetReached": "obiettivo raggiunto",
+    "noPoints": "Nessun punto da togliere",
+    "minusToast": "−1 a {name}",
+    "undoPlus": "Annullato: +1 a {name}",
+    "undoMiss": "Annullato: errore · torna a giocare {name}",
+    "undoMinus": "Annullato: −1 a {name}",
+    "renameWhite": "Nome (biglia bianca)",
+    "renameYellow": "Nome (biglia gialla)",
+    "ties": { "one": "{n} pareggio", "many": "{n} pareggi", "other": "{n} pareggi" },
+    "historyPrefix": "Storico: {tally}",
+    "bannerFinal": "Ultima ripresa di {name} per pareggiare · punti mancanti: {n}",
+    "bannerLimit": "Ultima ripresa (limite di {limit})",
+    "gameOverBtn": "Partita finita · vedi il risultato",
+    "missBtn": "Errore · tocca a {name}",
+    "tie": "Pareggio",
+    "wins": "Vince {name}!",
+    "innings": { "one": "{n} ripresa", "many": "{n} riprese", "other": "{n} riprese" },
+    "rowPoints": "Punti",
+    "rowInnings": "Riprese",
+    "rowAvg": "Media",
+    "rowHigh": "Serie massima",
+    "player1": "Giocatore 1",
+    "player2": "Giocatore 2",
+    "settings": "Impostazioni",
+    "newGame": "Nuova partita",
+    "startNew": "Inizia una nuova partita",
+    "start": "Inizia la partita",
+    "innShort": { "one": "{n} ripr.", "many": "{n} ripr.", "other": "{n} ripr." },
+    "errBoth": "Scrivi il nome dei due giocatori.",
+    "errOne": "Manca il nome di un giocatore.",
+    "errSame": "I due giocatori devono avere nomi diversi.",
+    "confirmNew": "Iniziare una nuova partita? Il punteggio attuale andrà perso.",
+    "saved": "Modifiche salvate",
+    "confirmClear": "Cancellare tutto lo storico delle partite?",
+    "breaksToast": "Inizia {name}",
+    "rematchToast": "Rivincita · inizia {name}",
+    "renameAria": "Cambia nome",
+    "minusAria": "Togli un punto",
+    "statRun": "Serie",
+    "statHigh": "Serie max",
+    "statAvg": "Media",
+    "statInn": "Riprese",
+    "plusSmall": "punto",
+    "seriesHint": "Serie di ogni ripresa"
+  },
+  "about": {
+    "title": "Un segnapunti gratuito per il biliardo a carambola",
+    "intro": "Il segnapunti carambola tiene il punteggio di tre sponde, una sponda, partita libera e qualsiasi altra specialità di carambola, direttamente sullo smartphone. Lascialo accanto al biliardo: un grande pulsante dà un punto al giocatore al tavolo, un altro chiude la ripresa.",
+    "featuresTitle": "Funzioni",
+    "features": [
+      "Un grande pulsante +1 per il giocatore al tavolo e un tocco per chiudere la ripresa.",
+      "Riprese, serie in corso, serie massima e media di entrambi i giocatori, più la serie di ogni ripresa.",
+      "Qualsiasi obiettivo, un limite di riprese facoltativo e la parità di riprese.",
+      "Annulla e correzione di −1 per ogni giocatore.",
+      "Riepilogo della partita, rivincita e bilancio degli scontri diretti.",
+      "Tiene lo schermo acceso, non perde la partita se ricarichi la pagina e funziona offline."
+    ],
+    "howTitle": "Come si usa",
+    "how": [
+      "Scrivi il nome dei due giocatori e scegli chi inizia, l’obiettivo e, se vuoi, un limite di riprese.",
+      "Tocca «+1 punto» ogni volta che il giocatore al tavolo fa punto.",
+      "Quando sbaglia, tocca «Errore»: la ripresa finisce e tocca all’avversario.",
+      "Quando un giocatore raggiunge l’obiettivo (o si arriva al limite di riprese) vedi il riepilogo della partita e puoi giocare la rivincita."
+    ],
+    "faqTitle": "Domande frequenti",
+    "faq": [
+      {
+        "q": "Come si contano i punti nel biliardo a carambola?",
+        "a": "Ogni carambola vale un punto. Il giocatore continua a tirare finché non sbaglia; quel turno al tavolo è una ripresa, e i punti fatti in quel turno sono la sua serie. La media è il numero di punti diviso per le riprese, e la serie massima è la serie migliore della partita."
+      },
+      {
+        "q": "Che cos’è la parità di riprese?",
+        "a": "Con la parità di riprese attiva, se chi ha iniziato raggiunge l’obiettivo, l’avversario gioca ancora un’ultima ripresa, così entrambi hanno giocato lo stesso numero di riprese. Se raggiunge anche lui l’obiettivo, la partita finisce in pareggio."
+      },
+      {
+        "q": "Quali specialità posso segnare?",
+        "a": "Tre sponde, una sponda, partita libera, quadro e qualsiasi altra specialità di carambola per due giocatori che si conti in punti e riprese."
+      },
+      {
+        "q": "È gratis? Bisogna registrarsi?",
+        "a": "È completamente gratis, senza registrazione e senza pubblicità. Non devi installare niente: funziona nel browser, anche offline. Puoi aggiungerlo alla schermata Home e usarlo come un’app."
+      },
+      {
+        "q": "Dove vengono salvati nomi e punteggi?",
+        "a": "Solo sul tuo dispositivo, nella memoria locale del browser. Non viene inviato niente a un server e la partita non si perde se ricarichi la pagina. Contiamo solo visite e partite in forma anonima, senza cookie."
+      }
+    ],
+    "languagesTitle": "Lingue"
+  },
+  "notFound": {
+    "title": "Pagina non trovata",
+    "back": "Vai al segnapunti"
+  }
+}

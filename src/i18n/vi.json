@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "code": "vi",
+    "name": "Tiếng Việt",
+    "hreflang": "vi",
+    "locale": "vi",
+    "numLocale": "vi",
+    "dir": "ltr",
+    "ogLocale": "vi_VN"
+  },
+  "seo": {
+    "title": "Bảng tính điểm bida 3 băng miễn phí – bida carom",
+    "description": "Bảng tính điểm bida carom miễn phí trên điện thoại: 3 băng, 1 băng, bida tự do, với lượt cơ, series cao nhất, điểm trung bình. Không cần đăng ký, không cần mạng.",
+    "h1": "Bảng tính điểm bida 3 băng",
+    "appName": "Tính điểm bida 3 băng",
+    "shortName": "Bida 3 băng",
+    "imageAlt": "Bảng tính điểm bida 3 băng trên điện thoại với bi trắng, bi vàng và bi đỏ"
+  },
+  "ui": {
+    "changeTarget": "Đổi điểm mục tiêu",
+    "targetChip": "Mục tiêu",
+    "inningChip": "Lượt",
+    "undo": "Hoàn tác",
+    "menu": "Cài đặt và ván mới",
+    "language": "Ngôn ngữ",
+    "sub": "Bida carom · hai người chơi",
+    "whiteBall": "Bi trắng",
+    "yellowBall": "Bi vàng",
+    "namePlaceholder": "Tên",
+    "breaks": "Người đi trước",
+    "targetLabel": "Điểm mục tiêu",
+    "otherTarget": "Khác",
+    "customTarget": "Điểm mục tiêu khác",
+    "limitLabel": "Giới hạn lượt cơ",
+    "noLimit": "Không giới hạn",
+    "otherLimit": "Khác",
+    "customLimit": "Giới hạn lượt cơ khác",
+    "equalLabel": "Cân lượt",
+    "yes": "Có",
+    "no": "Không",
+    "equalHelp": "Nếu người đi trước đạt điểm mục tiêu, đối thủ được đánh thêm một lượt cuối để gỡ hòa.",
+    "apply": "Lưu thay đổi, không chơi lại",
+    "back": "Quay lại bảng điểm",
+    "history": "Lịch sử",
+    "clearHistory": "Xóa lịch sử",
+    "rematch": "Tái đấu",
+    "undoLast": "Hoàn tác thao tác cuối",
+    "viewBoard": "Xem bảng điểm",
+    "privacy": "Không dùng cookie. Tên và điểm chỉ lưu trên thiết bị này. Chúng tôi chỉ đếm ẩn danh lượt truy cập và số ván bằng GoatCounter."
+  },
+  "js": {
+    "playing": "ĐANG ĐÁNH",
+    "winner": "THẮNG",
+    "left": { "other": "còn {n}" },
+    "targetReached": "đã đạt mục tiêu",
+    "noPoints": "Không có điểm để trừ",
+    "minusToast": "−1 cho {name}",
+    "undoPlus": "Đã hoàn tác: +1 của {name}",
+    "undoMiss": "Đã hoàn tác: trượt · {name} đánh tiếp",
+    "undoMinus": "Đã hoàn tác: −1 của {name}",
+    "renameWhite": "Tên (bi trắng)",
+    "renameYellow": "Tên (bi vàng)",
+    "ties": { "other": "{n} trận hòa" },
+    "historyPrefix": "Lịch sử: {tally}",
+    "bannerFinal": "Lượt cuối của {name} để gỡ hòa · cần {n} điểm",
+    "bannerLimit": "Lượt cuối (giới hạn {limit} lượt)",
+    "gameOverBtn": "Ván đấu kết thúc · xem kết quả",
+    "missBtn": "Trượt · lượt của {name}",
+    "tie": "Hòa",
+    "wins": "{name} thắng!",
+    "innings": { "other": "{n} lượt" },
+    "rowPoints": "Điểm",
+    "rowInnings": "Lượt cơ",
+    "rowAvg": "Trung bình",
+    "rowHigh": "Series cao nhất",
+    "player1": "Người chơi 1",
+    "player2": "Người chơi 2",
+    "settings": "Cài đặt",
+    "newGame": "Ván mới",
+    "startNew": "Bắt đầu ván mới",
+    "start": "Bắt đầu ván đấu",
+    "innShort": { "other": "{n} lượt" },
+    "errBoth": "Hãy nhập tên của cả hai người chơi.",
+    "errOne": "Còn thiếu tên một người chơi.",
+    "errSame": "Hai người chơi cần có tên khác nhau.",
+    "confirmNew": "Bắt đầu ván mới? Điểm hiện tại sẽ bị mất.",
+    "saved": "Đã lưu thay đổi",
+    "confirmClear": "Xóa toàn bộ lịch sử các ván đấu?",
+    "breaksToast": "{name} đi trước",
+    "rematchToast": "Tái đấu · {name} đi trước",
+    "renameAria": "Đổi tên",
+    "minusAria": "Trừ một điểm",
+    "statRun": "Series",
+    "statHigh": "Cao nhất",
+    "statAvg": "Trung bình",
+    "statInn": "Lượt",
+    "plusSmall": "điểm",
+    "seriesHint": "Điểm của từng lượt"
+  },
+  "about": {
+    "title": "Bảng tính điểm miễn phí cho bida carom",
+    "intro": "Bảng tính điểm bida 3 băng ghi điểm các ván bida 3 băng, 1 băng, bida tự do và mọi thể loại bida carom khác ngay trên điện thoại. Đặt điện thoại cạnh bàn: một nút lớn cộng một điểm cho người đang đánh, một nút khác kết thúc lượt cơ.",
+    "featuresTitle": "Tính năng",
+    "features": [
+      "Nút +1 lớn cho người đang đánh và một chạm để kết thúc lượt.",
+      "Số lượt cơ, series hiện tại, series cao nhất và điểm trung bình của cả hai người chơi, cùng điểm của từng lượt.",
+      "Điểm mục tiêu tùy ý, giới hạn lượt cơ tùy chọn và cân lượt.",
+      "Hoàn tác và trừ 1 điểm (−1) cho từng người chơi.",
+      "Tóm tắt ván đấu, tái đấu và lịch sử đối đầu.",
+      "Giữ màn hình luôn sáng, không mất ván khi tải lại trang và dùng được khi không có mạng."
+    ],
+    "howTitle": "Cách sử dụng",
+    "how": [
+      "Nhập tên hai người chơi, chọn người đi trước, điểm mục tiêu và nếu muốn thì giới hạn lượt cơ.",
+      "Chạm “+1 điểm” mỗi khi người đang đánh ghi điểm.",
+      "Khi đánh trượt, chạm “Trượt”: lượt cơ kết thúc và đến lượt đối thủ.",
+      "Khi một người đạt điểm mục tiêu (hoặc hết giới hạn lượt), bạn sẽ thấy tóm tắt ván đấu và có thể tái đấu."
+    ],
+    "faqTitle": "Câu hỏi thường gặp",
+    "faq": [
+      {
+        "q": "Bida 3 băng tính điểm như thế nào?",
+        "a": "Mỗi lần ăn điểm (carom) được một điểm. Người chơi được đánh tiếp cho đến khi trượt; mỗi lần lên bàn như vậy là một lượt cơ, và số điểm ghi được trong lượt đó là series. Điểm trung bình bằng tổng điểm chia cho số lượt cơ, còn series cao nhất là series tốt nhất trong ván."
+      },
+      {
+        "q": "Cân lượt là gì?",
+        "a": "Khi bật cân lượt, nếu người đi trước đạt điểm mục tiêu thì đối thủ vẫn được đánh một lượt cuối, để hai người có số lượt bằng nhau. Nếu đối thủ cũng đạt điểm mục tiêu, ván đấu hòa."
+      },
+      {
+        "q": "Có thể tính điểm những thể loại nào?",
+        "a": "Bida 3 băng, 1 băng, bida tự do, bida khung (balkline) và mọi thể loại carom hai người tính theo điểm và lượt cơ."
+      },
+      {
+        "q": "Có miễn phí không? Có cần đăng ký không?",
+        "a": "Hoàn toàn miễn phí, không cần đăng ký và không có quảng cáo. Không cần cài đặt gì: chạy ngay trên trình duyệt và dùng được cả khi không có mạng. Bạn có thể thêm vào màn hình chính để dùng như một ứng dụng."
+      },
+      {
+        "q": "Tên và điểm được lưu ở đâu?",
+        "a": "Chỉ trên thiết bị của bạn, trong bộ nhớ cục bộ của trình duyệt. Không có dữ liệu nào được gửi lên máy chủ và ván đấu không mất khi tải lại trang. Chúng tôi chỉ đếm ẩn danh lượt truy cập và số ván, không dùng cookie."
+      }
+    ],
+    "languagesTitle": "Ngôn ngữ"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "back": "Đến bảng tính điểm"
+  }
+}

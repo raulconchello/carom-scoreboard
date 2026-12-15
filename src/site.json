@@ -1,0 +1,9 @@
+{
+  "url": "https://caromscoreboard.com",
+  "goatcounter": "https://caromscoreboard.goatcounter.com/count",
+  "goatcounterScript": "https://gc.zgo.at/count.js",
+  "themeColor": "#0a1216",
+  "backgroundColor": "#0a1216",
+  "languages": ["en", "es", "fr", "nl", "de", "it", "pt", "tr", "ko", "vi", "ja", "zh", "el", "ar"],
+  "defaultLanguage": "en"
+}

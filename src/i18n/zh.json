@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "code": "zh",
+    "name": "简体中文",
+    "hreflang": "zh-Hans",
+    "locale": "zh-Hans",
+    "numLocale": "zh-Hans",
+    "dir": "ltr",
+    "ogLocale": "zh_CN"
+  },
+  "seo": {
+    "title": "开伦台球记分牌 – 免费三边开伦（三颗星）计分器",
+    "description": "免费的手机开伦台球记分牌：三边开伦（三颗星）、一边开伦和自由式，记录得分、局数、单杆最高和平均分。无需注册，离线也能用。",
+    "h1": "开伦台球记分牌",
+    "appName": "开伦台球记分牌",
+    "shortName": "开伦记分",
+    "imageAlt": "开伦台球记分牌：带有白球、黄球和红球的三边开伦手机记分牌"
+  },
+  "ui": {
+    "changeTarget": "修改目标分",
+    "targetChip": "目标",
+    "inningChip": "局",
+    "undo": "撤销",
+    "menu": "设置和新比赛",
+    "language": "语言",
+    "sub": "开伦台球 · 双人对战",
+    "whiteBall": "白球",
+    "yellowBall": "黄球",
+    "namePlaceholder": "姓名",
+    "breaks": "开球",
+    "targetLabel": "目标分",
+    "otherTarget": "其他",
+    "customTarget": "自定义目标分",
+    "limitLabel": "局数上限",
+    "noLimit": "不限",
+    "otherLimit": "其他",
+    "customLimit": "自定义局数上限",
+    "equalLabel": "局数均等",
+    "yes": "是",
+    "no": "否",
+    "equalHelp": "如果开球方先达到目标分，对手还有最后一局可以追平。",
+    "apply": "保存更改，不重新开始",
+    "back": "返回记分牌",
+    "history": "历史记录",
+    "clearHistory": "清除历史记录",
+    "rematch": "再战一场",
+    "undoLast": "撤销上一步",
+    "viewBoard": "查看记分牌",
+    "privacy": "不使用 Cookie。姓名和比分只保存在本设备上。我们仅通过 GoatCounter 匿名统计访问量和比赛场数。"
+  },
+  "js": {
+    "playing": "击球中",
+    "winner": "获胜",
+    "left": { "other": "还差 {n} 分" },
+    "targetReached": "已达目标",
+    "noPoints": "没有可以扣除的分数",
+    "minusToast": "{name} −1",
+    "undoPlus": "已撤销：{name} +1",
+    "undoMiss": "已撤销：失误 · 回到 {name} 击球",
+    "undoMinus": "已撤销：{name} −1",
+    "renameWhite": "姓名（白球）",
+    "renameYellow": "姓名（黄球）",
+    "ties": { "other": "{n} 场平局" },
+    "historyPrefix": "历史记录：{tally}",
+    "bannerFinal": "{name} 的追平局 · 还需 {n} 分",
+    "bannerLimit": "最后一局（上限 {limit} 局）",
+    "gameOverBtn": "比赛结束 · 查看结果",
+    "missBtn": "失误 · 轮到 {name}",
+    "tie": "平局",
+    "wins": "{name} 获胜！",
+    "innings": { "other": "{n} 局" },
+    "rowPoints": "得分",
+    "rowInnings": "局数",
+    "rowAvg": "平均分",
+    "rowHigh": "单杆最高",
+    "player1": "选手 1",
+    "player2": "选手 2",
+    "settings": "设置",
+    "newGame": "新比赛",
+    "startNew": "开始新比赛",
+    "start": "开始比赛",
+    "innShort": { "other": "{n} 局" },
+    "errBoth": "请输入两位选手的姓名。",
+    "errOne": "还缺一位选手的姓名。",
+    "errSame": "两位选手的姓名不能相同。",
+    "confirmNew": "开始新比赛？当前比分将会丢失。",
+    "saved": "更改已保存",
+    "confirmClear": "清除全部比赛历史记录？",
+    "breaksToast": "{name} 开球",
+    "rematchToast": "再战一场 · {name} 开球",
+    "renameAria": "修改姓名",
+    "minusAria": "扣 1 分",
+    "statRun": "本杆",
+    "statHigh": "单杆最高",
+    "statAvg": "平均分",
+    "statInn": "局数",
+    "plusSmall": "分",
+    "seriesHint": "每局得分"
+  },
+  "about": {
+    "title": "免费的开伦台球记分牌",
+    "intro": "开伦台球记分牌可以直接在手机上记录三边开伦（三颗星）、一边开伦、自由式以及其他各种开伦台球比赛的比分。把手机放在球台旁：一个大按钮为正在击球的选手加 1 分，另一个按钮结束这一局。",
+    "featuresTitle": "功能",
+    "features": [
+      "为正在击球的选手准备的大号 +1 按钮，一键结束本局。",
+      "双方的局数、本杆得分、单杆最高、平均分，以及每一局的得分。",
+      "任意目标分、可选的局数上限和局数均等规则。",
+      "撤销功能，以及每位选手的 −1 修正。",
+      "比赛总结、再战一场和双方交手记录。",
+      "保持屏幕常亮，刷新页面不会丢失比赛，离线也能使用。"
+    ],
+    "howTitle": "使用方法",
+    "how": [
+      "输入两位选手的姓名，选择开球方和目标分，如有需要再设置局数上限。",
+      "正在击球的选手每得一分，就点一下“+1 分”。",
+      "选手失误时点“失误”：本局结束，轮到对手击球。",
+      "当一位选手达到目标分（或达到局数上限）时，会显示比赛总结，可以再战一场。"
+    ],
+    "faqTitle": "常见问题",
+    "faq": [
+      {
+        "q": "三边开伦如何计分？",
+        "a": "每成功一次开伦得 1 分。选手一直击球直到失误；这一次上台击球就是一局，这一局里连续得到的分数就是这一杆的得分。平均分等于总得分除以局数，单杆最高是全场最好的一杆。"
+      },
+      {
+        "q": "什么是局数均等？",
+        "a": "开启局数均等后，如果开球方先达到目标分，对手还能再打最后一局，让双方的局数相同。如果对手也达到目标分，比赛为平局。"
+      },
+      {
+        "q": "可以用于哪些比赛？",
+        "a": "三边开伦、一边开伦、自由式、格线开伦（Balkline）以及其他按得分和局数计算的双人开伦比赛都可以使用。"
+      },
+      {
+        "q": "免费吗？需要注册吗？",
+        "a": "完全免费，无需注册，没有广告。不用安装任何东西：在浏览器中即可使用，离线也能用。你可以把它添加到主屏幕，像应用一样使用。"
+      },
+      {
+        "q": "姓名和比分保存在哪里？",
+        "a": "只保存在你的设备上，即浏览器的本地存储中。不会发送到任何服务器，刷新页面比赛也不会丢失。我们只匿名统计访问量和比赛场数，不使用 Cookie。"
+      }
+    ],
+    "languagesTitle": "语言"
+  },
+  "notFound": {
+    "title": "找不到页面",
+    "back": "前往记分牌"
+  }
+}

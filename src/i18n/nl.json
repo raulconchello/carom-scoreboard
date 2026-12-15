@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "code": "nl",
+    "name": "Nederlands",
+    "hreflang": "nl",
+    "locale": "nl",
+    "numLocale": "nl",
+    "dir": "ltr",
+    "ogLocale": "nl_NL"
+  },
+  "seo": {
+    "title": "Scorebord carambole – gratis driebanden scorebord voor biljart",
+    "description": "Gratis scorebord voor carambolebiljart op je telefoon: driebanden, bandstoten en libre met beurten, hoogste serie en moyenne. Geen account nodig, werkt ook offline.",
+    "h1": "Scorebord voor carambolebiljart",
+    "appName": "Scorebord carambole",
+    "shortName": "Carambole",
+    "imageAlt": "Scorebord carambole: een biljartscorebord voor driebanden op je telefoon, met de witte, gele en rode bal"
+  },
+  "ui": {
+    "changeTarget": "Te maken aantal wijzigen",
+    "targetChip": "Te maken",
+    "inningChip": "Beurt",
+    "undo": "Herstel",
+    "menu": "Instellingen en nieuwe partij",
+    "language": "Taal",
+    "sub": "Carambole · twee spelers",
+    "whiteBall": "Witte bal",
+    "yellowBall": "Gele bal",
+    "namePlaceholder": "Naam",
+    "breaks": "Wie stoot af",
+    "targetLabel": "Te maken (caramboles)",
+    "otherTarget": "Anders",
+    "customTarget": "Eigen te maken aantal",
+    "limitLabel": "Maximum aantal beurten",
+    "noLimit": "Geen limiet",
+    "otherLimit": "Anders",
+    "customLimit": "Eigen maximum aantal beurten",
+    "equalLabel": "Nastoot",
+    "yes": "Ja",
+    "no": "Nee",
+    "equalHelp": "Als de speler die afstootte het te maken aantal haalt, krijgt de tegenstander nog één beurt (nastoot) om gelijk te spelen.",
+    "apply": "Wijzigingen opslaan zonder opnieuw te beginnen",
+    "back": "Terug naar het scorebord",
+    "history": "Geschiedenis",
+    "clearHistory": "Geschiedenis wissen",
+    "rematch": "Revanche",
+    "undoLast": "Laatste actie ongedaan maken",
+    "viewBoard": "Scorebord bekijken",
+    "privacy": "Geen cookies. Namen en scores blijven op dit apparaat. We tellen alleen anoniem bezoeken en partijen met GoatCounter."
+  },
+  "js": {
+    "playing": "AAN STOOT",
+    "winner": "WINT",
+    "left": { "one": "nog {n}", "other": "nog {n}" },
+    "targetReached": "uitgespeeld",
+    "noPoints": "Geen caramboles om af te trekken",
+    "minusToast": "−1 voor {name}",
+    "undoPlus": "Hersteld: +1 voor {name}",
+    "undoMiss": "Hersteld: misser · {name} weer aan stoot",
+    "undoMinus": "Hersteld: −1 voor {name}",
+    "renameWhite": "Naam (witte bal)",
+    "renameYellow": "Naam (gele bal)",
+    "ties": { "one": "{n} gelijkspel", "other": "{n} gelijke spelen" },
+    "historyPrefix": "Geschiedenis: {tally}",
+    "bannerFinal": "Nastoot voor {name} · nog {n} nodig om gelijk te spelen",
+    "bannerLimit": "Laatste beurt (maximum {limit})",
+    "gameOverBtn": "Partij afgelopen · bekijk de uitslag",
+    "missBtn": "Mis · {name} aan stoot",
+    "tie": "Gelijkspel",
+    "wins": "{name} wint!",
+    "innings": { "one": "{n} beurt", "other": "{n} beurten" },
+    "rowPoints": "Caramboles",
+    "rowInnings": "Beurten",
+    "rowAvg": "Moyenne",
+    "rowHigh": "Hoogste serie",
+    "player1": "Speler 1",
+    "player2": "Speler 2",
+    "settings": "Instellingen",
+    "newGame": "Nieuwe partij",
+    "startNew": "Nieuwe partij beginnen",
+    "start": "Partij beginnen",
+    "innShort": { "one": "{n} brt", "other": "{n} brt" },
+    "errBoth": "Vul de namen van beide spelers in.",
+    "errOne": "De naam van een speler ontbreekt.",
+    "errSame": "De twee spelers hebben verschillende namen nodig.",
+    "confirmNew": "Nieuwe partij beginnen? De huidige stand gaat verloren.",
+    "saved": "Wijzigingen opgeslagen",
+    "confirmClear": "De hele geschiedenis van partijen wissen?",
+    "breaksToast": "{name} stoot af",
+    "rematchToast": "Revanche · {name} stoot af",
+    "renameAria": "Naam wijzigen",
+    "minusAria": "Eén carambole aftrekken",
+    "statRun": "Serie",
+    "statHigh": "Hoogste",
+    "statAvg": "Moyenne",
+    "statInn": "Beurten",
+    "plusSmall": "carambole",
+    "seriesHint": "Serie per beurt"
+  },
+  "about": {
+    "title": "Een gratis scorebord voor carambolebiljart",
+    "intro": "Het scorebord carambole houdt de stand bij van driebanden, bandstoten, libre en elke andere carambolevariant, gewoon op je telefoon. Leg je telefoon naast de biljarttafel: met één grote knop krijgt de speler aan stoot een carambole erbij, met een andere sluit je de beurt af.",
+    "featuresTitle": "Functies",
+    "features": [
+      "Een grote +1-knop voor de speler aan stoot en één tik om de beurt af te sluiten.",
+      "Beurten, lopende serie, hoogste serie en moyenne van beide spelers, plus de serie van elke beurt.",
+      "Elk te maken aantal, een optioneel maximum aantal beurten en nastoot.",
+      "Herstellen en een correctie van −1 per speler.",
+      "Samenvatting van de partij, revanche en onderlinge resultaten.",
+      "Houdt het scherm aan, overleeft het herladen van de pagina en werkt offline."
+    ],
+    "howTitle": "Zo werkt het",
+    "how": [
+      "Vul de namen van beide spelers in en kies wie afstoot, het te maken aantal en eventueel een maximum aantal beurten.",
+      "Tik op ‘+1 carambole’ telkens als de speler aan stoot een carambole maakt.",
+      "Mist de speler, tik dan op ‘Mis’: de beurt is voorbij en de tegenstander komt aan stoot.",
+      "Haalt een speler het te maken aantal (of is het maximum aantal beurten bereikt), dan zie je de samenvatting van de partij en kun je revanche spelen."
+    ],
+    "faqTitle": "Veelgestelde vragen",
+    "faq": [
+      {
+        "q": "Hoe werkt de telling bij carambole?",
+        "a": "Elke carambole is één punt. Een speler blijft stoten tot hij mist; dat bezoek aan de tafel is een beurt, en de caramboles die hij daarin maakt vormen zijn serie. Het moyenne is het aantal caramboles gedeeld door het aantal beurten, en de hoogste serie is de beste serie van de partij."
+      },
+      {
+        "q": "Wat is nastoot?",
+        "a": "Staat nastoot aan en haalt de speler die afstootte het te maken aantal, dan krijgt de tegenstander nog één laatste beurt, zodat beide spelers evenveel beurten hebben gespeeld. Haalt de tegenstander het ook, dan eindigt de partij in een gelijkspel."
+      },
+      {
+        "q": "Welke spelsoorten kan ik bijhouden?",
+        "a": "Driebanden, bandstoten, libre, kader en elke andere carambolevariant voor twee spelers die in caramboles en beurten wordt geteld."
+      },
+      {
+        "q": "Is het gratis? Moet ik een account maken?",
+        "a": "Het is helemaal gratis, zonder account en zonder advertenties. Je hoeft niets te installeren: het werkt in de browser, ook offline. Je kunt het aan je startscherm toevoegen en gebruiken als een app."
+      },
+      {
+        "q": "Waar worden de namen en scores bewaard?",
+        "a": "Alleen op je eigen apparaat, in de lokale opslag van de browser. Er gaat niets naar een server, en de partij blijft bewaard als je de pagina herlaadt. We tellen alleen anoniem bezoeken en partijen, zonder cookies."
+      }
+    ],
+    "languagesTitle": "Talen"
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "back": "Naar het scorebord"
+  }
+}

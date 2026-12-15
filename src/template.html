@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="es">
+<html lang="{{lang}}" dir="{{dir}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+{{{head}}}
 <meta name="theme-color" content="#0a1216">
+<meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Carambola">
-<title>Marcador de carambola</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2319a5dc'/%3E%3Ccircle cx='22' cy='38' r='11' fill='%23f3efe2'/%3E%3Ccircle cx='42' cy='38' r='11' fill='%23f5c12e'/%3E%3Ccircle cx='32' cy='20' r='11' fill='%23e0412d'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="{{seo.shortName}}">
+{{{boot}}}
 <style>
 :root{
   --bg:#0a1216; --panel:#13232c; --panel2:#0f1b22; --line:#223a46;
@@ -27,15 +28,22 @@ body{
 }
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 button:disabled{cursor:default}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Top bar */
 .bar{display:flex;align-items:center;gap:8px;padding:10px 16px 4px}
+.bar>*{flex:none}
 .chip{display:inline-flex;align-items:baseline;gap:6px;padding:8px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:14px;white-space:nowrap}
 .chip b{color:var(--text);font-size:17px;font-variant-numeric:tabular-nums}
-.spacer{flex:1}
-.icon-btn{height:40px;min-width:44px;padding:0 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.bar>.spacer{flex:1 1 0;min-width:0}
+.icon-btn{height:40px;min-width:44px;padding:0 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .icon-btn:disabled{opacity:.35}
-.icon-btn svg{width:20px;height:20px}
+.icon-btn svg{width:20px;height:20px;flex:none}
+[dir=rtl] .flip{transform:scaleX(-1)}
+/* Long labels (some languages): drop the undo label, then tighten the chips. */
+.bar.compact #undoBtn span{display:none}
+.bar.tight{gap:6px}
+.bar.tight .chip{padding:8px 9px;gap:4px;font-size:13px}
 
 /* Player panels */
 main{flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 16px;min-height:0}
@@ -50,20 +58,21 @@ main{flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 16px;min-hei
 .ball{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset -3px -4px 6px rgb(0 0 0 / .35)}
 .ball.w{background:radial-gradient(circle at 35% 30%,#fff,var(--white) 55%,#cbc3ad)}
 .ball.y{background:radial-gradient(circle at 35% 30%,#fff3b0,var(--yellow) 55%,#c38c0c)}
-.name{font-size:20px;font-weight:700;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 0;min-width:0}
-.turn{flex:none;font-size:11px;font-weight:800;letter-spacing:.08em;color:#04212e;background:var(--cloth);padding:3px 8px;border-radius:999px;display:none}
+.ball.r{background:radial-gradient(circle at 35% 30%,#ffb19f,var(--red) 55%,#99220f)}
+.name{font-size:20px;font-weight:700;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 0;min-width:0}
+.turn{flex:none;font-size:11px;font-weight:800;letter-spacing:.08em;color:#04212e;background:var(--cloth);padding:3px 8px;border-radius:999px;display:none;white-space:nowrap}
 .active .turn{display:inline-block}
 .won .turn{display:inline-block;background:#3ddc84}
-.minus{margin-left:auto;flex:none;height:40px;min-width:54px;border-radius:12px;border:1px solid var(--line);color:var(--muted);font-size:17px;font-weight:700}
+.minus{margin-inline-start:auto;flex:none;height:40px;min-width:54px;border-radius:12px;border:1px solid var(--line);color:var(--muted);font-size:17px;font-weight:700}
 .minus:active{background:var(--line)}
 .p-body{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.score{font-variant-numeric:tabular-nums}
-.score .big{display:flex;align-items:baseline;gap:4px;line-height:.9}
+.score{font-variant-numeric:tabular-nums;min-width:0}
+.score .big{display:flex;align-items:baseline;gap:4px;line-height:.9;direction:ltr}
 .num{font-size:clamp(64px,23vw,128px);font-weight:800;letter-spacing:-.03em}
 .of{font-size:22px;color:var(--muted);font-weight:600}
 .left{font-size:13px;color:var(--muted);margin-top:6px}
-.stats{display:grid;grid-template-columns:auto auto;gap:6px 18px;text-align:right}
-.stats dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.stats{display:grid;grid-template-columns:auto auto;gap:6px 18px;text-align:end;flex:none}
+.stats dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
 .stats dd{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .progress{height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}
 .progress i{display:block;height:100%;width:0;background:var(--cloth);border-radius:3px;transition:width .2s}
@@ -86,7 +95,7 @@ main{flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 16px;min-hei
 .banner{margin:4px 16px 0;padding:10px 14px;border-radius:14px;background:#3a2a06;border:1px solid #6b4e0c;color:#ffd970;font-size:15px;text-align:center}
 .banner[hidden]{display:none}
 footer{padding:8px 16px 12px}
-.miss{width:100%;height:68px;border-radius:18px;background:var(--panel);border:2px solid var(--line);font-size:20px;font-weight:700}
+.miss{width:100%;min-height:68px;padding:6px 14px;line-height:1.2;border-radius:18px;background:var(--panel);border:2px solid var(--line);font-size:20px;font-weight:700;overflow-wrap:anywhere}
 .miss:active{background:var(--line)}
 .miss .to{color:var(--cloth)}
 .miss.done{border-color:#3ddc84;color:#3ddc84}
@@ -99,6 +108,15 @@ footer{padding:8px 16px 12px}
   border-radius:22px 22px 0 0;border-top:1px solid var(--line);
   padding:20px 16px calc(18px + env(safe-area-inset-bottom));user-select:text;-webkit-user-select:text;
 }
+.brand{display:flex;align-items:center;gap:9px;margin:-4px 0 12px;font-size:15px;line-height:1.25;color:var(--muted);font-weight:700}
+.titlerow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
+.mark{display:inline-flex;flex:none}
+.mark .ball{width:13px;height:13px}
+.mark .ball+.ball{margin-inline-start:-3px}
+.lang{display:inline-flex;align-items:center;gap:6px;color:var(--muted);flex:none;max-width:100%}
+.lang svg{width:18px;height:18px;flex:none}
+.lang select{height:36px;max-width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;font-weight:600;padding:0 8px;cursor:pointer}
+.lang select:focus{outline:2px solid var(--cloth);outline-offset:-1px}
 .sheet h2{font-size:22px}
 .sheet .sub{color:var(--muted);font-size:14px;margin-top:2px}
 .field{margin-top:18px}
@@ -106,40 +124,61 @@ footer{padding:8px 16px 12px}
 .lbl .ball{width:14px;height:14px}
 input[type=text],input[type=number]{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:18px;padding:0 14px}
 input:focus{outline:2px solid var(--cloth);outline-offset:-1px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chips button{height:44px;min-width:50px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:17px;font-weight:600}
+.chips button{height:44px;min-width:50px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:17px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--cloth);border-color:var(--cloth);color:#04212e}
-.chips input{width:84px;height:44px;font-size:17px;text-align:center;padding:0 6px}
+.chips input{width:96px;height:44px;font-size:17px;text-align:center;padding:0 6px}
 .help{font-size:13px;color:var(--muted);margin-top:6px}
 .err{font-size:14px;color:#ff8a7a;margin-top:8px}
 .err[hidden]{display:none}
 input.bad{border-color:#ff8a7a}
 .btns{display:grid;gap:10px;margin-top:22px}
-.btn{height:54px;border-radius:14px;font-size:18px;font-weight:700;width:100%;border:1px solid var(--line)}
+.btn{min-height:54px;padding:8px 14px;line-height:1.2;border-radius:14px;font-size:18px;font-weight:700;width:100%;border:1px solid var(--line)}
 .btn.primary{background:var(--cloth);border-color:var(--cloth);color:#04212e}
-.btn.link{border:0;height:44px;color:var(--muted);font-weight:600}
+.btn.link{border:0;min-height:44px;color:var(--muted);font-weight:600}
 .btn[hidden]{display:none}
+.privacy{display:flex;align-items:flex-start;gap:8px;margin-top:16px;font-size:13px;line-height:1.4;color:var(--muted)}
+.privacy svg{width:16px;height:16px;flex:none;margin-top:1px}
+.privacy a{color:inherit}
 .hist{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+.hist[hidden]{display:none}
 .hist h3{font-size:16px;margin-bottom:8px}
 .hist ul{list-style:none;display:grid;gap:6px}
 .hist li{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-.hist li b{color:var(--text);font-weight:600}
-.tally{font-size:15px;margin-bottom:10px}
+.hist li b{color:var(--text);font-weight:600;min-width:0;overflow-wrap:anywhere}
+.hist li span{flex:none}
+.tally{font-size:15px;margin-bottom:10px;overflow-wrap:anywhere}
+
+.about{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px;line-height:1.5}
+.about h2{font-size:18px;line-height:1.3;color:var(--text)}
+.about h3{font-size:15px;line-height:1.35;color:var(--text);margin-top:18px}
+.about p{margin-top:6px}
+.about ul,.about ol{margin-top:6px;padding-inline-start:20px;display:grid;gap:4px}
+.about h2+p{margin-top:8px}
+.about .faq{margin-top:26px}
+.langs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+.langs a{color:var(--text);text-decoration:none;padding:4px 0}
+.langs a[aria-current]{color:var(--cloth);font-weight:700}
 
 .over{text-align:center}
 .trophy{font-size:52px;line-height:1}
-.over h2{font-size:26px;margin-top:8px}
+.over h2{font-size:26px;margin-top:8px;overflow-wrap:anywhere}
 .final{font-size:54px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0 6px;letter-spacing:-.02em}
-.ostats{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+.ostats{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums;table-layout:fixed}
 .ostats th,.ostats td{padding:8px 6px;border-bottom:1px solid var(--line);font-size:15px}
-.ostats th{color:var(--muted);font-weight:600;text-align:left}
-.ostats td{text-align:right;font-weight:700}
-.ostats thead th{text-align:right;color:var(--text)}
-.ostats thead th:first-child{text-align:left}
+.ostats th{color:var(--muted);font-weight:600;text-align:start}
+.ostats td{text-align:end;font-weight:700}
+.ostats thead th{text-align:end;color:var(--text);overflow-wrap:anywhere}
+.ostats thead th:first-child{text-align:start;width:40%}
 
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#e9f3f7;color:#0a1216;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#e9f3f7;color:#0a1216;padding:9px 16px;border-radius:18px;font-size:14px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;overflow-wrap:anywhere}
 .toast.show{opacity:1}
+
+/* Scripts where letter-spacing or capitals don't apply */
+:lang(ar) .lbl,:lang(ar) .stats dt,:lang(ar) .turn{letter-spacing:0}
+:lang(ko) .stats dt,:lang(ja) .stats dt,:lang(zh) .stats dt{font-size:12px;letter-spacing:.02em}
+:lang(ko) .lbl,:lang(ja) .lbl,:lang(zh) .lbl{font-size:13px;letter-spacing:.02em}
 
 @media (orientation:landscape) and (min-width:640px){
   main{flex-direction:row}
@@ -148,21 +187,21 @@ input.bad{border-color:#ff8a7a}
 @media (max-height:640px){
   .num{font-size:clamp(52px,18vw,96px)}
   .plus{min-height:76px;font-size:38px}
-  .miss{height:58px}
+  .miss{min-height:58px}
 }
 </style>
 </head>
 <body>
 <header class="bar">
-  <button class="chip" id="metaChip" aria-label="Cambiar meta">Meta <b id="metaVal">20</b></button>
-  <div class="chip">Entrada <b id="innVal">1</b></div>
+  <button class="chip" id="metaChip" aria-label="{{ui.changeTarget}}">{{ui.targetChip}} <b id="metaVal">20</b></button>
+  <div class="chip">{{ui.inningChip}} <b id="innVal">1</b></div>
   <div class="spacer"></div>
-  <button class="icon-btn" id="undoBtn" aria-label="Deshacer">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-    <span>Deshacer</span>
+  <button class="icon-btn" id="undoBtn" aria-label="{{ui.undo}}">
+    <svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    <span>{{ui.undo}}</span>
   </button>
-  <button class="icon-btn" id="menuBtn" aria-label="Ajustes y nueva partida">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  <button class="icon-btn" id="menuBtn" aria-label="{{ui.menu}}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
 </header>
 
@@ -170,67 +209,81 @@ input.bad{border-color:#ff8a7a}
 <div class="banner" id="banner" hidden></div>
 <footer><button class="miss" id="missBtn"></button></footer>
 
-<!-- Setup / settings -->
-<div class="overlay" id="setupOv" hidden>
+<!-- Setup / settings: visible in the HTML so the page has content before the script runs -->
+<div class="overlay" id="setupOv">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
-    <h2 id="setupTitle">Nueva partida</h2>
-    <p class="sub">Carambola · dos jugadores</p>
+    <h1 class="brand"><span class="mark" aria-hidden="true"><span class="ball w"></span><span class="ball y"></span><span class="ball r"></span></span>{{seo.h1}}</h1>
+    <div class="titlerow">
+      <h2 id="setupTitle">{{js.newGame}}</h2>
+      <label class="lang">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>
+        <span class="sr">{{ui.language}}</span>
+        <select id="langSel">
+{{{langOptions}}}
+        </select>
+      </label>
+    </div>
+    <p class="sub">{{ui.sub}}</p>
 
     <div class="field row2">
-      <div><label class="lbl" for="n0"><span class="ball w"></span>Bola blanca</label><input type="text" id="n0" maxlength="18" autocomplete="off" placeholder="Nombre" enterkeyhint="next"></div>
-      <div><label class="lbl" for="n1"><span class="ball y"></span>Bola amarilla</label><input type="text" id="n1" maxlength="18" autocomplete="off" placeholder="Nombre" enterkeyhint="done"></div>
+      <div><label class="lbl" for="n0"><span class="ball w"></span>{{ui.whiteBall}}</label><input type="text" id="n0" maxlength="18" autocomplete="off" placeholder="{{ui.namePlaceholder}}" enterkeyhint="next" dir="auto"></div>
+      <div><label class="lbl" for="n1"><span class="ball y"></span>{{ui.yellowBall}}</label><input type="text" id="n1" maxlength="18" autocomplete="off" placeholder="{{ui.namePlaceholder}}" enterkeyhint="done" dir="auto"></div>
     </div>
     <p class="err" id="nameErr" hidden></p>
 
     <div class="field" id="starterField">
-      <div class="lbl">Sale</div>
+      <div class="lbl">{{ui.breaks}}</div>
       <div class="chips" id="starterChips">
-        <button type="button" data-v="0"></button>
-        <button type="button" data-v="1"></button>
+        <button type="button" data-v="0" dir="auto">{{js.player1}}</button>
+        <button type="button" data-v="1" dir="auto">{{js.player2}}</button>
       </div>
     </div>
 
     <div class="field">
-      <div class="lbl">Meta (carambolas)</div>
+      <div class="lbl">{{ui.targetLabel}}</div>
       <div class="chips" id="targetChips">
         <button type="button" data-v="10">10</button><button type="button" data-v="15">15</button>
         <button type="button" data-v="20">20</button><button type="button" data-v="25">25</button>
         <button type="button" data-v="30">30</button><button type="button" data-v="40">40</button>
         <button type="button" data-v="50">50</button>
-        <input type="number" id="targetIn" placeholder="Otra" min="1" max="999" inputmode="numeric" aria-label="Meta personalizada">
+        <input type="number" id="targetIn" placeholder="{{ui.otherTarget}}" min="1" max="999" inputmode="numeric" aria-label="{{ui.customTarget}}">
       </div>
     </div>
 
     <div class="field">
-      <div class="lbl">Límite de entradas</div>
+      <div class="lbl">{{ui.limitLabel}}</div>
       <div class="chips" id="limitChips">
-        <button type="button" data-v="0">Sin límite</button><button type="button" data-v="25">25</button>
+        <button type="button" data-v="0">{{ui.noLimit}}</button><button type="button" data-v="25">25</button>
         <button type="button" data-v="30">30</button><button type="button" data-v="40">40</button>
         <button type="button" data-v="50">50</button>
-        <input type="number" id="limitIn" placeholder="Otro" min="0" max="999" inputmode="numeric" aria-label="Límite personalizado">
+        <input type="number" id="limitIn" placeholder="{{ui.otherLimit}}" min="0" max="999" inputmode="numeric" aria-label="{{ui.customLimit}}">
       </div>
     </div>
 
     <div class="field">
-      <div class="lbl">Igualar entradas</div>
+      <div class="lbl">{{ui.equalLabel}}</div>
       <div class="chips" id="equalChips">
-        <button type="button" data-v="1">Sí</button><button type="button" data-v="0">No</button>
+        <button type="button" data-v="1">{{ui.yes}}</button><button type="button" data-v="0">{{ui.no}}</button>
       </div>
-      <p class="help">Si el que sale llega a la meta, el otro tiene una última entrada para empatar.</p>
+      <p class="help">{{ui.equalHelp}}</p>
     </div>
 
     <div class="btns">
-      <button class="btn primary" id="startBtn">Empezar partida</button>
-      <button class="btn" id="applyBtn" hidden>Guardar cambios sin reiniciar</button>
-      <button class="btn link" id="closeSetup" hidden>Volver al marcador</button>
+      <button class="btn primary" id="startBtn">{{js.start}}</button>
+      <button class="btn" id="applyBtn" hidden>{{ui.apply}}</button>
+      <button class="btn link" id="closeSetup" hidden>{{ui.back}}</button>
     </div>
 
+    <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>{{{privacy}}}</span></p>
+
     <div class="hist" id="histBox" hidden>
-      <h3>Historial</h3>
+      <h3>{{ui.history}}</h3>
       <p class="tally" id="histTally"></p>
       <ul id="histList"></ul>
-      <div class="btns"><button class="btn link" id="clearHist">Borrar historial</button></div>
+      <div class="btns"><button class="btn link" id="clearHist">{{ui.clearHistory}}</button></div>
     </div>
+
+{{{about}}}
   </div>
 </div>
 
@@ -244,22 +297,74 @@ input.bad{border-color:#ff8a7a}
     <table class="ostats" id="overStats"></table>
     <p class="tally" id="overTally" style="margin-top:14px"></p>
     <div class="btns">
-      <button class="btn primary" id="rematchBtn">Revancha</button>
-      <button class="btn" id="overNewBtn">Nueva partida</button>
-      <button class="btn" id="overUndoBtn">Deshacer última jugada</button>
-      <button class="btn link" id="overCloseBtn">Ver marcador</button>
+      <button class="btn primary" id="rematchBtn">{{ui.rematch}}</button>
+      <button class="btn" id="overNewBtn">{{js.newGame}}</button>
+      <button class="btn" id="overUndoBtn">{{ui.undoLast}}</button>
+      <button class="btn link" id="overCloseBtn">{{ui.viewBoard}}</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
+const I18N = {{{config}}};
 const KEY = 'carambola.v1';
+const LANG_KEY = 'carom.lang';          // language picked in the switcher (shared by all pages)
+const CARRY_KEY = 'carom.carry';        // setup draft carried over a language switch (sessionStorage)
+const SENT_KEY = 'carom.sent';          // last game whose end was reported to analytics
 const DEFAULT_CFG = { names: ['', ''], target: 20, limit: 0, equal: true, starter: 0 };
 const $ = s => document.querySelector(s);
-const fmtAvg = x => x.toLocaleString('es-ES', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- Translations ---------- */
+const plural = new Intl.PluralRules(I18N.locale);
+const numFmt = new Intl.NumberFormat(I18N.numLocale);
+const minFmt = new Intl.NumberFormat(I18N.numLocale, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
+const fmtAvg = x => x.toLocaleString(I18N.numLocale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const iso = s => '\u2068' + s + '\u2069';   // keep a player's name in its own direction (RTL pages, Arabic names)
+// t(key, { n: 3, name }): plural forms are picked with the page locale; numbers are formatted with it.
+function t(key, vars) {
+  let s = I18N.t[key];
+  if (s == null) { console.error(`Missing translation "${key}" (${I18N.lang})`); return `[${key}]`; }
+  if (typeof s === 'object') s = s[plural.select(vars && vars.n)] ?? s.other;
+  if (!vars) return s;
+  return s.replace(/\{(\w+)\}/g, (m, k) => k in vars ? (typeof vars[k] === 'number' ? numFmt.format(vars[k]) : vars[k]) : m);
+}
+
+/* ---------- Anonymous analytics (GoatCounter, no cookies) ----------
+   Only fixed event names and bucketed numbers are sent: never names or other text typed by the player. */
+function track(path, title) {
+  if (!I18N.analytics) return;
+  const v = { path, title, event: true };
+  try {
+    const gc = window.goatcounter;
+    if (gc && typeof gc.count === 'function') gc.count(v);
+    else if ((window.__gcq = window.__gcq || []).length < 20) window.__gcq.push(v);   // sent when count.js loads
+  } catch (e) {}
+}
+// bucket(23, [10, 20, 30], 1) → '21-30'; bucket(35, [10, 20, 30], 1) → '31+'
+const bucket = (x, tops, from) => {
+  for (const top of tops) { if (x <= top) return `${from}-${top}`; from = top + 1; }
+  return `${from}+`;
+};
+function trackStart(cfg) {
+  const target = [10, 15, 20, 25, 30, 40, 50].includes(cfg.target) ? cfg.target : 'custom';
+  const limit = !cfg.limit ? 'none' : [25, 30, 40, 50].includes(cfg.limit) ? cfg.limit : 'custom';
+  track(`game-start/target-${target}/limit-${limit}/equal-${cfg.equal ? 'on' : 'off'}`, 'Game started');
+}
+function trackEnd(st) {
+  let sent = null;
+  try { sent = localStorage.getItem(SENT_KEY); } catch (e) {}
+  if (!S.gameId || sent === S.gameId) return;          // once per game, even after undo + finish again
+  try { localStorage.setItem(SENT_KEY, S.gameId); } catch (e) {}
+  const innings = bucket(st.inn[S.cfg.starter], [10, 20, 30, 40, 50, 75], 1);
+  const mins = S.startedAt ? Math.floor((Date.now() - S.startedAt) / 60000) : 0;
+  const duration = bucket(mins, [9, 19, 29, 44, 59, 89, 119], 0);
+  track(`game-end/innings-${innings}/minutes-${duration}/${st.tie ? 'tie' : 'win'}`, 'Game finished');
+}
+window.addEventListener('appinstalled', () => track('app-installed/' + I18N.lang, 'App installed'));
 
 /* ---------- State ---------- */
 function freshState() {
@@ -334,9 +439,9 @@ const panels = [0, 1].map(p => {
   el.innerHTML = `
     <div class="p-head">
       <span class="ball ${p ? 'y' : 'w'}"></span>
-      <button class="name" data-act="rename" aria-label="Cambiar nombre"></button>
-      <span class="turn">JUEGA</span>
-      <button class="minus" data-act="minus" aria-label="Quitar una carambola">−1</button>
+      <button class="name" data-act="rename" aria-label="${esc(t('renameAria'))}" dir="auto"></button>
+      <span class="turn">${esc(t('playing'))}</span>
+      <button class="minus" data-act="minus" aria-label="${esc(t('minusAria'))}" dir="ltr">−1</button>
     </div>
     <div class="p-body">
       <div class="score">
@@ -344,15 +449,15 @@ const panels = [0, 1].map(p => {
         <div class="left"></div>
       </div>
       <dl class="stats">
-        <div><dt>Serie</dt><dd class="run">0</dd></div>
-        <div><dt>Mayor</dt><dd class="high">0</dd></div>
-        <div><dt>Promedio</dt><dd class="avg">—</dd></div>
-        <div><dt>Entradas</dt><dd class="inn">0</dd></div>
+        <div><dt>${esc(t('statRun'))}</dt><dd class="run">0</dd></div>
+        <div><dt>${esc(t('statHigh'))}</dt><dd class="high">0</dd></div>
+        <div><dt>${esc(t('statAvg'))}</dt><dd class="avg">—</dd></div>
+        <div><dt>${esc(t('statInn'))}</dt><dd class="inn">0</dd></div>
       </dl>
     </div>
     <div class="progress"><i></i></div>
     <div class="series"></div>
-    <button class="plus" data-act="plus">+1 <small>carambola</small></button>`;
+    <button class="plus" data-act="plus"><span dir="ltr">+1</span> <small>${esc(t('plusSmall'))}</small></button>`;
   el.addEventListener('click', ev => {
     const b = ev.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act;
@@ -375,13 +480,15 @@ function addEvent(e) {
   S.overClosed = false;
   buzz(e === 'x' ? 35 : 12);
   render();
+  const now = derive(S.cfg, S.events);
+  if (now.over) trackEnd(now);
 }
 function minus(p) {
   const st = derive(S.cfg, S.events);
   if (st.over) return;
-  if (st.score[p] === 0) return toast('No hay carambolas que quitar');
+  if (st.score[p] === 0) return toast(t('noPoints'));
   addEvent('-' + p);
-  toast(`−1 a ${S.cfg.names[p]}`);
+  toast(t('minusToast', { name: iso(S.cfg.names[p]) }));
 }
 function undo() {
   if (!S.events.length) return;
@@ -390,16 +497,16 @@ function undo() {
   S.overClosed = false;
   buzz(20);
   const who = st.cur;
-  toast(e === '+' ? `Deshecho: +1 de ${S.cfg.names[who]}` :
-        e === 'x' ? `Deshecho: fallo · vuelve ${S.cfg.names[who]}` :
-        `Deshecho: −1 de ${S.cfg.names[+e[1]]}`);
+  toast(e === '+' ? t('undoPlus', { name: iso(S.cfg.names[who]) }) :
+        e === 'x' ? t('undoMiss', { name: iso(S.cfg.names[who]) }) :
+        t('undoMinus', { name: iso(S.cfg.names[+e[1]]) }));
   render();
 }
 function rename(p) {
-  const n = prompt(`Nombre (bola ${p ? 'amarilla' : 'blanca'})`, S.cfg.names[p]);
+  const n = prompt(t(p ? 'renameYellow' : 'renameWhite'), S.cfg.names[p]);
   if (n === null) return;
-  const t = n.trim().slice(0, 18);
-  if (t) { S.cfg.names[p] = t; render(); }
+  const v = n.trim().slice(0, 18);
+  if (v) { S.cfg.names[p] = v; render(); }
 }
 function newGame(cfg) {
   S.cfg = cfg;
@@ -412,9 +519,9 @@ function newGame(cfg) {
 
 let toastTimer;
 function toast(msg) {
-  const t = $('#toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+  const el = $('#toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
 }
 
 /* ---------- History ---------- */
@@ -437,10 +544,20 @@ function tallyText() {
     else if (h.names[h.winner] === b) wb++;
   }
   if (!wa && !wb && !ties) return '';
-  return `${a} ${wa} – ${wb} ${b}` + (ties ? ` · ${ties} empate${ties > 1 ? 's' : ''}` : '');
+  return `${iso(a)} ${numFmt.format(wa)} – ${numFmt.format(wb)} ${iso(b)}` + (ties ? ' · ' + t('ties', { n: ties }) : '');
 }
 
 /* ---------- Render ---------- */
+const barEl = $('.bar');
+function fitBar() {
+  barEl.classList.remove('compact', 'tight');
+  for (const c of ['compact', 'tight']) {
+    if (barEl.scrollWidth <= barEl.clientWidth + 1) break;
+    barEl.classList.add(c);
+  }
+}
+window.addEventListener('resize', fitBar);
+
 function render() {
   const { cfg } = S;
   const st = derive(cfg, S.events);
@@ -449,12 +566,12 @@ function render() {
   panels.forEach((P, p) => {
     P.el.classList.toggle('active', !st.over && st.cur === p);
     P.el.classList.toggle('won', st.over && st.winner === p);
-    P.el.querySelector('.turn').textContent = st.over ? 'GANA' : 'JUEGA';
+    P.el.querySelector('.turn').textContent = st.over ? t('winner') : t('playing');
     P.name.textContent = cfg.names[p];
     P.num.textContent = st.score[p];
     P.of.textContent = '/' + cfg.target;
     const left = Math.max(0, cfg.target - st.score[p]);
-    P.left.textContent = left ? `faltan ${left}` : 'meta alcanzada';
+    P.left.textContent = left ? t('left', { n: left }) : t('targetReached');
     P.run.textContent = p === st.cur && !st.over ? st.run : 0;
     P.high.textContent = st.high[p];
     P.avg.textContent = st.avg[p] === null ? '—' : fmtAvg(st.avg[p]);
@@ -462,27 +579,33 @@ function render() {
     P.bar.style.width = Math.min(100, st.score[p] / cfg.target * 100) + '%';
     const runs = st.runs[p].map(r => `<span class="${r ? 'pos' : ''}">${r}</span>`);
     if (p === st.cur && !st.over) runs.push(`<span class="now">${st.run}</span>`);
-    P.series.innerHTML = runs.length ? runs.join('') : '<span class="hint">Series por entrada</span>';
-    P.series.scrollLeft = P.series.scrollWidth;
+    P.series.innerHTML = runs.length ? runs.join('') : `<span class="hint">${esc(t('seriesHint'))}</span>`;
+    P.series.scrollLeft = I18N.dir === 'rtl' ? -P.series.scrollWidth : P.series.scrollWidth;   // show the latest inning
   });
 
   $('#metaVal').textContent = cfg.target;
   $('#innVal').textContent = st.inn[s] + (cfg.limit ? `/${cfg.limit}` : '');
   $('#undoBtn').disabled = !S.events.length;
+  fitBar();
 
   const banner = $('#banner');
   if (st.final && !st.over) {
     banner.hidden = false;
-    banner.textContent = `Última entrada de ${cfg.names[o]} para igualar · necesita ${cfg.target - st.score[o]}`;
+    banner.textContent = t('bannerFinal', { name: iso(cfg.names[o]), n: cfg.target - st.score[o] });
   } else if (!st.over && cfg.limit && st.inn[s] === cfg.limit) {
     banner.hidden = false;
-    banner.textContent = `Última entrada (límite de ${cfg.limit})`;
+    banner.textContent = t('bannerLimit', { limit: cfg.limit });
   } else banner.hidden = true;
 
   const miss = $('#missBtn');
   miss.classList.toggle('done', st.over);
-  if (st.over) miss.textContent = 'Partida terminada · ver resultado';
-  else miss.innerHTML = `Fallo · turno de <span class="to"></span>`, miss.querySelector('.to').textContent = cfg.names[1 - st.cur];
+  if (st.over) miss.textContent = t('gameOverBtn');
+  else {
+    const [before, after = ''] = t('missBtn').split('{name}');
+    const to = document.createElement('span');
+    to.className = 'to'; to.dir = 'auto'; to.textContent = cfg.names[1 - st.cur];
+    miss.replaceChildren(before, to, after);
+  }
 
   syncHistory(st);
   renderOver(st);
@@ -494,21 +617,21 @@ function renderOver(st) {
   if (!st.over || S.overClosed || !$('#setupOv').hidden) { ov.hidden = true; return; }
   const { cfg } = S;
   $('#overIcon').textContent = st.tie ? '🤝' : '🏆';
-  $('#overTitle').textContent = st.tie ? 'Empate' : `¡Gana ${cfg.names[st.winner]}!`;
+  $('#overTitle').textContent = st.tie ? t('tie') : t('wins', { name: iso(cfg.names[st.winner]) });
   $('#overScore').textContent = `${st.score[0]} – ${st.score[1]}`;
   const mins = S.startedAt ? Math.round((Date.now() - S.startedAt) / 60000) : 0;
-  $('#overSub').textContent = `${st.inn[cfg.starter]} entradas` + (mins ? ` · ${mins} min` : '');
-  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  $('#overSub').textContent = t('innings', { n: st.inn[cfg.starter] }) + (mins ? ` · ${minFmt.format(mins)}` : '');
+  const avg = p => st.avg[p] === null ? '—' : fmtAvg(st.avg[p]);
   $('#overStats').innerHTML = `
-    <thead><tr><th></th><th>${esc(cfg.names[0])}</th><th>${esc(cfg.names[1])}</th></tr></thead>
+    <thead><tr><th></th><th dir="auto">${esc(cfg.names[0])}</th><th dir="auto">${esc(cfg.names[1])}</th></tr></thead>
     <tbody>
-      <tr><th>Carambolas</th><td>${st.score[0]}</td><td>${st.score[1]}</td></tr>
-      <tr><th>Entradas</th><td>${st.inn[0]}</td><td>${st.inn[1]}</td></tr>
-      <tr><th>Promedio</th><td>${st.avg[0] === null ? '—' : fmtAvg(st.avg[0])}</td><td>${st.avg[1] === null ? '—' : fmtAvg(st.avg[1])}</td></tr>
-      <tr><th>Serie mayor</th><td>${st.high[0]}</td><td>${st.high[1]}</td></tr>
+      <tr><th>${esc(t('rowPoints'))}</th><td>${st.score[0]}</td><td>${st.score[1]}</td></tr>
+      <tr><th>${esc(t('rowInnings'))}</th><td>${st.inn[0]}</td><td>${st.inn[1]}</td></tr>
+      <tr><th>${esc(t('rowAvg'))}</th><td>${avg(0)}</td><td>${avg(1)}</td></tr>
+      <tr><th>${esc(t('rowHigh'))}</th><td>${st.high[0]}</td><td>${st.high[1]}</td></tr>
     </tbody>`;
-  const t = tallyText();
-  $('#overTally').textContent = t ? 'Historial: ' + t : '';
+  const tl = tallyText();
+  $('#overTally').textContent = tl ? t('historyPrefix', { tally: tl }) : '';
   ov.hidden = false;
 }
 
@@ -539,35 +662,36 @@ function syncNames() {
   $('#nameErr').hidden = true;
   $('#n0').classList.remove('bad'); $('#n1').classList.remove('bad');
   const bs = $('#starterChips').querySelectorAll('button');
-  bs[0].textContent = $('#n0').value.trim() || 'Jugador 1';
-  bs[1].textContent = $('#n1').value.trim() || 'Jugador 2';
+  bs[0].textContent = $('#n0').value.trim() || t('player1');
+  bs[1].textContent = $('#n1').value.trim() || t('player2');
 }
 $('#n0').addEventListener('input', syncNames);
 $('#n1').addEventListener('input', syncNames);
 
-function openSetup() {
-  draft = structuredClone(S.cfg);
+// carried: the draft of the setup sheet, brought over from another language page
+function openSetup(carried) {
+  draft = carried ? Object.assign(structuredClone(S.cfg), carried) : structuredClone(S.cfg);
   const st = derive(S.cfg, S.events);
   const inProgress = !!S.gameId && S.events.length > 0 && !st.over;
-  if (st.over) draft.starter = 1 - S.cfg.starter;   // alternate who breaks
+  if (st.over && !carried) draft.starter = 1 - S.cfg.starter;   // alternate who breaks
   $('#n0').value = draft.names[0]; $('#n1').value = draft.names[1];
   syncNames(); syncTarget(); syncLimit(); syncEqual(); syncStarter();
-  $('#setupTitle').textContent = inProgress ? 'Ajustes' : 'Nueva partida';
-  $('#startBtn').textContent = inProgress ? 'Empezar partida nueva' : 'Empezar partida';
+  $('#setupTitle').textContent = inProgress ? t('settings') : t('newGame');
+  $('#startBtn').textContent = inProgress ? t('startNew') : t('start');
   $('#applyBtn').hidden = !inProgress;
   $('#closeSetup').hidden = !S.gameId;
-  const t = tallyText();
+  const tl = tallyText();
   const recent = S.history.slice(-8).reverse();
   $('#histBox').hidden = !recent.length;
-  $('#histTally').textContent = t;
+  $('#histTally').textContent = tl;
   const ul = $('#histList'); ul.innerHTML = '';
   for (const h of recent) {
     const li = document.createElement('li');
-    const d = new Date(h.at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+    const d = new Date(h.at).toLocaleDateString(I18N.numLocale, { day: 'numeric', month: 'short' });
     const b = document.createElement('b');
-    b.textContent = `${h.names[0]} ${h.score[0]} – ${h.score[1]} ${h.names[1]}`;
+    b.textContent = `${iso(h.names[0])} ${h.score[0]} – ${h.score[1]} ${iso(h.names[1])}`;
     const meta = document.createElement('span');
-    meta.textContent = `${d} · ${Math.max(...h.inn)} entr.`;
+    meta.textContent = `${d} · ${t('innShort', { n: Math.max(...h.inn) })}`;
     li.append(b, meta); ul.appendChild(li);
   }
   $('#setupOv').hidden = false;
@@ -583,8 +707,8 @@ function namesOk(d) {
   const err = $('#nameErr');
   const empty = [0, 1].filter(i => !d.names[i]);
   let msg = '';
-  if (empty.length) msg = empty.length === 2 ? 'Escribe el nombre de los dos jugadores.' : 'Falta el nombre de un jugador.';
-  else if (d.names[0].toLowerCase() === d.names[1].toLowerCase()) { msg = 'Los dos jugadores necesitan nombres distintos.'; empty.push(1); }
+  if (empty.length) msg = empty.length === 2 ? t('errBoth') : t('errOne');
+  else if (d.names[0].toLowerCase() === d.names[1].toLowerCase()) { msg = t('errSame'); empty.push(1); }
   [0, 1].forEach(i => $('#n' + i).classList.toggle('bad', empty.includes(i)));
   err.textContent = msg; err.hidden = !msg;
   if (msg) { $('#n' + empty[0]).focus(); buzz(40); }
@@ -596,31 +720,54 @@ $('#startBtn').addEventListener('click', () => {
   const d = readDraft();
   if (!namesOk(d)) return;
   const st = derive(S.cfg, S.events);
-  if (S.gameId && S.events.length && !st.over && !confirm('¿Empezar una partida nueva? Se perderá el marcador actual.')) return;
+  if (S.gameId && S.events.length && !st.over && !confirm(t('confirmNew'))) return;
   $('#setupOv').hidden = true;
   newGame(d);
-  toast(`Sale ${S.cfg.names[S.cfg.starter]}`);
+  trackStart(S.cfg);
+  toast(t('breaksToast', { name: iso(S.cfg.names[S.cfg.starter]) }));
 });
 $('#applyBtn').addEventListener('click', () => {
   const d = readDraft();
   if (!namesOk(d)) return;
   S.cfg = { ...d, starter: S.cfg.starter };   // keep who broke, keep the score
-  closeSetup(); toast('Cambios guardados');
+  closeSetup(); toast(t('saved'));
 });
 $('#closeSetup').addEventListener('click', closeSetup);
 $('#clearHist').addEventListener('click', () => {
-  if (!confirm('¿Borrar todo el historial de partidas?')) return;
+  if (!confirm(t('confirmClear'))) return;
   const st = derive(S.cfg, S.events);
   S.history = [];
   syncHistory(st); save(); openSetup();
 });
 
+/* ---------- Language switcher ---------- */
+// The game lives in localStorage, which all language pages share, so switching keeps it.
+function switchLang(code, href) {
+  try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
+  if (code === I18N.lang) return;
+  track(`language-switch/${I18N.lang}-to-${code}`, 'Language switched');
+  try { if (draft && !$('#setupOv').hidden) sessionStorage.setItem(CARRY_KEY, JSON.stringify(readDraft())); } catch (e) {}
+  location.href = href;
+}
+const langSel = $('#langSel');
+langSel.addEventListener('change', () => {
+  const o = langSel.selectedOptions[0];
+  switchLang(o.dataset.lang, o.value);
+});
+window.addEventListener('pageshow', () => { langSel.value = langSel.querySelector('[selected]').value; });
+document.querySelectorAll('a[data-lang]').forEach(a => a.addEventListener('click', ev => {
+  if (ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  ev.preventDefault();
+  switchLang(a.dataset.lang, a.getAttribute('href'));
+}));
+
 /* ---------- Game over sheet ---------- */
 $('#rematchBtn').addEventListener('click', () => {
   newGame({ ...S.cfg, starter: 1 - S.cfg.starter });
-  toast(`Revancha · sale ${S.cfg.names[S.cfg.starter]}`);
+  track('rematch', 'Rematch');
+  toast(t('rematchToast', { name: iso(S.cfg.names[S.cfg.starter]) }));
 });
-$('#overNewBtn').addEventListener('click', openSetup);
+$('#overNewBtn').addEventListener('click', () => openSetup());
 $('#overUndoBtn').addEventListener('click', undo);
 $('#overCloseBtn').addEventListener('click', () => { S.overClosed = true; render(); });
 
@@ -631,11 +778,11 @@ $('#missBtn').addEventListener('click', () => {
   addEvent('x');
 });
 $('#undoBtn').addEventListener('click', undo);
-$('#menuBtn').addEventListener('click', openSetup);
-$('#metaChip').addEventListener('click', openSetup);
+$('#menuBtn').addEventListener('click', () => openSetup());
+$('#metaChip').addEventListener('click', () => openSetup());
 
 document.addEventListener('keydown', ev => {
-  if (!$('#setupOv').hidden || ev.target.matches('input')) return;
+  if (!$('#setupOv').hidden || ev.target.matches('input, select')) return;
   if (ev.key === ' ' || ev.key === '+') { ev.preventDefault(); addEvent('+'); }
   else if (ev.key === 'Enter' || ev.key === 'f') { ev.preventDefault(); $('#missBtn').click(); }
   else if (ev.key === 'Backspace' || ev.key === 'z') { ev.preventDefault(); undo(); }
@@ -655,12 +802,19 @@ document.addEventListener('pointerdown', keepAwake, { passive: true });
 keepAwake();
 
 /* ---------- Offline cache (works even if the server goes away mid-game) ---------- */
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register(I18N.root + 'sw.js').catch(() => {});
 }
 
+let carried = null;
+try {
+  carried = JSON.parse(sessionStorage.getItem(CARRY_KEY));
+  sessionStorage.removeItem(CARRY_KEY);
+  if (!carried || !Array.isArray(carried.names) || carried.names.length !== 2) carried = null;
+} catch (e) { carried = null; }
+if (!firstRun && !carried) $('#setupOv').hidden = true;
 render();
-if (firstRun) openSetup();
+if (firstRun || carried) openSetup(carried);
 </script>
 </body>
 </html>

@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "code": "en",
+    "name": "English",
+    "hreflang": "en",
+    "locale": "en",
+    "numLocale": "en",
+    "dir": "ltr",
+    "ogLocale": "en_US"
+  },
+  "seo": {
+    "title": "Carom Scoreboard – Free Three-Cushion Billiards Score Counter",
+    "description": "Free carom billiards scoreboard for your phone. Score three-cushion, one-cushion and straight rail with innings, high run and average. No sign-up, works offline.",
+    "h1": "Carom billiards scoreboard",
+    "appName": "Carom Scoreboard",
+    "shortName": "Carom",
+    "imageAlt": "Carom Scoreboard: a phone scoreboard for three-cushion billiards with the white, yellow and red balls"
+  },
+  "ui": {
+    "changeTarget": "Change target",
+    "targetChip": "Target",
+    "inningChip": "Inning",
+    "undo": "Undo",
+    "menu": "Settings and new game",
+    "language": "Language",
+    "sub": "Carom billiards · two players",
+    "whiteBall": "White ball",
+    "yellowBall": "Yellow ball",
+    "namePlaceholder": "Name",
+    "breaks": "Who breaks",
+    "targetLabel": "Target (points)",
+    "otherTarget": "Other",
+    "customTarget": "Custom target",
+    "limitLabel": "Innings limit",
+    "noLimit": "No limit",
+    "otherLimit": "Other",
+    "customLimit": "Custom innings limit",
+    "equalLabel": "Equal innings",
+    "yes": "Yes",
+    "no": "No",
+    "equalHelp": "If the player who broke reaches the target, the opponent gets one last inning to tie.",
+    "apply": "Save changes without restarting",
+    "back": "Back to the scoreboard",
+    "history": "History",
+    "clearHistory": "Clear history",
+    "rematch": "Rematch",
+    "undoLast": "Undo last action",
+    "viewBoard": "View scoreboard",
+    "privacy": "No cookies. Names and scores stay on this device. We only count visits and games anonymously with GoatCounter."
+  },
+  "js": {
+    "playing": "AT TABLE",
+    "winner": "WINNER",
+    "left": { "one": "{n} to go", "other": "{n} to go" },
+    "targetReached": "target reached",
+    "noPoints": "No points to remove",
+    "minusToast": "−1 for {name}",
+    "undoPlus": "Undone: +1 for {name}",
+    "undoMiss": "Undone: miss · back to {name}",
+    "undoMinus": "Undone: −1 for {name}",
+    "renameWhite": "Name (white ball)",
+    "renameYellow": "Name (yellow ball)",
+    "ties": { "one": "{n} tie", "other": "{n} ties" },
+    "historyPrefix": "History: {tally}",
+    "bannerFinal": "Last inning for {name} to tie · needs {n}",
+    "bannerLimit": "Last inning (limit of {limit})",
+    "gameOverBtn": "Game over · see the result",
+    "missBtn": "Miss · {name} to play",
+    "tie": "Tie",
+    "wins": "{name} wins!",
+    "innings": { "one": "{n} inning", "other": "{n} innings" },
+    "rowPoints": "Points",
+    "rowInnings": "Innings",
+    "rowAvg": "Average",
+    "rowHigh": "High run",
+    "player1": "Player 1",
+    "player2": "Player 2",
+    "settings": "Settings",
+    "newGame": "New game",
+    "startNew": "Start a new game",
+    "start": "Start game",
+    "innShort": { "one": "{n} inn.", "other": "{n} inn." },
+    "errBoth": "Enter both players' names.",
+    "errOne": "One player's name is missing.",
+    "errSame": "The two players need different names.",
+    "confirmNew": "Start a new game? The current score will be lost.",
+    "saved": "Changes saved",
+    "confirmClear": "Delete the whole game history?",
+    "breaksToast": "{name} breaks",
+    "rematchToast": "Rematch · {name} breaks",
+    "renameAria": "Change name",
+    "minusAria": "Remove one point",
+    "statRun": "Run",
+    "statHigh": "High run",
+    "statAvg": "Average",
+    "statInn": "Innings",
+    "plusSmall": "carom",
+    "seriesHint": "Runs per inning"
+  },
+  "about": {
+    "title": "A free scoreboard for carom billiards",
+    "intro": "Carom Scoreboard keeps the score of three-cushion, one-cushion, straight rail and any other carom billiards game, right on your phone. Leave it next to the table: one big button adds a point for the player at the table, another one ends the inning.",
+    "featuresTitle": "Features",
+    "features": [
+      "A big +1 button for the player at the table and one tap to end the inning.",
+      "Innings, current run, high run and average for both players, plus the run of every inning.",
+      "Any target score, an optional innings limit and equal innings.",
+      "Undo, and a −1 correction for each player.",
+      "Game summary, rematch and a head-to-head record.",
+      "Keeps the screen on, survives a page reload and works offline."
+    ],
+    "howTitle": "How to use it",
+    "how": [
+      "Enter both players' names and choose who breaks, the target score and, if you like, an innings limit.",
+      "Tap “+1 carom” every time the player at the table scores.",
+      "When the player misses, tap “Miss”: the inning ends and the opponent comes to the table.",
+      "When a player reaches the target (or the innings limit is reached) you see the game summary and can start a rematch."
+    ],
+    "faqTitle": "Frequently asked questions",
+    "faq": [
+      {
+        "q": "How does carom scoring work?",
+        "a": "Each carom is one point. A player keeps shooting until they miss; that visit to the table is an inning, and the points made in it are the run. The average is points divided by innings, and the high run is the best run of the game."
+      },
+      {
+        "q": "What are equal innings?",
+        "a": "With equal innings on, if the player who broke reaches the target, the opponent still gets one last inning, so both have played the same number of innings. If the opponent also reaches the target, the game is a tie."
+      },
+      {
+        "q": "Which games can I score?",
+        "a": "Three-cushion, one-cushion, straight rail, balkline and any other carom game for two players that is counted in points and innings."
+      },
+      {
+        "q": "Is it free? Do I need to sign up?",
+        "a": "It is completely free, with no sign-up and no ads. There is nothing to install: it runs in the browser and also works offline. You can add it to your home screen to use it like an app."
+      },
+      {
+        "q": "Where are the names and scores saved?",
+        "a": "Only on your device, in the browser's local storage. Nothing is sent to a server, and the game survives a page reload. We only count visits and games anonymously, without cookies."
+      }
+    ],
+    "languagesTitle": "Languages"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Go to the scoreboard"
+  }
+}
