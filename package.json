@@ -1,0 +1,16 @@
+{
+  "name": "carom-scoreboard",
+  "private": true,
+  "description": "Free phone-first carom billiards scoreboard: a static site in 14 languages.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "images": "node scripts/render-images.mjs",
+    "test": "node scripts/build.mjs && node tests/smoke.mjs"
+  }
+}
