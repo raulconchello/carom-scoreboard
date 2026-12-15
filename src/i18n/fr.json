@@ -46,7 +46,8 @@
     "rematch": "Revanche",
     "undoLast": "Annuler la dernière action",
     "viewBoard": "Voir le tableau de marque",
-    "privacy": "Aucun cookie. Les noms et les scores restent sur cet appareil. Nous comptons seulement les visites et les parties, de façon anonyme, avec GoatCounter."
+    "privacy": "Aucun cookie. Les noms et les scores restent sur cet appareil. Nous comptons seulement les visites et les parties, de façon anonyme, avec GoatCounter.",
+    "reportBug": "Vous avez trouvé un bug ? Signalez-le sur GitHub"
   },
   "js": {
     "playing": "À LA TABLE",

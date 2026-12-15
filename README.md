@@ -61,7 +61,7 @@ bounced back.
 src/
   template.html       the app: markup, CSS and JS, with {{placeholders}} for the build
   i18n/<lang>.json    one dictionary per language (UI, runtime strings, SEO and FAQ text)
-  site.json           site URL, language list, GoatCounter endpoint, colours
+  site.json           site URL, language list, GoatCounter endpoint, bug-report link, colours
   sw.js               service worker (the build fills in the precache list)
   static/             icons, favicon and og/<lang>.png, copied as they are
   images/og-image.html  template of the social sharing images
@@ -193,6 +193,12 @@ Player names and any other text typed into the app are **never** sent.
 There are no cookies and no accounts. Player names, scores and history stay in the browser's
 `localStorage` on the device. Only the anonymous counts described above leave it. Every page says
 this in its own language in the setup sheet.
+
+## Reporting bugs
+
+Found a bug? [Open an issue](https://github.com/raulconchello/carom-scoreboard/issues/new?template=bug_report.yml).
+The app links to the same form under the privacy note of the setup sheet (`bugReportUrl` in
+`src/site.json`).
 
 ## License
 

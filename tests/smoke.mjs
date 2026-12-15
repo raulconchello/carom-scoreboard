@@ -240,6 +240,9 @@ for (const l of LANGS) {
   check(await visible(page, 'h1.brand'), 'h1 visible');
   check(await page.locator('.about').count() === 1 && await page.locator('.about h2').first().isVisible(), 'about/FAQ section rendered');
   check(await visible(page, '.privacy'), 'privacy note visible');
+  check(await visible(page, '.report a'), 'bug report link visible');
+  eq(await text(page, '.report a'), strip(d.ui.reportBug), 'bug report link text');
+  eq(await page.$eval('.report a', a => a.getAttribute('href')), site.bugReportUrl, 'bug report link target');
   eq(await page.$eval('#langSel', s => s.selectedOptions[0].dataset.lang), l, 'language switcher shows this language');
   eq(await text(page, '#setupTitle'), strip(d.js.newGame), 'setup title');
   const bar1 = await barProblems(page);

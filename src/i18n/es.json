@@ -46,7 +46,8 @@
     "rematch": "Revancha",
     "undoLast": "Deshacer la última jugada",
     "viewBoard": "Ver el marcador",
-    "privacy": "Sin cookies. Los nombres y los resultados se quedan en este dispositivo. Solo contamos visitas y partidas de forma anónima con GoatCounter."
+    "privacy": "Sin cookies. Los nombres y los resultados se quedan en este dispositivo. Solo contamos visitas y partidas de forma anónima con GoatCounter.",
+    "reportBug": "¿Has encontrado un fallo? Avísanos en GitHub"
   },
   "js": {
     "playing": "JUEGA",

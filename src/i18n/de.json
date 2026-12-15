@@ -46,7 +46,8 @@
     "rematch": "Revanche",
     "undoLast": "Letzte Aktion rückgängig machen",
     "viewBoard": "Anzeigetafel ansehen",
-    "privacy": "Keine Cookies. Namen und Spielstände bleiben auf diesem Gerät. Wir zählen nur anonym Besuche und Partien mit GoatCounter."
+    "privacy": "Keine Cookies. Namen und Spielstände bleiben auf diesem Gerät. Wir zählen nur anonym Besuche und Partien mit GoatCounter.",
+    "reportBug": "Fehler gefunden? Melde ihn auf GitHub"
   },
   "js": {
     "playing": "AM STOSS",

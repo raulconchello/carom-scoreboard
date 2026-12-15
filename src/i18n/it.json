@@ -46,7 +46,8 @@
     "rematch": "Rivincita",
     "undoLast": "Annulla l’ultima azione",
     "viewBoard": "Vedi il segnapunti",
-    "privacy": "Nessun cookie. I nomi e i punteggi restano su questo dispositivo. Contiamo solo visite e partite in forma anonima con GoatCounter."
+    "privacy": "Nessun cookie. I nomi e i punteggi restano su questo dispositivo. Contiamo solo visite e partite in forma anonima con GoatCounter.",
+    "reportBug": "Hai trovato un bug? Segnalalo su GitHub"
   },
   "js": {
     "playing": "GIOCA",

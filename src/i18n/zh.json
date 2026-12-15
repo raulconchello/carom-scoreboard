@@ -46,7 +46,8 @@
     "rematch": "再来一场",
     "undoLast": "撤销上一步",
     "viewBoard": "查看记分牌",
-    "privacy": "不使用 Cookie。名字和比分只保存在本设备上。我们仅通过 GoatCounter 匿名统计访问量和比赛场数。"
+    "privacy": "不使用 Cookie。名字和比分只保存在本设备上。我们仅通过 GoatCounter 匿名统计访问量和比赛场数。",
+    "reportBug": "发现问题？欢迎在 GitHub 上反馈"
   },
   "js": {
     "playing": "击球中",

@@ -46,7 +46,8 @@
     "rematch": "再戦",
     "undoLast": "最後の操作を取り消す",
     "viewBoard": "スコアボードを見る",
-    "privacy": "Cookie は使いません。名前とスコアはこの端末にだけ保存されます。GoatCounter で訪問数とゲーム数だけを匿名で集計しています。"
+    "privacy": "Cookie は使いません。名前とスコアはこの端末にだけ保存されます。GoatCounter で訪問数とゲーム数だけを匿名で集計しています。",
+    "reportBug": "不具合を見つけたら GitHub で報告してください"
   },
   "js": {
     "playing": "プレー中",

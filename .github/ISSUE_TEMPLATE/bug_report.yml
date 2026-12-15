@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in the scoreboard doesn't work or looks wrong.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this! You can write in any language.
+        Please don't include personal information.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The taps or settings that lead to the problem, if you know them.
+      placeholder: |
+        1. Start a game to 30 with equal innings
+        2. …
+  - type: input
+    id: page
+    attributes:
+      label: Page or language
+      placeholder: e.g. https://caromscoreboard.com/es/
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: e.g. Android 15, Chrome · iPhone 14, Safari · installed as an app
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional. You can paste or drag images here.

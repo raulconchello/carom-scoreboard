@@ -46,7 +46,8 @@
     "rematch": "Tái đấu",
     "undoLast": "Hoàn tác thao tác cuối",
     "viewBoard": "Xem bảng điểm",
-    "privacy": "Không dùng cookie. Tên và điểm chỉ lưu trên thiết bị này. Chúng tôi chỉ đếm ẩn danh lượt truy cập và số ván bằng GoatCounter."
+    "privacy": "Không dùng cookie. Tên và điểm chỉ lưu trên thiết bị này. Chúng tôi chỉ đếm ẩn danh lượt truy cập và số ván bằng GoatCounter.",
+    "reportBug": "Phát hiện lỗi? Hãy báo trên GitHub"
   },
   "js": {
     "playing": "ĐANG ĐÁNH",

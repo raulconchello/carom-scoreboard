@@ -46,7 +46,8 @@
     "rematch": "Rövanş",
     "undoLast": "Son işlemi geri al",
     "viewBoard": "Skor tablosunu gör",
-    "privacy": "Çerez yok. İsimler ve skorlar bu cihazda kalır. GoatCounter ile yalnızca ziyaretleri ve maçları anonim olarak sayıyoruz."
+    "privacy": "Çerez yok. İsimler ve skorlar bu cihazda kalır. GoatCounter ile yalnızca ziyaretleri ve maçları anonim olarak sayıyoruz.",
+    "reportBug": "Bir hata mı buldunuz? GitHub'da bildirin"
   },
   "js": {
     "playing": "MASADA",

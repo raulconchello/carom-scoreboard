@@ -46,7 +46,8 @@
     "rematch": "Rematch",
     "undoLast": "Undo last action",
     "viewBoard": "View scoreboard",
-    "privacy": "No cookies. Names and scores stay on this device. We only count visits and games anonymously with GoatCounter."
+    "privacy": "No cookies. Names and scores stay on this device. We only count visits and games anonymously with GoatCounter.",
+    "reportBug": "Found a bug? Report it on GitHub"
   },
   "js": {
     "playing": "AT TABLE",

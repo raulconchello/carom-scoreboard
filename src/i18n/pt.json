@@ -46,7 +46,8 @@
     "rematch": "Revanche",
     "undoLast": "Desfazer a última jogada",
     "viewBoard": "Ver o marcador",
-    "privacy": "Sem cookies. Os nomes e os resultados ficam neste dispositivo. Só contamos visitas e partidas, sem dados pessoais, com o GoatCounter."
+    "privacy": "Sem cookies. Os nomes e os resultados ficam neste dispositivo. Só contamos visitas e partidas, sem dados pessoais, com o GoatCounter.",
+    "reportBug": "Encontrou um erro? Informe no GitHub"
   },
   "js": {
     "playing": "JOGA",

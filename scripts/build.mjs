@@ -97,6 +97,7 @@ for (const l of LANGS) {
   const missWord = d.js.missBtn.split(' · ')[0];
   if (!d.about.how[2].includes(missWord)) errors.push(`${l}: about.how[2] should quote the miss button "${missWord}"`);
   if (!d.ui.privacy.includes('GoatCounter')) errors.push(`${l}: ui.privacy must name GoatCounter`);
+  if (!d.ui.reportBug.includes('GitHub')) errors.push(`${l}: ui.reportBug must name GitHub`);
   if ([...d.seo.title].length > 70) warnings.push(`${l}: seo.title is ${[...d.seo.title].length} characters (search results show ~60)`);
   if ([...d.seo.description].length > 175) warnings.push(`${l}: seo.description is ${[...d.seo.description].length} characters (~160 shown)`);
   // SEO and sharing checks: warnings only, so a dictionary being edited never breaks the build.
@@ -278,6 +279,11 @@ ${a.faq.map(f => `        <h3>${esc(f.q)}</h3>\n        <p>${esc(f.a)}</p>`).joi
     </section>`;
 }
 
+// "Found a bug? Report it on GitHub": the whole sentence is the link (descriptive link text).
+const reportBugHtml = l => site.bugReportUrl
+  ? `<a href="${esc(site.bugReportUrl)}" target="_blank" rel="noopener">${esc(dicts[l].ui.reportBug)}</a>`
+  : '';
+
 const privacyHtml = l => esc(dicts[l].ui.privacy)
   .replace('GoatCounter', '<a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>');
 
@@ -288,6 +294,7 @@ function renderPage(l) {
     boot: bootScript(l),
     langOptions: langOptions(l),
     privacy: privacyHtml(l),
+    reportBug: reportBugHtml(l),
     about: aboutBlock(l),
     config: scriptJson({
       lang: l, hreflang: hreflang(l), locale: d.meta.locale, numLocale: d.meta.numLocale, dir: d.meta.dir,

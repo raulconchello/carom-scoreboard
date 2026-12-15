@@ -46,7 +46,8 @@
     "rematch": "Revanche",
     "undoLast": "Laatste actie ongedaan maken",
     "viewBoard": "Scorebord bekijken",
-    "privacy": "Geen cookies. Namen en scores blijven op dit apparaat. We tellen alleen anoniem bezoeken en partijen met GoatCounter."
+    "privacy": "Geen cookies. Namen en scores blijven op dit apparaat. We tellen alleen anoniem bezoeken en partijen met GoatCounter.",
+    "reportBug": "Een fout gevonden? Meld het op GitHub"
   },
   "js": {
     "playing": "AAN STOOT",
