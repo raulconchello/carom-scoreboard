@@ -34,10 +34,16 @@ const write = (rel, data) => {
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, data);
 };
-const lastmod = (() => {
-  try { return execFileSync('git', ['log', '-1', '--format=%cs'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
-  catch { return new Date().toISOString().slice(0, 10); }
-})();
+// Date of the last commit (YYYY-MM-DD), optionally only of commits touching `paths`.
+const gitDate = (paths = []) => {
+  try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', ...paths], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null; }
+  catch { return null; }
+};
+const lastmod = gitDate() || new Date().toISOString().slice(0, 10);
+// Sitemap <lastmod> of a page: the last commit that changed what that page is built from
+// (a README or test commit doesn't count). In a shallow clone this is simply the last commit.
+const PAGE_SOURCES = ['src/template.html', 'src/site.json', 'scripts/build.mjs'];
+const lastmodOf = l => gitDate([...PAGE_SOURCES, `src/i18n/${l}.json`]) || lastmod;
 
 /* ---------------- Dictionary checks ---------------- */
 const CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other'];
@@ -93,6 +99,17 @@ for (const l of LANGS) {
   if (!d.ui.privacy.includes('GoatCounter')) errors.push(`${l}: ui.privacy must name GoatCounter`);
   if ([...d.seo.title].length > 70) warnings.push(`${l}: seo.title is ${[...d.seo.title].length} characters (search results show ~60)`);
   if ([...d.seo.description].length > 175) warnings.push(`${l}: seo.description is ${[...d.seo.description].length} characters (~160 shown)`);
+  // SEO and sharing checks: warnings only, so a dictionary being edited never breaks the build.
+  try { if (Intl.getCanonicalLocales(d.meta.hreflang)[0] !== d.meta.hreflang) warnings.push(`${l}: meta.hreflang "${d.meta.hreflang}" is not a canonical language tag`); }
+  catch { warnings.push(`${l}: meta.hreflang "${d.meta.hreflang}" is not a valid language tag`); }
+  if (!/^[a-z]{2,3}_[A-Z]{2}$/.test(d.meta.ogLocale)) warnings.push(`${l}: meta.ogLocale "${d.meta.ogLocale}" should look like ll_CC`);
+  if (!d.js.gameOverBtn.includes(' · ')) warnings.push(`${l}: js.gameOverBtn should be "<game over> · <see the result>" (the last-inning miss button shows its first part)`);
+  for (const k of ['title', 'description']) {
+    const twin = LANGS.find(x => x !== l && LANGS.indexOf(x) < LANGS.indexOf(l) && dicts[x].seo[k] === d.seo[k]);
+    if (twin) warnings.push(`${l}: seo.${k} is the same as in ${twin} (every page needs its own)`);
+  }
+  if (d.seo.title === d.seo.description) warnings.push(`${l}: seo.title and seo.description are the same`);
+  if (!fs.existsSync(path.join(SRC, 'static', 'og', `${l}.png`))) warnings.push(`${l}: src/static/og/${l}.png is missing (run \`npm run images\`); using the ${DEFAULT} image`);
 }
 
 // Every t('key') in the app must exist, and every runtime string must be used.
@@ -113,16 +130,24 @@ const isolateNumbers = v => typeof v === 'string' ? v.replace(/[+\u2212]\d+/g, '
 for (const l of LANGS) if (dicts[l].meta.dir === 'rtl') for (const k of ['ui', 'js', 'about']) dicts[l][k] = isolateNumbers(dicts[l][k]);
 
 /* ---------------- Page parts ---------------- */
-const ogImage = `${SITE_URL}/og-image.png`;
+// Social sharing image of each language (rendered by scripts/render-images.mjs), 1200×630.
+const ogImage = l => {
+  const file = [l, DEFAULT].map(x => `og/${x}.png`).find(f => fs.existsSync(path.join(SRC, 'static', f))) || `og/${DEFAULT}.png`;
+  return `${SITE_URL}/${file}`;
+};
+const plain = s => String(s).replace(/[\u2066-\u2069]/g, '');    // no bidi isolates in metadata
 
-function headTags(l) {
-  const d = dicts[l], root = rootOf(l);
-  const jsonld = [{
-    '@context': 'https://schema.org',
+// Structured data (schema.org JSON-LD): the site, the app itself and the page's FAQ, all in
+// the page's language and matching the visible text. No ratings or reviews: there are none.
+function jsonLd(l) {
+  const d = dicts[l], a = d.about, url = urlOf(l);
+  const site = { '@type': 'WebSite', '@id': `${urlOf(DEFAULT)}#website`, url: urlOf(DEFAULT), name: en.seo.appName, inLanguage: LANGS.map(hreflang) };
+  const app = {
     '@type': 'WebApplication',
+    '@id': `${url}#app`,
     name: d.seo.appName,
-    ...(l === DEFAULT ? {} : { alternateName: en.seo.appName }),
-    url: urlOf(l),
+    ...(d.seo.appName === en.seo.appName ? {} : { alternateName: en.seo.appName }),
+    url,
     description: d.seo.description,
     inLanguage: hreflang(l),
     applicationCategory: 'SportsApplication',
@@ -130,13 +155,30 @@ function headTags(l) {
     browserRequirements: 'Requires JavaScript',
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-    image: ogImage,
-    featureList: d.about.features,
-  }];
-  if (l === DEFAULT) jsonld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: en.seo.appName, url: urlOf(l) });
+    image: ogImage(l),
+    featureList: a.features.map(plain),
+  };
+  const page = {
+    '@type': 'FAQPage',
+    '@id': url,
+    url,
+    name: d.seo.title,
+    description: d.seo.description,
+    inLanguage: hreflang(l),
+    isPartOf: { '@id': site['@id'] },
+    about: { '@id': app['@id'] },
+    primaryImageOfPage: { '@type': 'ImageObject', url: ogImage(l), width: 1200, height: 630 },
+    mainEntity: a.faq.map(f => ({ '@type': 'Question', name: plain(f.q), acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })),
+  };
+  return { '@context': 'https://schema.org', '@graph': [site, app, page] };
+}
+
+function headTags(l) {
+  const d = dicts[l], root = rootOf(l), img = ogImage(l);
   return [
     `<title>${esc(d.seo.title)}</title>`,
     `<meta name="description" content="${esc(d.seo.description)}">`,
+    `<meta name="robots" content="max-image-preview:large">`,
     `<link rel="canonical" href="${urlOf(l)}">`,
     ...LANGS.map(x => `<link rel="alternate" hreflang="${hreflang(x)}" href="${urlOf(x)}">`),
     `<link rel="alternate" hreflang="x-default" href="${urlOf(DEFAULT)}">`,
@@ -151,7 +193,7 @@ function headTags(l) {
     `<meta property="og:url" content="${urlOf(l)}">`,
     `<meta property="og:locale" content="${d.meta.ogLocale}">`,
     ...LANGS.filter(x => x !== l).map(x => `<meta property="og:locale:alternate" content="${dicts[x].meta.ogLocale}">`),
-    `<meta property="og:image" content="${ogImage}">`,
+    `<meta property="og:image" content="${img}">`,
     `<meta property="og:image:type" content="image/png">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
@@ -159,20 +201,27 @@ function headTags(l) {
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(d.seo.title)}">`,
     `<meta name="twitter:description" content="${esc(d.seo.description)}">`,
-    `<meta name="twitter:image" content="${ogImage}">`,
+    `<meta name="twitter:image" content="${img}">`,
     `<meta name="twitter:image:alt" content="${esc(d.seo.imageAlt)}">`,
-    `<script type="application/ld+json">${scriptJson(jsonld.length === 1 ? jsonld[0] : jsonld)}</script>`,
+    `<script type="application/ld+json">${scriptJson(jsonLd(l))}</script>`,
   ].join('\n');
 }
 
+// Search engines and link-preview bots always get the page they asked for (the English one
+// at /), like a visitor whose browser is set to English.
+const BOT_UA = /bot\/|crawl|spider|slurp|google|bing|yandex|baidu|naver|yeti|daum|seznam|petal|lighthouse/i;
+
 // Runs in <head> before anything is drawn. On the root page only: send the visitor to
 // the language they picked before, or else to the first supported language in their
-// browser settings. Then load GoatCounter's count.js (unless the page is redirecting).
+// browser settings. Never for crawlers, and never when the visitor came from another page
+// of this site (they chose English on purpose, e.g. with a language link opened in a new tab).
+// Then, once the page has loaded, GoatCounter's count.js (unless the page is redirecting).
 function bootScript(l) {
   const map = Object.fromEntries(LANGS.map(x => [x, dirOf(x)]));
   const redirect = l !== DEFAULT ? '' : `
   try {
     var map = ${JSON.stringify(map)}, code = localStorage.getItem(${JSON.stringify('carom.lang')});
+    if (${BOT_UA}.test(navigator.userAgent) || document.referrer.indexOf(location.origin + '/') === 0) code = ${JSON.stringify(DEFAULT)};
     if (!map.hasOwnProperty(code)) {
       code = null;
       var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
@@ -184,15 +233,19 @@ function bootScript(l) {
     }
     if (code && code !== ${JSON.stringify(DEFAULT)}) { w.__langRedirect = true; location.replace(map[code] + location.search + location.hash); }
   } catch (e) {}`;
+  // Analytics stays off the critical path: count.js is only requested after the load event.
   const gc = site.goatcounter ? `
   if (w.__langRedirect) return;
   w.__gcq = w.__gcq || [];
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = ${JSON.stringify(site.goatcounterScript)};
-  s.setAttribute('data-goatcounter', ${JSON.stringify(site.goatcounter)});
-  s.onload = function () { var q = w.__gcq; while (q.length) { try { w.goatcounter.count(q.shift()); } catch (e) {} } };
-  document.head.appendChild(s);` : '';
+  function count() {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = ${JSON.stringify(site.goatcounterScript)};
+    s.setAttribute('data-goatcounter', ${JSON.stringify(site.goatcounter)});
+    s.onload = function () { var q = w.__gcq; while (q.length) { try { w.goatcounter.count(q.shift()); } catch (e) {} } };
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'complete') count(); else w.addEventListener('load', count);` : '';
   return `<script>\n(function () {\n  var w = window;${redirect}${gc}\n})();\n</script>`;
 }
 
@@ -218,7 +271,7 @@ ${a.how.map(f => `        <li>${esc(f)}</li>`).join('\n')}
         <h2>${esc(a.faqTitle)}</h2>
 ${a.faq.map(f => `        <h3>${esc(f.q)}</h3>\n        <p>${esc(f.a)}</p>`).join('\n')}
       </div>
-      <h3>${esc(a.languagesTitle)}</h3>
+      <h2 class="langs-title">${esc(a.languagesTitle)}</h2>
       <nav class="langs" aria-label="${esc(a.languagesTitle)}">
         ${links.join('\n        ')}
       </nav>
@@ -285,7 +338,7 @@ function manifest(l) {
 function sitemap() {
   const alts = LANGS.map(x => `    <xhtml:link rel="alternate" hreflang="${hreflang(x)}" href="${urlOf(x)}"/>`)
     .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${urlOf(DEFAULT)}"/>`).join('\n');
-  const urls = LANGS.map(l => `  <url>\n    <loc>${urlOf(l)}</loc>\n    <lastmod>${lastmod}</lastmod>\n${alts}\n  </url>`);
+  const urls = LANGS.map(l => `  <url>\n    <loc>${urlOf(l)}</loc>\n    <lastmod>${lastmodOf(l)}</lastmod>\n${alts}\n  </url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join('\n')}
@@ -348,7 +401,7 @@ for (const l of LANGS) {
 const precache = [
   ...LANGS.map(l => dirOf(l) || './'),
   ...LANGS.map(l => `${dirOf(l)}manifest.webmanifest`),
-  ...staticFiles.filter(f => f !== 'og-image.png').sort(),
+  ...staticFiles.filter(f => !/^og[/-]/.test(f)).sort(),
 ];
 write('sw.js', fs.readFileSync(path.join(SRC, 'sw.js'), 'utf8').replace('/*@PRECACHE@*/[]', JSON.stringify(precache, null, 2)));
 write('sitemap.xml', sitemap());

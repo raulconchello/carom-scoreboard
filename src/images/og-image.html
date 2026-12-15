@@ -1,6 +1,8 @@
 <!doctype html>
-<!-- Source of src/static/og-image.png (1200×630). Regenerate with: node scripts/render-images.mjs -->
-<html lang="en">
+<!-- Template of the 1200×630 social sharing images, one per language: src/static/og/<lang>.png.
+     scripts/render-images.mjs fills in the double-brace placeholders from src/i18n/<lang>.json and shrinks
+     the text until it fits. Regenerate with: npm run images -->
+<html lang="{{lang}}" dir="{{dir}}">
 <head>
 <meta charset="utf-8">
 <style>
@@ -8,94 +10,143 @@
   --bg:#0a1216; --panel:#13232c; --panel2:#0f1b22; --line:#223a46;
   --cloth:#19a5dc; --cloth-d:#0e7fae; --text:#eef5f8; --muted:#88a3af;
   --white:#f3efe2; --yellow:#f5c12e; --red:#e0412d;
+  --lh:{{lineHeight}};
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1200px;height:630px;overflow:hidden}
 body{
-  font-family:"Noto Sans","Liberation Sans",system-ui,sans-serif;color:var(--text);
+  font-family:{{fonts}};color:var(--text);
   background:
     radial-gradient(700px 520px at 88% 30%, rgb(25 165 220 / .30), transparent 70%),
     radial-gradient(520px 420px at 6% 100%, rgb(25 165 220 / .12), transparent 70%),
     var(--bg);
   position:relative;
 }
+[dir=rtl] body{
+  background:
+    radial-gradient(700px 520px at 12% 30%, rgb(25 165 220 / .30), transparent 70%),
+    radial-gradient(520px 420px at 94% 100%, rgb(25 165 220 / .12), transparent 70%),
+    var(--bg);
+}
+:lang(ko) .copy *{word-break:keep-all}
+:lang(ja) .copy *{word-break:auto-phrase}   /* break between phrases, not inside a word */
 .ball{border-radius:50%;flex:none;box-shadow:inset -6px -8px 12px rgb(0 0 0 / .35)}
 .w{background:radial-gradient(circle at 35% 30%,#fff,var(--white) 55%,#cbc3ad)}
 .y{background:radial-gradient(circle at 35% 30%,#fff3b0,var(--yellow) 55%,#c38c0c)}
 .r{background:radial-gradient(circle at 35% 30%,#ffb19f,var(--red) 55%,#99220f)}
 
-.copy{position:absolute;left:76px;top:70px;width:640px}
-.balls{display:flex;gap:10px;margin-bottom:34px}
+/* Left (right in RTL): name, tagline and three stats */
+.copy{position:absolute;inset-inline-start:76px;top:66px;width:620px;display:flex;flex-direction:column}
+.balls{display:flex;gap:10px;margin-bottom:30px}
 .balls .ball{width:46px;height:46px}
-h1{font-size:82px;line-height:.98;font-weight:900;letter-spacing:-.025em}
-h1 span{color:var(--cloth)}
-.tag{font-size:31px;line-height:1.3;color:var(--muted);margin-top:24px;font-weight:400}
-.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
-.pills b{font-size:22px;font-weight:700;padding:9px 18px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--text)}
-.url{position:absolute;left:76px;bottom:58px;font-size:30px;font-weight:700;color:var(--cloth);letter-spacing:.01em}
+h1{font-size:84px;line-height:var(--lh);font-weight:900;letter-spacing:-.02em;overflow-wrap:normal;text-wrap:balance}
+:lang(ar) h1,:lang(ko) h1,:lang(ja) h1,:lang(zh) h1{letter-spacing:0}
+.rule{width:96px;height:8px;border-radius:4px;background:var(--cloth);margin-top:26px}
+.tag{font-size:32px;line-height:1.3;color:var(--muted);margin-top:22px;font-weight:400;text-wrap:balance}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.pills b{font-size:22px;font-weight:700;padding:9px 18px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--text);white-space:nowrap}
+.url{position:absolute;inset-inline-start:76px;bottom:52px;font-size:30px;font-weight:700;color:var(--cloth);letter-spacing:.01em}
 
-/* Phone mock-up of the scoreboard */
-.phone{position:absolute;right:92px;top:46px;width:330px;height:640px;border-radius:44px;background:#05090b;padding:12px;
+/* Phone mock-up of the scoreboard, in the page's language */
+.phone{position:absolute;inset-inline-end:92px;top:46px;width:330px;height:640px;border-radius:44px;background:#05090b;padding:12px;
   box-shadow:0 30px 80px rgb(0 0 0 / .55),0 0 0 2px #1d313b;transform:rotate(4deg)}
-.screen{width:100%;height:100%;border-radius:34px;background:var(--bg);overflow:hidden;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+[dir=rtl] .phone{transform:rotate(-4deg)}
+.screen{width:100%;height:100%;border-radius:34px;background:var(--bg);overflow:hidden;padding:16px 14px;display:flex;flex-direction:column;gap:10px;line-height:1.25}
 .bar{display:flex;gap:6px;align-items:center}
 .chip{font-size:13px;color:var(--muted);padding:6px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
 .chip b{color:var(--text);font-size:15px}
 .panel{border-radius:18px;background:var(--panel2);border:2px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .panel.on{background:var(--panel);border-color:var(--cloth);box-shadow:0 0 0 4px rgb(25 165 220 / .16)}
-.panel.off{opacity:.72}
-.head{display:flex;align-items:center;gap:8px}
+.panel.off{opacity:.8}
+.head{display:flex;align-items:center;gap:8px;min-width:0}
 .head .ball{width:18px;height:18px}
-.nm{font-size:17px;font-weight:700}
-.badge{font-size:10px;font-weight:800;letter-spacing:.08em;color:#04212e;background:var(--cloth);padding:3px 7px;border-radius:999px}
-.minus{margin-left:auto;font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-weight:700}
-.body{display:flex;justify-content:space-between;align-items:flex-end}
+.nm{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.badge{flex:none;font-size:10px;font-weight:800;letter-spacing:.08em;color:#04212e;background:var(--cloth);padding:3px 7px;border-radius:999px;white-space:nowrap}
+:lang(ar) .badge,:lang(ar) .stats i{letter-spacing:0}
+.minus{flex:none;margin-inline-start:auto;font-size:14px;line-height:1;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-weight:700}
+.body{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.big{direction:ltr;white-space:nowrap}
 .num{font-size:74px;font-weight:900;line-height:.86;letter-spacing:-.03em}
 .of{font-size:19px;color:var(--muted);font-weight:700}
-.stats{display:grid;grid-template-columns:auto auto;gap:4px 14px;text-align:right}
-.stats i{display:block;font-style:normal;font-size:9px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.stats{display:grid;grid-template-columns:auto auto;gap:4px 14px;text-align:end}
+.stats i{display:block;font-style:normal;font-size:9px;line-height:1.3;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
 .stats b{font-size:16px}
 .prog{height:5px;border-radius:3px;background:var(--line)}
-.prog i{display:block;height:100%;border-radius:3px;background:var(--cloth)}
+.prog i{display:block;height:100%;border-radius:3px;background:var(--cloth);width:80%}
 .series{display:flex;gap:4px}
 .series s{text-decoration:none;min-width:22px;height:22px;padding:0 5px;border-radius:7px;background:var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--text)}
-.series s.z{color:var(--muted)}
+.series s.z{color:#a8bdc7}
 .series s.now{background:var(--cloth);color:#04212e}
-.plus{height:92px;border-radius:16px;background:linear-gradient(180deg,var(--cloth),var(--cloth-d));box-shadow:0 5px 0 #0a5f84;display:flex;align-items:center;justify-content:center;gap:10px;font-size:40px;font-weight:900;color:#fff;margin-bottom:4px}
-.plus small{font-size:17px;font-weight:700;opacity:.9}
-.miss{height:58px;border-radius:16px;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
-.miss span{color:var(--cloth);margin-left:6px}
+.plus{height:92px;border-radius:16px;background:linear-gradient(180deg,var(--cloth),var(--cloth-d));box-shadow:0 5px 0 #0a5f84;display:flex;align-items:center;justify-content:center;gap:10px;font-size:40px;font-weight:900;color:#fff;margin-bottom:4px;white-space:nowrap}
+.plus small{font-size:18px;font-weight:700}
+.miss{height:58px;border-radius:16px;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0 10px;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden}
+.miss>span{white-space:pre}
+.miss b{color:var(--cloth);font-weight:inherit}
 </style>
 </head>
 <body>
 <div class="copy">
   <div class="balls"><span class="ball w"></span><span class="ball y"></span><span class="ball r"></span></div>
-  <h1>Carom<br><span>Scoreboard</span></h1>
-  <p class="tag">Free three-cushion billiards score counter for your phone. Works offline.</p>
-  <div class="pills"><b>Innings</b><b>High run</b><b>Average</b><b>14 languages</b></div>
+  <h1 id="title">{{appName}}</h1>
+  <div class="rule"></div>
+  <p class="tag" id="tag">{{tagline}}</p>
+  <div class="pills" id="pills"><b>{{statHigh}}</b><b>{{statAvg}}</b><b>{{rowInnings}}</b></div>
 </div>
 <div class="url">caromscoreboard.com</div>
 
 <div class="phone"><div class="screen">
-  <div class="bar"><span class="chip">Target <b>30</b></span><span class="chip">Inning <b>17</b></span></div>
+  <div class="bar"><span class="chip">{{targetChip}} <b>30</b></span><span class="chip">{{inningChip}} <b>17</b></span></div>
   <div class="panel on">
-    <div class="head"><span class="ball w"></span><span class="nm">Player 1</span><span class="badge">AT TABLE</span><span class="minus">−1</span></div>
+    <div class="head"><span class="ball w"></span><span class="nm">{{player1}}</span><span class="badge">{{playing}}</span><span class="minus"><span dir="ltr">−1</span></span></div>
     <div class="body">
-      <div><span class="num">24</span><span class="of">/30</span></div>
-      <div class="stats"><div><i>Run</i><b>3</b></div><div><i>High run</i><b>6</b></div><div><i>Average</i><b>1.412</b></div><div><i>Innings</i><b>17</b></div></div>
+      <div class="big"><span class="num">24</span><span class="of">/30</span></div>
+      <div class="stats"><div><i>{{statRun}}</i><b>3</b></div><div><i>{{statHigh}}</i><b>6</b></div><div><i>{{statAvg}}</i><b>{{avg1}}</b></div><div><i>{{statInn}}</i><b>17</b></div></div>
     </div>
-    <div class="prog"><i style="width:80%"></i></div>
+    <div class="prog"><i></i></div>
     <div class="series"><s>2</s><s class="z">0</s><s>1</s><s>6</s><s class="z">0</s><s>2</s><s>1</s><s class="now">3</s></div>
-    <div class="plus">+1 <small>carom</small></div>
+    <div class="plus"><span dir="ltr">+1</span> <small>{{plusSmall}}</small></div>
   </div>
   <div class="panel off">
-    <div class="head"><span class="ball y"></span><span class="nm">Player 2</span><span class="minus">−1</span></div>
+    <div class="head"><span class="ball y"></span><span class="nm">{{player2}}</span><span class="minus"><span dir="ltr">−1</span></span></div>
     <div class="body">
-      <div><span class="num">19</span><span class="of">/30</span></div>
-      <div class="stats"><div><i>Run</i><b>0</b></div><div><i>High run</i><b>5</b></div><div><i>Average</i><b>1.188</b></div><div><i>Innings</i><b>16</b></div></div>
+      <div class="big"><span class="num">19</span><span class="of">/30</span></div>
+      <div class="stats"><div><i>{{statRun}}</i><b>0</b></div><div><i>{{statHigh}}</i><b>5</b></div><div><i>{{statAvg}}</i><b>{{avg2}}</b></div><div><i>{{statInn}}</i><b>16</b></div></div>
     </div>
   </div>
-  <div class="miss">Miss · <span>Player 2</span>&nbsp;to play</div>
+  <div class="miss" id="miss"><span>{{{miss}}}</span></div>
 </div></div>
+
+<script>
+// Shrink the text until everything fits: the name in at most two lines (three if it is very
+// long), the tagline in at most three, all above the address. Same input, same result.
+(function () {
+  var copy = document.querySelector('.copy'), title = document.getElementById('title'), tag = document.getElementById('tag');
+  var pills = document.querySelectorAll('.pills b'), lh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lh'));
+  var lines = function (el, size, h) { return Math.round(el.getBoundingClientRect().height / (size * h)); };
+  var wide = function (el) { return el.scrollWidth > el.clientWidth + 1; };
+  for (var k = 1; k >= 0.5; k = Math.round((k - 0.02) * 100) / 100) {
+    var ts = Math.round(84 * k), gs = Math.max(22, Math.round(32 * k)), ps = Math.max(17, Math.round(22 * k));
+    title.style.fontSize = ts + 'px'; tag.style.fontSize = gs + 'px';
+    for (var i = 0; i < pills.length; i++) pills[i].style.fontSize = ps + 'px';
+    var ok = !wide(title) && !wide(tag) && lines(title, ts, lh) <= (k > 0.72 ? 2 : 3) && lines(tag, gs, 1.3) <= 3 &&
+      copy.getBoundingClientRect().bottom <= 630 - 52 - 30 - 24;
+    if (ok) break;
+  }
+  // Phone labels: shrink the long ones instead of cutting them.
+  var shrink = function (el, min) {
+    var s = parseFloat(getComputedStyle(el).fontSize);
+    while ((el.scrollWidth > el.clientWidth + 1 || (el.parentElement.scrollWidth > el.parentElement.clientWidth + 1)) && s > min) { s -= 0.5; el.style.fontSize = s + 'px'; }
+  };
+  shrink(document.getElementById('miss'), 11);
+  document.querySelectorAll('.nm').forEach(function (el) { shrink(el, 12); });
+  document.querySelectorAll('.plus small').forEach(function (el) { shrink(el.parentElement, 24); });
+  document.querySelectorAll('.stats').forEach(function (st) {
+    var s = 9;
+    while (st.parentElement.scrollWidth > st.parentElement.clientWidth + 1 && s > 7) { s -= 0.5; st.querySelectorAll('i').forEach(function (i) { i.style.fontSize = s + 'px'; }); }
+  });
+  document.querySelectorAll('.bar .chip').forEach(function (el) { shrink(el, 10); });
+  document.body.setAttribute('data-ready', '1');
+})();
+</script>
 </body>
 </html>

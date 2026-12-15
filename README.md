@@ -43,13 +43,17 @@ script with no dependencies builds one page per language from a single template.
 | `ar` | العربية (right to left) | `/ar/` |
 
 Each language page has its own title, description, canonical URL, `hreflang` links to all the
-others, Open Graph/Twitter tags, JSON-LD (`WebApplication`) and an indexable about/how-to/FAQ
+others, Open Graph/Twitter tags with its own sharing image (`/og/<lang>.png`), JSON-LD
+(`WebSite`, `WebApplication` and `FAQPage`, no ratings) and an indexable about/how-to/FAQ
 section in the setup sheet. The setup sheet has a language picker. Switching language keeps the
 current game.
 
 On the first visit to `/`, visitors whose browser prefers another supported language are sent to
 that language's page. Once someone picks a language in the picker, that choice wins
-(it is stored in `localStorage` under `carom.lang`).
+(it is stored in `localStorage` under `carom.lang`). Crawlers (Googlebot, Bingbot, Lighthouse…)
+and visitors who reach `/` through a link on the site itself are never redirected, so search
+engines always see the English page at `/` and a language link opened in a new tab is never
+bounced back.
 
 ## Project layout
 
@@ -59,12 +63,12 @@ src/
   i18n/<lang>.json    one dictionary per language (UI, runtime strings, SEO and FAQ text)
   site.json           site URL, language list, GoatCounter endpoint, colours
   sw.js               service worker (the build fills in the precache list)
-  static/             icons, favicon and og-image.png, copied as they are
-  images/og-image.html  source of the social sharing image
+  static/             icons, favicon and og/<lang>.png, copied as they are
+  images/og-image.html  template of the social sharing images
 scripts/
   build.mjs           src/ → dist/ (no dependencies)
   serve.mjs           tiny static server for dist/ (127.0.0.1 by default)
-  render-images.mjs   regenerates the icons and og-image.png with headless Chromium
+  render-images.mjs   regenerates the icons and og/<lang>.png with headless Chromium
   playwright.mjs      finds Playwright for the two dev scripts above
 tests/
   smoke.mjs           end-to-end smoke test of the built site
@@ -86,7 +90,7 @@ rules, or the template uses a key that does not exist. No string falls back to a
 
 `dist/` contains one `index.html` and `manifest.webmanifest` per language (English at the root,
 the others in `/<lang>/`), plus `404.html`, `sitemap.xml` (with `xhtml:link` alternates),
-`robots.txt`, `CNAME`, `sw.js`, the icons and the Open Graph image.
+`robots.txt`, `CNAME`, `sw.js`, the icons and the sharing images.
 
 Keeping the screen awake and the offline cache only work over HTTPS (or on `localhost`/`127.0.0.1`).
 
@@ -120,12 +124,19 @@ Other options: `SCREENSHOTS_DIR=/some/folder` saves screenshots of every languag
 ## Images
 
 The icons (`icon.svg`, 192/512 PNG, maskable 192/512, `apple-touch-icon.png`, `favicon.ico`) and
-the 1200×630 `og-image.png` are committed in `src/static/`. After changing the artwork in
-`scripts/render-images.mjs` or `src/images/og-image.html`, regenerate them with:
+one 1200×630 sharing image per language (`og/<lang>.png`) are committed in `src/static/`. The
+sharing images are made from `src/images/og-image.html` and the strings of each dictionary
+(`seo.appName`, `about.title`, the stat labels and the scoreboard words shown in the phone), so
+regenerate them after changing those strings or the artwork:
 
 ```bash
-node scripts/render-images.mjs
+npm run images                               # everything
+node scripts/render-images.mjs og es,ar      # only the sharing images of some languages
 ```
+
+The output only depends on the input files and the installed fonts: Noto Sans, Noto Sans Arabic
+and Noto Sans CJK (KR, JP, SC). The script warns if a character has no glyph in them. The build
+warns about a missing `og/<lang>.png` and uses the English one meanwhile.
 
 ## Adding a language
 
@@ -160,8 +171,8 @@ and stores no personal data. The endpoint is a single constant in `src/site.json
 ```
 
 Set it to an empty string to turn analytics off (and update the `privacy` text in the
-dictionaries). `count.js` is loaded with `async`, so it never blocks the page, and it is skipped
-on a page that is redirecting to another language. The app works the same if the script is
+dictionaries). `count.js` is only requested after the page's load event, so it is never on the
+critical path, and it is skipped on a page that is redirecting to another language. The app works the same if the script is
 blocked or offline: events wait in a small queue and are dropped if the script never loads.
 
 GoatCounter counts page views. The app also sends these custom events, made only from fixed

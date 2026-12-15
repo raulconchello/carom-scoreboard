@@ -2,7 +2,7 @@
 <html lang="{{lang}}" dir="{{dir}}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {{{head}}}
 <meta name="theme-color" content="#0a1216">
 <meta name="color-scheme" content="dark">
@@ -50,7 +50,7 @@ main{flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 16px;min-hei
 .panel{
   position:relative;display:flex;flex-direction:column;gap:8px;
   padding:12px 14px 14px;border-radius:20px;background:var(--panel2);border:2px solid var(--line);
-  flex:0 0 auto;opacity:.7;min-height:0;transition:opacity .15s,border-color .15s;
+  flex:0 0 auto;opacity:.8;min-height:0;transition:opacity .15s,border-color .15s;
 }
 .panel.active{flex:1 1 auto;opacity:1;background:var(--panel);border-color:var(--cloth);box-shadow:0 0 0 4px rgb(25 165 220 / .16)}
 .panel.won{opacity:1;border-color:#3ddc84;box-shadow:0 0 0 4px rgb(61 220 132 / .16)}
@@ -78,7 +78,7 @@ main{flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 16px;min-hei
 .progress i{display:block;height:100%;width:0;background:var(--cloth);border-radius:3px;transition:width .2s}
 .series{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-height:26px;flex:none}
 .series::-webkit-scrollbar{display:none}
-.series span{flex:none;min-width:26px;height:26px;padding:0 6px;border-radius:8px;background:var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.series span{flex:none;min-width:26px;height:26px;padding:0 6px;border-radius:8px;background:var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;color:#a8bdc7;font-variant-numeric:tabular-nums}
 .series span.pos{color:var(--text)}
 .series span.now{background:var(--cloth);color:#04212e}
 .series .hint{background:none;color:var(--muted);font-weight:400;padding:0}
@@ -88,7 +88,7 @@ main{flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 16px;min-hei
   font-size:46px;font-weight:800;align-items:center;justify-content:center;gap:12px;
   box-shadow:0 6px 0 #0a5f84;margin-bottom:6px;transition:transform .05s,box-shadow .05s;
 }
-.plus small{font-size:18px;font-weight:600;opacity:.9}
+.plus small{font-size:19px;font-weight:700}
 .plus:active{transform:translateY(4px);box-shadow:0 2px 0 #0a5f84}
 .active .plus{display:flex}
 
@@ -156,7 +156,7 @@ input.bad{border-color:#ff8a7a}
 .about p{margin-top:6px}
 .about ul,.about ol{margin-top:6px;padding-inline-start:20px;display:grid;gap:4px}
 .about h2+p{margin-top:8px}
-.about .faq{margin-top:26px}
+.about .faq,.about .langs-title{margin-top:26px}
 .langs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
 .langs a{color:var(--text);text-decoration:none;padding:4px 0}
 .langs a[aria-current]{color:var(--cloth);font-weight:700}
@@ -193,7 +193,7 @@ input.bad{border-color:#ff8a7a}
 </head>
 <body>
 <header class="bar">
-  <button class="chip" id="metaChip" aria-label="{{ui.changeTarget}}">{{ui.targetChip}} <b id="metaVal">20</b></button>
+  <button class="chip" id="metaChip" title="{{ui.changeTarget}}">{{ui.targetChip}} <b id="metaVal">20</b></button>
   <div class="chip">{{ui.inningChip}} <b id="innVal">1</b></div>
   <div class="spacer"></div>
   <button class="icon-btn" id="undoBtn" aria-label="{{ui.undo}}">
@@ -439,9 +439,9 @@ const panels = [0, 1].map(p => {
   el.innerHTML = `
     <div class="p-head">
       <span class="ball ${p ? 'y' : 'w'}"></span>
-      <button class="name" data-act="rename" aria-label="${esc(t('renameAria'))}" dir="auto"></button>
+      <button class="name" data-act="rename" title="${esc(t('renameAria'))}" dir="auto"></button>
       <span class="turn">${esc(t('playing'))}</span>
-      <button class="minus" data-act="minus" aria-label="${esc(t('minusAria'))}" dir="ltr">−1</button>
+      <button class="minus" data-act="minus" title="${esc(t('minusAria'))}"><span dir="ltr">−1</span></button>
     </div>
     <div class="p-body">
       <div class="score">
@@ -549,10 +549,18 @@ function tallyText() {
 
 /* ---------- Render ---------- */
 const barEl = $('.bar');
+// True if the items of the top bar (and the gaps between them) are wider than its content box.
+// scrollWidth can't tell: items that only run into the bar's own padding don't make it grow.
+function barOverflows() {
+  const cs = getComputedStyle(barEl), items = [...barEl.children];
+  const room = barEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const used = items.reduce((w, el) => w + el.getBoundingClientRect().width, 0) + (parseFloat(cs.columnGap) || 0) * (items.length - 1);
+  return used > room + 0.5;
+}
 function fitBar() {
   barEl.classList.remove('compact', 'tight');
   for (const c of ['compact', 'tight']) {
-    if (barEl.scrollWidth <= barEl.clientWidth + 1) break;
+    if (!barOverflows()) break;
     barEl.classList.add(c);
   }
 }
@@ -580,13 +588,11 @@ function render() {
     const runs = st.runs[p].map(r => `<span class="${r ? 'pos' : ''}">${r}</span>`);
     if (p === st.cur && !st.over) runs.push(`<span class="now">${st.run}</span>`);
     P.series.innerHTML = runs.length ? runs.join('') : `<span class="hint">${esc(t('seriesHint'))}</span>`;
-    P.series.scrollLeft = I18N.dir === 'rtl' ? -P.series.scrollWidth : P.series.scrollWidth;   // show the latest inning
   });
 
   $('#metaVal').textContent = cfg.target;
   $('#innVal').textContent = st.inn[s] + (cfg.limit ? `/${cfg.limit}` : '');
   $('#undoBtn').disabled = !S.events.length;
-  fitBar();
 
   const banner = $('#banner');
   if (st.final && !st.over) {
@@ -600,12 +606,19 @@ function render() {
   const miss = $('#missBtn');
   miss.classList.toggle('done', st.over);
   if (st.over) miss.textContent = t('gameOverBtn');
-  else {
+  else if (derive(cfg, S.events.concat('x')).over) {
+    // The last inning of the game: a miss ends it, so nobody else comes to the table ("Miss · Game over").
+    miss.textContent = t('missBtn').split(' · ')[0] + ' · ' + t('gameOverBtn').split(' · ')[0];
+  } else {
     const [before, after = ''] = t('missBtn').split('{name}');
     const to = document.createElement('span');
     to.className = 'to'; to.dir = 'auto'; to.textContent = cfg.names[1 - st.cur];
     miss.replaceChildren(before, to, after);
   }
+
+  // Layout reads last, after every change above, so the page is laid out once and not per panel.
+  fitBar();
+  for (const P of panels) P.series.scrollLeft = I18N.dir === 'rtl' ? -P.series.scrollWidth : P.series.scrollWidth;   // show the latest inning
 
   syncHistory(st);
   renderOver(st);
@@ -812,9 +825,9 @@ try {
   sessionStorage.removeItem(CARRY_KEY);
   if (!carried || !Array.isArray(carried.names) || carried.names.length !== 2) carried = null;
 } catch (e) { carried = null; }
-if (!firstRun && !carried) $('#setupOv').hidden = true;
-render();
 if (firstRun || carried) openSetup(carried);
+else $('#setupOv').hidden = true;
+render();
 </script>
 </body>
 </html>

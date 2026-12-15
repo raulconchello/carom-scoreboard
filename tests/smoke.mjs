@@ -73,12 +73,26 @@ for (const l of LANGS) {
   for (const x of LANGS) check(alts.some(([h, u]) => h === D[x].meta.hreflang && u === urlOf(x)), `${l}: hreflang ${x}`);
   check(alts.some(([h, u]) => h === 'x-default' && u === urlOf(DEFAULT)), `${l}: hreflang x-default`);
   eq(attr(/<meta property="og:locale" content="([^"]+)"/), d.meta.ogLocale, `${l}: og:locale`);
-  eq(attr(/<meta property="og:image" content="([^"]+)"/), `${SITE_URL}/og-image.png`, `${l}: og:image`);
+  const og = `${SITE_URL}/og/${l}.png`;
+  eq(attr(/<meta property="og:image" content="([^"]+)"/), og, `${l}: og:image is the page's own image`);
+  eq(attr(/<meta name="twitter:image" content="([^"]+)"/), og, `${l}: twitter:image`);
+  eq(JSON.stringify(pngSize(path.join(DIST, 'og', `${l}.png`))), '[1200,630]', `${l}: og/${l}.png is 1200×630`);
+  check(fs.statSync(path.join(DIST, 'og', `${l}.png`)).size < 600 * 1024, `${l}: og/${l}.png is under 600 KB (WhatsApp)`);
+  eq(attr(/<meta name="robots" content="([^"]+)"/), 'max-image-preview:large', `${l}: robots meta allows large image previews`);
+  check(!/user-scalable=no|maximum-scale/.test(attr(/<meta name="viewport" content="([^"]+)"/) || ''), `${l}: viewport allows zooming`);
   eq(attr(/<meta name="twitter:card" content="([^"]+)"/), 'summary_large_image', `${l}: twitter:card`);
   const ld = attr(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-  let app = null;
-  try { const j = JSON.parse(ld); app = [].concat(j).find(x => x['@type'] === 'WebApplication'); } catch {}
-  check(app && app.inLanguage === d.meta.hreflang && app.offers.price === '0' && app.applicationCategory && app.isAccessibleForFree === true, `${l}: JSON-LD WebApplication`);
+  let graph = [];
+  try { const j = JSON.parse(ld); graph = j['@context'] === 'https://schema.org' ? j['@graph'] : []; } catch {}
+  const node = type => graph.find(x => x['@type'] === type);
+  const app = node('WebApplication'), faq = node('FAQPage'), website = node('WebSite');
+  check(app && app.name === d.seo.appName && app.url === urlOf(l) && app.inLanguage === d.meta.hreflang && app.offers.price === '0' &&
+    app.applicationCategory === 'SportsApplication' && app.isAccessibleForFree === true && app.image === og, `${l}: JSON-LD WebApplication`);
+  check(!app || !('aggregateRating' in app || 'review' in app), `${l}: JSON-LD has no ratings or reviews`);
+  check(faq && faq['@id'] === urlOf(l) && faq.inLanguage === d.meta.hreflang && faq.mainEntity.length === d.about.faq.length &&
+    faq.mainEntity.every((q, i) => q['@type'] === 'Question' && strip(q.name) === strip(d.about.faq[i].q) && strip(q.acceptedAnswer.text) === strip(d.about.faq[i].a)),
+    `${l}: JSON-LD FAQPage matches the visible FAQ`);
+  check(website && website.url === urlOf(DEFAULT), `${l}: JSON-LD WebSite`);
   check(html.includes(`>${d.seo.h1.replace(/&/g, '&amp;')}</h1>`), `${l}: h1`);
   check(d.about.faq.every(f => htmlUnescape(html).includes(f.q)), `${l}: FAQ in the HTML`);
   check(!/\{\{|\}\}/.test(html.replace(/<script[\s\S]*?<\/script>/g, '')), `${l}: no template leftovers`);
@@ -113,9 +127,13 @@ for (const l of LANGS) {
   check(LANGS.every(l => sw.includes(`"${dirOf(l) || './'}"`) && sw.includes(`"${dirOf(l)}manifest.webmanifest"`)), 'sw.js: precaches every language page and manifest');
   const nf = read('404.html');
   check(nf.includes('noindex') && LANGS.every(l => htmlUnescape(nf).includes(D[l].notFound.title)), '404.html');
-  eq(JSON.stringify(pngSize(path.join(DIST, 'og-image.png'))), '[1200,630]', 'og-image.png is 1200×630');
   eq(JSON.stringify(pngSize(path.join(DIST, 'apple-touch-icon.png'))), '[180,180]', 'apple-touch-icon.png is 180×180');
   check(fs.existsSync(path.join(DIST, 'favicon.ico')) && fs.existsSync(path.join(DIST, 'icon.svg')), 'favicon.ico + icon.svg');
+  check(!/"og\//.test(sw), 'sw.js: sharing images are not precached');
+  for (const k of ['title', 'description']) {
+    const seen = LANGS.map(l => D[l].seo[k]);
+    check(new Set(seen).size === LANGS.length, `every language has its own seo.${k}`);
+  }
   // No personal data in the published files.
   const all = fs.readdirSync(DIST, { recursive: true }).filter(f => /\.(html|js|json|webmanifest|xml|txt|svg)$/.test(f) || f === 'CNAME');
   const leaks = all.filter(f => /[\w.+-]+@[\w-]+\.[\w.]+|\b(?:\d{1,3}\.){3}\d{1,3}\b|\/home\/|tailscale|\.ts\.net/i.test(read(f)));
@@ -185,6 +203,17 @@ async function layoutProblems(page) {
     return bad;
   });
 }
+// Every item of the top bar must sit inside the bar's content box (padding included in the check).
+async function barProblems(page) {
+  return page.evaluate(() => {
+    const bar = document.querySelector('.bar'), cs = getComputedStyle(bar), r = bar.getBoundingClientRect();
+    const left = r.left + parseFloat(cs.paddingLeft) - 0.5, right = r.right - parseFloat(cs.paddingRight) + 0.5;
+    return [...bar.children].filter(el => {
+      const e = el.getBoundingClientRect();
+      return e.width && (e.left < left || e.right > right);
+    }).map(el => `${el.id || el.className} [${Math.round(el.getBoundingClientRect().left)}…${Math.round(el.getBoundingClientRect().right)}] outside [${Math.round(left)}…${Math.round(right)}]`);
+  });
+}
 async function startGame(page, { names, target, limit, equal, starter } = {}) {
   if (names) { await page.fill('#n0', names[0]); await page.fill('#n1', names[1]); }
   if (target) await page.click(`#targetChips button[data-v="${target}"]`);
@@ -212,7 +241,9 @@ for (const l of LANGS) {
   check(await page.locator('.about').count() === 1 && await page.locator('.about h2').first().isVisible(), 'about/FAQ section rendered');
   check(await visible(page, '.privacy'), 'privacy note visible');
   eq(await page.$eval('#langSel', s => s.selectedOptions[0].dataset.lang), l, 'language switcher shows this language');
-  eq(await text(page, '#setupTitle'), d.js.newGame, 'setup title');
+  eq(await text(page, '#setupTitle'), strip(d.js.newGame), 'setup title');
+  const bar1 = await barProblems(page);
+  check(!bar1.length, 'top bar fits inside its padding at 360 px (new game)', bar1.join('; '));
   const problems1 = await layoutProblems(page);
   check(!problems1.length, 'setup sheet fits 360 px', problems1.join('; '));
   await shot(page, `${l}-1-setup`);
@@ -224,6 +255,8 @@ for (const l of LANGS) {
   await plus(page, 3);
   await page.click('#missBtn');
   await plus(page, 12);
+  const bar2 = await barProblems(page);
+  check(!bar2.length, 'top bar fits inside its padding at 360 px', bar2.join('; '));
   const problems2 = await layoutProblems(page);
   check(!problems2.length, 'scoreboard fits 360 px with long names', problems2.join('; '));
   await shot(page, `${l}-3-board`);
@@ -248,7 +281,7 @@ for (const l of LANGS) {
 for (const l of FLOW_LANGS) {
   section(`game flow ${l}`);
   const d = D[l];
-  const t = (k, v) => tr(l, k, v);
+  const t = (k, v) => strip(tr(l, k, v));      // same whitespace normalisation as text()
   const ctx = await newContext();
   const page = await openPage(ctx, l);
   const A = l === 'ar' ? 'سامي' : l === 'ko' ? '민수' : 'Ana', B = l === 'ar' ? 'Lina' : l === 'ko' ? '지훈' : 'Bea';
@@ -313,6 +346,8 @@ for (const l of FLOW_LANGS) {
   check(!(await visible(page, '#overOv')), 'not over yet: equal innings');
   eq(await activeIndex(page), 1, 'opponent plays the last inning');
   eq(await text(page, '#banner'), strip(t('bannerFinal', { name: B, n: 8 })), 'last-inning banner');
+  const lastMiss = strip(`${d.js.missBtn.split(' · ')[0]} · ${d.js.gameOverBtn.split(' · ')[0]}`);
+  eq(await text(page, '#missBtn'), lastMiss, 'miss button: a miss now ends the game');
   if (d.meta.dir === 'rtl') {
     const pos = await page.$eval('.panel:nth-child(1)', p => ({ ball: p.querySelector('.ball').getBoundingClientRect().left, name: p.querySelector('.name').getBoundingClientRect().left, minus: p.querySelector('.minus').getBoundingClientRect().left }));
     check(pos.ball > pos.name && pos.name > pos.minus, 'RTL: ball, name and −1 are mirrored', JSON.stringify(pos));
@@ -384,9 +419,11 @@ for (const l of FLOW_LANGS) {
   for (let i = 0; i < 48; i++) await page.click('#missBtn');
   eq(await text(page, '#innVal'), '25/25', 'inning chip shows the limit');
   eq(await text(page, '#banner'), tr('en', 'bannerLimit', { limit: 25 }), 'last-inning banner');
+  eq(await text(page, '#missBtn'), strip(tr('en', 'missBtn').replace('{name}', 'Bob')), 'miss button: the opponent still plays');
   await plus(page, 2);
   await page.click('#missBtn');
   check(!(await visible(page, '#overOv')), 'opponent still plays the last inning');
+  eq(await text(page, '#missBtn'), `${D.en.js.missBtn.split(' · ')[0]} · ${D.en.js.gameOverBtn.split(' · ')[0]}`, 'miss button: the last miss ends the game');
   await page.click('#missBtn');
   check(await visible(page, '#overOv'), 'game over at the innings limit');
   eq(await text(page, '#overTitle'), tr('en', 'wins', { name: 'Ann' }), 'leader wins at the limit');
@@ -400,8 +437,8 @@ for (const l of FLOW_LANGS) {
 
 /* ---------------- 5. Root redirect ---------------- */
 section('root redirect');
-async function landing(languages, { stored, path: p = '/' } = {}) {
-  const ctx = await newContext({ languages });
+async function landing(languages, { stored, path: p = '/', userAgent } = {}) {
+  const ctx = await newContext({ languages, ...(userAgent ? { userAgent } : {}) });
   if (stored) await ctx.addInitScript(s => { try { if (!localStorage.getItem('carom.lang')) localStorage.setItem('carom.lang', s); } catch {} }, stored);
   const page = await ctx.newPage();
   await page.goto(BASE + p);
@@ -430,6 +467,41 @@ const cases = [
 for (const [langs, opts, expected] of cases) {
   const { where } = await landing(langs, opts);
   eq(where, expected, `${langs.join(',')}${opts.stored ? ` (picked ${opts.stored})` : ''} ${opts.path || '/'} → ${expected}`);
+}
+for (const ua of [
+  'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+  'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
+  'Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 Chrome-Lighthouse',
+]) {
+  const { where } = await landing(['es-ES', 'es'], { userAgent: ua });
+  eq(where, '/', `crawler stays on the English page: ${ua.match(/Googlebot|bingbot|Lighthouse/)[0]}`);
+}
+{
+  // A plain link to / from another page of the site (e.g. opened in a new tab) is a choice: no redirect.
+  const ctx = await newContext({ languages: ['es-ES'] });
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}/es/`);
+  await page.evaluate(() => { const a = document.createElement('a'); a.href = '/'; document.body.append(a); a.click(); });
+  await page.waitForURL(`${BASE}/`);
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(150);
+  eq(page.url().slice(BASE.length), '/', 'link from /es/ to / is not bounced back to /es/');
+  await ctx.close();
+}
+{
+  // count.js is requested only after the load event, never during the first render.
+  const ctx = await newContext();
+  await ctx.addInitScript(() => {
+    const has = () => !!document.querySelector('script[data-goatcounter]');
+    document.addEventListener('DOMContentLoaded', () => { window.__gcAtDCL = has(); });
+    window.addEventListener('load', () => { window.__gcBeforeLoad = has(); });
+  });
+  const page = await openPage(ctx, 'de');
+  await page.waitForTimeout(150);
+  const at = await page.evaluate(() => [window.__gcAtDCL, window.__gcBeforeLoad, !!document.querySelector('script[data-goatcounter]')]);
+  eq(at.join(), 'false,false,true', 'analytics script added only after the load event');
+  check(ctx.hits.some(h => !h.includes('&e=true') && h.includes('p=/de/')), 'page view still counted');
+  await ctx.close();
 }
 {
   const { hits } = await landing(['es-ES']);

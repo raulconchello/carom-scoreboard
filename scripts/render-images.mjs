@@ -1,16 +1,31 @@
 #!/usr/bin/env node
 // Regenerates the committed images in src/static/ with headless Chromium:
 //   icon.svg, favicon.ico, apple-touch-icon.png, icons/icon-{192,512}.png,
-//   icons/icon-maskable-{192,512}.png and og-image.png (from src/images/og-image.html).
-// Only needed when the artwork changes; the build just copies these files.
-// Needs Playwright (see scripts/playwright.mjs for PLAYWRIGHT_MODULE / CHROMIUM_PATH).
+//   icons/icon-maskable-{192,512}.png, and one 1200×630 sharing image per language,
+//   og/<lang>.png, from src/images/og-image.html and the strings in src/i18n/<lang>.json.
+// Run it after changing the artwork or any string shown in the sharing images
+// (seo.appName, about.title, the stat labels and the scoreboard words in the phone).
+// The output only depends on the input files and the installed fonts.
+//
+//   node scripts/render-images.mjs              everything (= npm run images)
+//   node scripts/render-images.mjs og [es,ar]   only the sharing images (of some languages)
+//   node scripts/render-images.mjs icons        only the icons
+//
+// Needs Playwright (see scripts/playwright.mjs for PLAYWRIGHT_MODULE / CHROMIUM_PATH) and,
+// for the sharing images, the Noto fonts: Noto Sans, Noto Sans Arabic and Noto Sans CJK.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { launchChromium } from './playwright.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STATIC = path.join(ROOT, 'src', 'static');
+const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'site.json'), 'utf8'));
+const [what = 'all', only = ''] = process.argv.slice(2);
+if (!['all', 'og', 'icons'].includes(what)) { console.error('usage: render-images.mjs [all|og|icons] [lang,lang…]'); process.exit(2); }
+const OG_LANGS = only ? only.split(',') : site.languages;
+for (const l of OG_LANGS) if (!site.languages.includes(l)) { console.error(`unknown language "${l}"`); process.exit(2); }
 
 // The app icon: three carom balls on cloth blue. `rounded` gives the transparent-corner
 // "any" icon; full-bleed variants are for maskable icons and iOS. `scale` shrinks the
@@ -49,6 +64,63 @@ function ico(pngs) {
   return Buffer.concat([header, ...pngs.map(p => p.data)]);
 }
 
+/* ---------------- Sharing images ---------------- */
+// Font for each script, after Noto Sans (Latin, Greek, Vietnamese, digits).
+const SCRIPT_FONT = { ko: 'Noto Sans CJK KR', ja: 'Noto Sans CJK JP', zh: 'Noto Sans CJK SC', ar: 'Noto Sans Arabic' };
+const LINE_HEIGHT = { ar: 1.3, ko: 1.18, ja: 1.18, zh: 1.18, vi: 1.16 };
+const fontsOf = l => ['Noto Sans', SCRIPT_FONT[l]].filter(Boolean);
+const keepNumbers = s => s.replace(/(\d) /g, '$1\u00a0');   // "3 băng" never split over two lines
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function ogHtml(l) {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'i18n', `${l}.json`), 'utf8'));
+  const avg = x => new Intl.NumberFormat(d.meta.numLocale, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(x);
+  const [before, after = ''] = d.js.missBtn.split('{name}');
+  const text = {
+    lang: d.meta.hreflang, dir: d.meta.dir, lineHeight: String(LINE_HEIGHT[l] || 1.05),
+    appName: keepNumbers(d.seo.appName), tagline: keepNumbers(d.about.title),
+    statRun: d.js.statRun, statHigh: d.js.statHigh, statAvg: d.js.statAvg, statInn: d.js.statInn, rowInnings: d.js.rowInnings,
+    targetChip: d.ui.targetChip, inningChip: d.ui.inningChip, player1: d.js.player1, player2: d.js.player2,
+    playing: d.js.playing, plusSmall: d.js.plusSmall, avg1: avg(24 / 17), avg2: avg(19 / 16),
+  };
+  const blocks = {
+    fonts: [...fontsOf(l), 'sans-serif'].map(f => (f.includes(' ') ? `"${f}"` : f)).join(','),
+    miss: `${esc(before)}<b dir="auto">${esc(d.js.player2)}</b>${esc(after)}`,
+  };
+  const template = fs.readFileSync(path.join(ROOT, 'src', 'images', 'og-image.html'), 'utf8');
+  const html = template.replace(/\{\{\{(\w+)\}\}\}|\{\{(\w+)\}\}/g, (m, block, key) => {
+    if (block) return blocks[block];
+    if (key === 'fonts') return blocks.fonts;
+    if (!(key in text)) throw new Error(`og-image.html: unknown {{${key}}}`);
+    return esc(text[key]);
+  });
+  const shown = [d.seo.appName, d.about.title, d.js.missBtn, d.js.player1, d.js.player2, d.js.playing, d.js.plusSmall, d.js.statRun,
+    d.js.statHigh, d.js.statAvg, d.js.statInn, d.js.rowInnings, d.ui.targetChip, d.ui.inningChip, text.avg1, text.avg2].join('');
+  return { html, shown };
+}
+
+// Missing glyphs would show up as empty boxes: check every character against the fonts'
+// character sets (fontconfig). Warns only; skipped where fc-list is not available.
+const charsets = new Map();
+function charset(family) {
+  if (!charsets.has(family)) {
+    let ranges = null;
+    try {
+      const out = execFileSync('fc-list', ['--format=%{charset}\n', `${family}:style=Regular`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      ranges = out.split(/\s+/).filter(Boolean).map(r => r.split('-').map(h => parseInt(h, 16))).map(([a, b = a]) => [a, b]);
+      if (!ranges.length) console.warn(`warning: font "${family}" is not installed`);
+    } catch { /* no fontconfig */ }
+    charsets.set(family, ranges);
+  }
+  return charsets.get(family);
+}
+function missingGlyphs(l, shown) {
+  const sets = fontsOf(l).map(charset);
+  if (sets.some(s => s === null)) return null;
+  const chars = [...new Set(shown.replace(/[\s{}\u2066-\u2069]/g, ''))];
+  return chars.filter(c => !sets.some(s => s.some(([a, b]) => c.codePointAt(0) >= a && c.codePointAt(0) <= b)));
+}
+
 const browser = await launchChromium();
 try {
   const page = await browser.newPage({ deviceScaleFactor: 1 });
@@ -63,20 +135,31 @@ try {
     console.log(`wrote src/static/${rel} (${data.length} bytes)`);
   };
 
-  out('icon.svg', iconSvg({ size: 512 }).replace(/ width="512" height="512"/, '') + '\n');
-  for (const s of [192, 512]) {
-    out(`icons/icon-${s}.png`, await png(iconSvg({ size: s }), s));
-    out(`icons/icon-maskable-${s}.png`, await png(iconSvg({ size: s, rounded: false, scale: 0.86 }), s));
+  if (what !== 'og') {
+    out('icon.svg', iconSvg({ size: 512 }).replace(/ width="512" height="512"/, '') + '\n');
+    for (const s of [192, 512]) {
+      out(`icons/icon-${s}.png`, await png(iconSvg({ size: s }), s));
+      out(`icons/icon-maskable-${s}.png`, await png(iconSvg({ size: s, rounded: false, scale: 0.86 }), s));
+    }
+    out('apple-touch-icon.png', await png(iconSvg({ size: 180, rounded: false, scale: 0.94 }), 180));
+    const favicons = [];
+    for (const s of [32, 48]) favicons.push({ size: s, data: await png(iconSvg({ size: s }), s) });
+    out('favicon.ico', ico(favicons));
   }
-  out('apple-touch-icon.png', await png(iconSvg({ size: 180, rounded: false, scale: 0.94 }), 180));
-  const favicons = [];
-  for (const s of [32, 48]) favicons.push({ size: s, data: await png(iconSvg({ size: s }), s) });
-  out('favicon.ico', ico(favicons));
 
-  await page.setViewportSize({ width: 1200, height: 630 });
-  await page.goto(pathToFileURL(path.join(ROOT, 'src', 'images', 'og-image.html')).href);
-  await page.evaluate(() => document.fonts.ready);
-  out('og-image.png', await page.screenshot({ clip: { x: 0, y: 0, width: 1200, height: 630 } }));
+  if (what !== 'icons') {
+    await page.setViewportSize({ width: 1200, height: 630 });
+    for (const l of OG_LANGS) {
+      const { html, shown } = ogHtml(l);
+      const missing = missingGlyphs(l, shown);
+      if (missing === null) console.warn(`warning: og/${l}.png: fc-list not found, glyphs not checked (look at the image)`);
+      else if (missing.length) console.warn(`warning: og/${l}.png: no installed font has ${missing.map(c => `${c} (U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`).join(', ')}`);
+      await page.setContent(html, { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForSelector('body[data-ready]');
+      out(`og/${l}.png`, await page.screenshot({ clip: { x: 0, y: 0, width: 1200, height: 630 } }));
+    }
+  }
 } finally {
   await browser.close();
 }
