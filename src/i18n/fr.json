@@ -9,28 +9,28 @@
     "ogLocale": "fr_FR"
   },
   "seo": {
-    "title": "Compteur de points carambole gratuit – billard 3 bandes",
-    "description": "Tableau de marque gratuit pour le billard carambole sur mobile : 3 bandes, 1 bande, partie libre. Reprises, meilleure série et moyenne. Sans inscription, hors ligne.",
-    "h1": "Compteur de points carambole",
-    "appName": "Compteur de points carambole",
+    "title": "Compteur de points billard français et 3 bandes – gratuit",
+    "description": "Compteur de points gratuit pour le billard carambole sur mobile : 3 bandes, libre, cadre. Reprises, moyenne, meilleure série. Sans inscription, hors ligne.",
+    "h1": "Compteur de points pour le billard carambole",
+    "appName": "Compteur Carambole",
     "shortName": "Carambole",
-    "imageAlt": "Compteur de points carambole : tableau de marque sur mobile pour le billard 3 bandes, avec les billes blanche, jaune et rouge"
+    "imageAlt": "Compteur Carambole : tableau de marque gratuit sur téléphone pour le billard 3 bandes, avec reprises, meilleure série et moyenne, et les billes blanche, jaune et rouge"
   },
   "ui": {
-    "changeTarget": "Modifier l’objectif",
-    "targetChip": "Objectif",
+    "changeTarget": "Modifier la distance",
+    "targetChip": "Distance",
     "inningChip": "Reprise",
     "undo": "Annuler",
     "menu": "Réglages et nouvelle partie",
     "language": "Langue",
-    "sub": "Carambole · deux joueurs",
+    "sub": "Billard carambole · deux joueurs",
     "whiteBall": "Bille blanche",
     "yellowBall": "Bille jaune",
     "namePlaceholder": "Nom",
     "breaks": "Qui commence",
-    "targetLabel": "Objectif (points)",
+    "targetLabel": "Distance (points)",
     "otherTarget": "Autre",
-    "customTarget": "Objectif personnalisé",
+    "customTarget": "Distance personnalisée",
     "limitLabel": "Limite de reprises",
     "noLimit": "Sans limite",
     "otherLimit": "Autre",
@@ -38,36 +38,36 @@
     "equalLabel": "Reprise d’égalisation",
     "yes": "Oui",
     "no": "Non",
-    "equalHelp": "Si le joueur qui a commencé atteint l’objectif, l’adversaire joue une dernière reprise pour égaliser.",
+    "equalHelp": "Si le joueur qui a commencé atteint la distance, l’adversaire joue une dernière reprise pour égaliser.",
     "apply": "Enregistrer sans recommencer",
-    "back": "Retour au tableau",
+    "back": "Retour au tableau de marque",
     "history": "Historique",
     "clearHistory": "Effacer l’historique",
     "rematch": "Revanche",
     "undoLast": "Annuler la dernière action",
-    "viewBoard": "Voir le tableau",
+    "viewBoard": "Voir le tableau de marque",
     "privacy": "Aucun cookie. Les noms et les scores restent sur cet appareil. Nous comptons seulement les visites et les parties, de façon anonyme, avec GoatCounter."
   },
   "js": {
-    "playing": "JOUE",
-    "winner": "GAGNE",
+    "playing": "À LA TABLE",
+    "winner": "VAINQUEUR",
     "left": { "one": "encore {n}", "many": "encore {n}", "other": "encore {n}" },
-    "targetReached": "objectif atteint",
+    "targetReached": "distance atteinte",
     "noPoints": "Aucun point à retirer",
     "minusToast": "−1 pour {name}",
-    "undoPlus": "Annulé : +1 pour {name}",
-    "undoMiss": "Annulé : manqué · {name} rejoue",
-    "undoMinus": "Annulé : −1 pour {name}",
+    "undoPlus": "+1 de {name} annulé",
+    "undoMiss": "Manqué annulé · {name} reprend la main",
+    "undoMinus": "−1 de {name} annulé",
     "renameWhite": "Nom (bille blanche)",
     "renameYellow": "Nom (bille jaune)",
-    "ties": { "one": "{n} égalité", "many": "{n} égalités", "other": "{n} égalités" },
-    "historyPrefix": "Historique : {tally}",
+    "ties": { "one": "{n} match nul", "many": "{n} matchs nuls", "other": "{n} matchs nuls" },
+    "historyPrefix": "Bilan : {tally}",
     "bannerFinal": "Dernière reprise de {name} pour égaliser · il lui faut {n}",
-    "bannerLimit": "Dernière reprise (limite de {limit})",
+    "bannerLimit": "Dernière reprise (limite : {limit})",
     "gameOverBtn": "Partie terminée · voir le résultat",
     "missBtn": "Manqué · à {name} de jouer",
-    "tie": "Égalité",
-    "wins": "{name} gagne !",
+    "tie": "Match nul",
+    "wins": "Victoire de {name} !",
     "innings": { "one": "{n} reprise", "many": "{n} reprises", "other": "{n} reprises" },
     "rowPoints": "Points",
     "rowInnings": "Reprises",
@@ -98,41 +98,41 @@
     "seriesHint": "Série de chaque reprise"
   },
   "about": {
-    "title": "Un compteur de points gratuit pour le billard carambole",
-    "intro": "Le compteur de points carambole tient la marque des parties de 3 bandes, de 1 bande, de partie libre et de tout autre jeu de carambole, directement sur votre téléphone. Posez-le près du billard : un grand bouton ajoute un point au joueur qui est à la table, un autre termine la reprise.",
+    "title": "Un compteur de points gratuit pour le billard français",
+    "intro": "Compteur Carambole remplace le tableau de marque pour vos parties de billard français : 3 bandes, bande, partie libre, cadre et tout autre jeu de carambole, directement sur votre téléphone. Posez-le près du billard : un grand bouton ajoute un point au joueur à la table, un autre termine la reprise quand il manque. Les reprises, les séries, la meilleure série et la moyenne sont calculées pour vous.",
     "featuresTitle": "Fonctionnalités",
     "features": [
-      "Un grand bouton +1 pour le joueur à la table et un seul geste pour terminer la reprise.",
-      "Reprises, série en cours, meilleure série et moyenne des deux joueurs, ainsi que la série de chaque reprise.",
-      "N’importe quel objectif, une limite de reprises facultative et la reprise d’égalisation.",
-      "Annulation et correction de −1 pour chaque joueur.",
+      "Un grand bouton +1 pour le joueur à la table et une seule touche pour terminer la reprise quand il manque.",
+      "Reprises, série en cours, meilleure série et moyenne des deux joueurs, avec la série de chaque reprise.",
+      "Parties sur n’importe quelle distance, limite de reprises facultative et reprise d’égalisation.",
+      "Annulation de la dernière action et correction de −1 pour chaque joueur.",
       "Résumé de la partie, revanche et bilan des confrontations.",
-      "Garde l’écran allumé, résiste au rechargement de la page et fonctionne hors ligne."
+      "Garde l’écran allumé, résiste au rechargement de la page et fonctionne hors ligne. Sans inscription ni publicité."
     ],
     "howTitle": "Mode d’emploi",
     "how": [
-      "Saisissez le nom des deux joueurs et choisissez qui commence, l’objectif et, si vous le souhaitez, une limite de reprises.",
-      "Touchez « +1 point » à chaque carambole du joueur à la table.",
+      "Saisissez le nom des deux joueurs, puis choisissez qui commence, la distance et, si vous le souhaitez, une limite de reprises.",
+      "Touchez « +1 point » à chaque point marqué par le joueur à la table.",
       "Quand il manque, touchez « Manqué » : la reprise se termine et l’adversaire vient à la table.",
-      "Quand un joueur atteint l’objectif (ou que la limite de reprises est atteinte), le résumé de la partie s’affiche et vous pouvez lancer la revanche."
+      "Quand un joueur atteint la distance (ou que la limite de reprises est atteinte), le résumé de la partie s’affiche et vous pouvez lancer la revanche."
     ],
     "faqTitle": "Questions fréquentes",
     "faq": [
       {
-        "q": "Comment compte-t-on les points au billard carambole ?",
-        "a": "Chaque carambole vaut un point. Le joueur continue tant qu’il réussit ; son passage à la table est une reprise, et les points marqués pendant celle-ci forment sa série. La moyenne est le nombre de points divisé par le nombre de reprises, et la meilleure série est la plus longue de la partie."
+        "q": "Comment compter les points au billard français ?",
+        "a": "Chaque carambolage réussi vaut un point. Le joueur continue tant qu’il marque ; son passage à la table s’appelle une reprise, et les points enchaînés pendant cette reprise forment sa série. La moyenne (ou moyenne générale) est le nombre de points divisé par le nombre de reprises, et la meilleure série est la plus longue de la partie."
       },
       {
         "q": "Qu’est-ce que la reprise d’égalisation ?",
-        "a": "Lorsqu’elle est activée, si le joueur qui a commencé atteint l’objectif, l’adversaire joue encore une dernière reprise, pour que les deux aient joué le même nombre de reprises. S’il atteint lui aussi l’objectif, la partie se termine sur une égalité."
+        "a": "Si elle est activée et que le joueur qui a commencé atteint la distance, l’adversaire joue encore une dernière reprise : les deux joueurs ont ainsi joué le même nombre de reprises. Si l’adversaire atteint lui aussi la distance, la partie se termine sur un match nul."
       },
       {
-        "q": "Quels jeux puis-je compter ?",
-        "a": "Le 3 bandes, le 1 bande, la partie libre, le cadre et tout autre jeu de carambole à deux joueurs qui se compte en points et en reprises."
+        "q": "Fonctionne-t-il aussi pour la bande, la partie libre et le cadre ?",
+        "a": "Oui. Il convient au 3 bandes, à la bande, à la partie libre, au cadre et à tout autre jeu de carambole à deux joueurs qui se compte en points et en reprises."
       },
       {
-        "q": "Est-ce gratuit ? Faut-il s’inscrire ?",
-        "a": "C’est entièrement gratuit, sans inscription et sans publicité. Il n’y a rien à installer : tout fonctionne dans le navigateur, même hors ligne. Vous pouvez l’ajouter à l’écran d’accueil pour l’utiliser comme une application."
+        "q": "Est-ce gratuit ? Faut-il télécharger une application ou s’inscrire ?",
+        "a": "C’est entièrement gratuit, sans inscription et sans publicité. Il n’y a rien à télécharger : tout fonctionne dans le navigateur, même hors ligne. Vous pouvez l’ajouter à l’écran d’accueil pour l’utiliser comme une application."
       },
       {
         "q": "Où sont enregistrés les noms et les scores ?",

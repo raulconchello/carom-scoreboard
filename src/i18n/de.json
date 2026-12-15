@@ -9,12 +9,12 @@
     "ogLocale": "de_DE"
   },
   "seo": {
-    "title": "Karambolage-Punktezähler – kostenloses Dreiband-Scoreboard",
-    "description": "Kostenloser Punktezähler für Karambolage-Billard am Handy: Dreiband, Einband, Freie Partie mit Aufnahmen, Höchstserie und Durchschnitt. Ohne Anmeldung, offline nutzbar.",
-    "h1": "Punktezähler für Karambolage-Billard",
+    "title": "Billard-Punktezähler für Dreiband & Karambolage – kostenlos",
+    "description": "Kostenloser Punktezähler für Karambolage-Billard am Handy: Dreiband, Freie Partie & Co. Zählt Aufnahmen, Höchstserie und GD mit. Ohne Anmeldung, auch offline.",
+    "h1": "Punktezähler für Dreiband und Karambolage",
     "appName": "Karambolage-Punktezähler",
     "shortName": "Karambolage",
-    "imageAlt": "Karambolage-Punktezähler: Anzeigetafel fürs Handy für Dreiband-Billard mit weißem, gelbem und rotem Ball"
+    "imageAlt": "Karambolage-Punktezähler: kostenlose Anzeigetafel fürs Handy für Dreiband-Billard, mit Aufnahmen, Höchstserie und Durchschnitt sowie weißem, gelbem und rotem Ball"
   },
   "ui": {
     "changeTarget": "Distanz ändern",
@@ -23,7 +23,7 @@
     "undo": "Rückgängig",
     "menu": "Einstellungen und neue Partie",
     "language": "Sprache",
-    "sub": "Karambolage · zwei Spieler",
+    "sub": "Karambolage-Billard · zwei Spieler",
     "whiteBall": "Weißer Ball",
     "yellowBall": "Gelber Ball",
     "namePlaceholder": "Name",
@@ -32,13 +32,13 @@
     "otherTarget": "Andere",
     "customTarget": "Eigene Distanz",
     "limitLabel": "Aufnahmebegrenzung",
-    "noLimit": "Ohne Limit",
+    "noLimit": "Unbegrenzt",
     "otherLimit": "Andere",
     "customLimit": "Eigene Aufnahmebegrenzung",
     "equalLabel": "Nachstoß",
     "yes": "Ja",
     "no": "Nein",
-    "equalHelp": "Erreicht der anstoßende Spieler die Distanz, hat der Gegner eine letzte Aufnahme (Nachstoß), um auszugleichen.",
+    "equalHelp": "Erreicht der Spieler mit dem Anstoß die Distanz, bekommt der Gegner noch eine letzte Aufnahme (Nachstoß) zum Ausgleich.",
     "apply": "Änderungen speichern, ohne neu zu starten",
     "back": "Zurück zur Anzeigetafel",
     "history": "Verlauf",
@@ -50,22 +50,22 @@
   },
   "js": {
     "playing": "AM STOSS",
-    "winner": "GEWINNT",
+    "winner": "SIEGER",
     "left": { "one": "noch {n}", "other": "noch {n}" },
     "targetReached": "Distanz erreicht",
     "noPoints": "Keine Punkte zum Abziehen",
     "minusToast": "−1 für {name}",
     "undoPlus": "Rückgängig: +1 für {name}",
-    "undoMiss": "Rückgängig: Fehlstoß · {name} wieder am Stoß",
+    "undoMiss": "Rückgängig: kein Punkt · {name} wieder am Stoß",
     "undoMinus": "Rückgängig: −1 für {name}",
     "renameWhite": "Name (weißer Ball)",
     "renameYellow": "Name (gelber Ball)",
     "ties": { "one": "{n} Unentschieden", "other": "{n} Unentschieden" },
-    "historyPrefix": "Verlauf: {tally}",
+    "historyPrefix": "Bilanz: {tally}",
     "bannerFinal": "Nachstoß für {name} · braucht noch {n} zum Ausgleich",
-    "bannerLimit": "Letzte Aufnahme (Limit {limit})",
+    "bannerLimit": "Letzte Aufnahme (Begrenzung: {limit})",
     "gameOverBtn": "Partie beendet · Ergebnis ansehen",
-    "missBtn": "Fehlstoß · {name} ist am Stoß",
+    "missBtn": "Kein Punkt · {name} ist am Stoß",
     "tie": "Unentschieden",
     "wins": "{name} gewinnt!",
     "innings": { "one": "{n} Aufnahme", "other": "{n} Aufnahmen" },
@@ -82,12 +82,12 @@
     "innShort": { "one": "{n} Aufn.", "other": "{n} Aufn." },
     "errBoth": "Gib die Namen beider Spieler ein.",
     "errOne": "Der Name eines Spielers fehlt.",
-    "errSame": "Die beiden Spieler brauchen unterschiedliche Namen.",
+    "errSame": "Die beiden Spieler brauchen verschiedene Namen.",
     "confirmNew": "Neue Partie starten? Der aktuelle Spielstand geht verloren.",
     "saved": "Änderungen gespeichert",
     "confirmClear": "Den gesamten Partieverlauf löschen?",
-    "breaksToast": "{name} hat Anstoß",
-    "rematchToast": "Revanche · {name} hat Anstoß",
+    "breaksToast": "{name} hat den Anstoß",
+    "rematchToast": "Revanche · {name} hat den Anstoß",
     "renameAria": "Name ändern",
     "minusAria": "Einen Punkt abziehen",
     "statRun": "Serie",
@@ -98,41 +98,41 @@
     "seriesHint": "Serie jeder Aufnahme"
   },
   "about": {
-    "title": "Ein kostenloser Punktezähler für Karambolage-Billard",
-    "intro": "Der Karambolage-Punktezähler zählt Dreiband, Einband, Freie Partie und jede andere Karambolage-Disziplin direkt auf dem Handy. Leg das Handy neben den Billardtisch: Ein großer Knopf gibt dem Spieler am Stoß einen Punkt, ein anderer beendet die Aufnahme.",
+    "title": "Ein kostenloser Punktezähler für Dreiband und Karambolage",
+    "intro": "Der Karambolage-Punktezähler ersetzt die Anzeigetafel bei Dreiband, Einband, Freier Partie, Cadre und jeder anderen Karambolage-Disziplin, direkt auf dem Handy. Leg das Handy neben den Billardtisch: Ein großer Knopf gibt dem Spieler am Stoß einen Punkt, ein anderer beendet die Aufnahme, wenn er keinen Punkt macht. Aufnahmen, Serien, Höchstserie und Generaldurchschnitt (GD) werden automatisch berechnet.",
     "featuresTitle": "Funktionen",
     "features": [
       "Großer +1-Knopf für den Spieler am Stoß und ein Tipp, um die Aufnahme zu beenden.",
-      "Aufnahmen, laufende Serie, Höchstserie und Durchschnitt beider Spieler sowie die Serie jeder Aufnahme.",
-      "Beliebige Distanz, optionale Aufnahmebegrenzung und Nachstoß.",
+      "Aufnahmen, laufende Serie, Höchstserie und Durchschnitt (GD) beider Spieler sowie die Serie jeder Aufnahme.",
+      "Partien auf jede beliebige Distanz, optionale Aufnahmebegrenzung und Nachstoß.",
       "Rückgängig und eine −1-Korrektur für jeden Spieler.",
       "Zusammenfassung der Partie, Revanche und direkter Vergleich.",
-      "Hält den Bildschirm an, übersteht ein Neuladen der Seite und funktioniert offline."
+      "Hält den Bildschirm an, übersteht ein Neuladen der Seite und funktioniert offline. Ohne Anmeldung, ohne Werbung."
     ],
     "howTitle": "So funktioniert es",
     "how": [
-      "Gib die Namen beider Spieler ein und wähle, wer anstößt, die Distanz und auf Wunsch eine Aufnahmebegrenzung.",
-      "Tippe auf „+1 Punkt“, wenn der Spieler am Stoß einen Punkt macht.",
-      "Macht er einen Fehlstoß, tippe auf „Fehlstoß“: Die Aufnahme endet und der Gegner ist am Stoß.",
+      "Gib die Namen beider Spieler ein und wähle, wer den Anstoß hat, auf welche Distanz gespielt wird und auf Wunsch eine Aufnahmebegrenzung.",
+      "Tippe auf „+1 Punkt“, sobald der Spieler am Stoß einen Punkt macht.",
+      "Macht er keinen Punkt, tippe auf „Kein Punkt“: Die Aufnahme endet und der Gegner ist am Stoß.",
       "Erreicht ein Spieler die Distanz (oder ist die Aufnahmebegrenzung erreicht), siehst du die Zusammenfassung der Partie und kannst eine Revanche starten."
     ],
     "faqTitle": "Häufige Fragen",
     "faq": [
       {
-        "q": "Wie wird beim Karambolage-Billard gezählt?",
-        "a": "Jede Karambolage zählt einen Punkt. Ein Spieler bleibt am Tisch, bis er einen Fehlstoß macht; dieser Gang an den Tisch ist eine Aufnahme, und die Punkte darin bilden seine Serie. Der Durchschnitt ist Punkte geteilt durch Aufnahmen, die Höchstserie die beste Serie der Partie."
+        "q": "Wie wird beim Dreiband-Billard gezählt?",
+        "a": "Jede gültige Karambolage zählt einen Punkt. Ein Spieler bleibt am Tisch, bis er keinen Punkt mehr macht; dieser Gang an den Tisch ist eine Aufnahme, und die Punkte darin bilden seine Serie. Der Durchschnitt (Generaldurchschnitt, GD) ist Punkte geteilt durch Aufnahmen, die Höchstserie die längste Serie der Partie."
       },
       {
-        "q": "Was ist der Nachstoß?",
-        "a": "Ist der Nachstoß eingeschaltet und erreicht der anstoßende Spieler die Distanz, bekommt der Gegner noch eine letzte Aufnahme, damit beide gleich viele Aufnahmen gespielt haben. Erreicht er die Distanz ebenfalls, endet die Partie unentschieden."
+        "q": "Was bedeutet Nachstoß?",
+        "a": "Ist der Nachstoß eingeschaltet und erreicht der Spieler mit dem Anstoß die Distanz, bekommt der Gegner noch eine letzte Aufnahme, damit beide gleich viele Aufnahmen gespielt haben. Erreicht er die Distanz ebenfalls, endet die Partie unentschieden."
       },
       {
-        "q": "Welche Disziplinen kann ich zählen?",
-        "a": "Dreiband, Einband, Freie Partie, Cadre und jede andere Karambolage-Disziplin für zwei Spieler, die nach Punkten und Aufnahmen gezählt wird."
+        "q": "Funktioniert es auch für Einband, Freie Partie und Cadre?",
+        "a": "Ja. Es funktioniert für Dreiband, Einband, Freie Partie, Cadre und jede andere Karambolage-Disziplin für zwei Spieler, die nach Punkten und Aufnahmen gezählt wird."
       },
       {
-        "q": "Ist es kostenlos? Muss ich mich anmelden?",
-        "a": "Es ist komplett kostenlos, ohne Anmeldung und ohne Werbung. Du musst nichts installieren: Es läuft im Browser und funktioniert auch offline. Du kannst es zum Startbildschirm hinzufügen und wie eine App nutzen."
+        "q": "Ist es kostenlos? Muss ich eine App herunterladen oder mich anmelden?",
+        "a": "Es ist komplett kostenlos, ohne Anmeldung und ohne Werbung. Du musst nichts herunterladen: Es läuft im Browser und funktioniert auch offline. Du kannst es zum Startbildschirm hinzufügen und wie eine App nutzen."
       },
       {
         "q": "Wo werden Namen und Spielstände gespeichert?",
