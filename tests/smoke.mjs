@@ -173,15 +173,19 @@ async function openPage(ctx, l, { url } = {}) {
   page.errors = [];
   page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
   page.on('pageerror', e => page.errors.push(String(e)));
-  page.on('dialog', d => d.accept());
+  // Dialogs are accepted; a prompt answers page.promptValue (or keeps its default).
+  page.on('dialog', d => d.accept(d.type() === 'prompt' ? (page.promptValue ?? d.defaultValue()) : undefined));
   await page.goto(url || `${BASE}/${dirOf(l)}`);
   await page.waitForLoadState('load');
   return page;
 }
 const text = (page, sel) => page.locator(sel).first().textContent().then(strip);
 const visible = (page, sel) => page.locator(sel).first().isVisible();
-async function shot(page, name, opts = {}) {
-  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`), ...opts });
+async function shot(page, name, { quiet, ...opts } = {}) {
+  if (!SHOTS) return;
+  if (quiet) await page.$eval('#toast', e => { e.style.transition = 'none'; e.classList.remove('show'); });   // no passing toast
+  await page.waitForTimeout(250);                            // let the colour transitions finish
+  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), ...opts });
 }
 // Everything visible must fit in the 360 px viewport, and no label may be cut off.
 async function layoutProblems(page) {
@@ -222,13 +226,63 @@ async function startGame(page, { names, target, limit, equal, starter } = {}) {
   if (starter !== undefined) await page.click(`#starterChips button[data-v="${starter}"]`);
   await page.click('#startBtn');
 }
-const plus = (page, n = 1) => (async () => { for (let i = 0; i < n; i++) await page.click('.panel.active .plus'); })();
+const plus = (page, n = 1) => (async () => { for (let i = 0; i < n; i++) await page.click('#plusBtn'); })();
 const scores = page => page.$$eval('.panel .num', els => els.map(e => +e.textContent));
 const activeIndex = page => page.$$eval('.panel', els => els.findIndex(e => e.classList.contains('active')));
 const state = page => page.evaluate(() => JSON.parse(localStorage.getItem('carambola.v1')));
+// Puts a saved game in localStorage and reloads, as if it had been played on this device.
+async function seedState(page, s) {
+  await page.evaluate(s => localStorage.setItem('carambola.v1', JSON.stringify(s)), s);
+  await page.reload();
+  await page.waitForLoadState('load');
+}
+const panelRects = page => page.$$eval('.panel', ps => ps.map(p => { const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(','); }).join(' | '));
+// The scoreboard controls can always be tapped: the centre of +1, Miss and Undo and points just inside
+// each of their edges hit the button itself. Also: no horizontal overflow, the last-inning banner fully
+// visible and on top, and the score never running into the stats.
+async function hitProblems(page) {
+  return page.evaluate(() => {
+    const bad = [];
+    const who = el => el ? (el.id ? '#' + el.id : el.className ? '.' + String(el.className).split(' ')[0] : el.tagName) : 'nothing';
+    for (const sel of ['#plusBtn', '#missBtn', '#undoBtn']) {
+      const el = document.querySelector(sel), r = el.getBoundingClientRect();
+      if (r.top < -0.5 || r.left < -0.5 || r.bottom > innerHeight + 0.5 || r.right > innerWidth + 0.5) bad.push(`${sel} is not fully on screen`);
+      const pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 4, r.top + r.height / 2], [r.right - 4, r.top + r.height / 2],
+                   [r.left + r.width / 2, r.top + 4], [r.left + r.width / 2, r.bottom - 4]];
+      for (const [x, y] of pts) {
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || hit.closest('button') !== el) bad.push(`${sel} at ${Math.round(x)},${Math.round(y)} hits ${who(hit && (hit.closest('button') || hit))}`);
+      }
+    }
+    if (document.documentElement.scrollWidth > innerWidth + 1) bad.push(`page is ${document.documentElement.scrollWidth}px wide`);
+    const ban = document.querySelector('#banner');
+    if (!ban.hidden) {
+      const r = ban.getBoundingClientRect();
+      if (r.top < -0.5 || r.left < -0.5 || r.bottom > innerHeight + 0.5 || r.right > innerWidth + 0.5) bad.push('banner not fully on screen');
+      for (const [x, y] of [[r.left + 8, r.top + 4], [r.right - 8, r.top + 4], [r.left + 8, r.bottom - 4], [r.right - 8, r.bottom - 4], [r.left + r.width / 2, r.top + r.height / 2]]) {
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || !ban.contains(hit)) bad.push(`banner covered at ${Math.round(x)},${Math.round(y)} by ${who(hit)}`);
+      }
+      if (ban.scrollHeight > ban.clientHeight + 1 || ban.scrollWidth > ban.clientWidth + 1) bad.push('banner text cut');
+    }
+    for (const p of document.querySelectorAll('.panel')) {
+      const pr = p.getBoundingClientRect(), name = p.querySelector('.name').textContent;
+      const score = [p.querySelector('.num'), p.querySelector('.of')].map(e => e.getBoundingClientRect());
+      for (const d of p.querySelectorAll('.stats > div')) {
+        const s = d.getBoundingClientRect();
+        if (s.width && score.some(b => b.left < s.right && b.right > s.left && b.top < s.bottom && b.bottom > s.top)) bad.push(`score runs into the stats (${name})`);
+      }
+      for (const el of p.querySelectorAll('.p-head, .big, .stats, .progress')) {
+        const r = el.getBoundingClientRect();
+        if (r.width && (r.top < pr.top - 1 || r.bottom > pr.bottom + 1 || r.left < pr.left - 1 || r.right > pr.right + 1)) bad.push(`${el.className} sticks out of the panel (${name})`);
+      }
+    }
+    return bad;
+  });
+}
 
 /* ---------------- 2. Every language page ---------------- */
-const LONG = ['Maximiliano Gutiér', 'Wolfgang Schmidtke'];   // 18 characters, the input maximum
+const LONG = ['Maximiliano Gutiérrez Lo', 'Wolfgang Schmidtke-Moser'];   // 24 characters, the input maximum
 for (const l of LANGS) {
   section(`page ${l}`);
   const d = D[l];
@@ -245,6 +299,8 @@ for (const l of LANGS) {
   eq(await page.$eval('.report a', a => a.getAttribute('href')), site.bugReportUrl, 'bug report link target');
   eq(await page.$eval('#langSel', s => s.selectedOptions[0].dataset.lang), l, 'language switcher shows this language');
   eq(await text(page, '#setupTitle'), strip(d.js.newGame), 'setup title');
+  check(!(await visible(page, '#setupX')) && !(await visible(page, '#closeSetup')), 'first visit: no way to close the setup sheet');
+  eq(await page.$eval('#n0', e => e.placeholder + '|' + e.maxLength), `${d.js.player1}|24`, 'name field: default name as placeholder, 24 characters');
   const bar1 = await barProblems(page);
   check(!bar1.length, 'top bar fits inside its padding at 360 px (new game)', bar1.join('; '));
   const problems1 = await layoutProblems(page);
@@ -289,16 +345,12 @@ for (const l of FLOW_LANGS) {
   const page = await openPage(ctx, l);
   const A = l === 'ar' ? 'سامي' : l === 'ko' ? '민수' : 'Ana', B = l === 'ar' ? 'Lina' : l === 'ko' ? '지훈' : 'Bea';
 
-  // Names are required and must differ.
-  await page.click('#startBtn');
-  eq(await text(page, '#nameErr'), t('errBoth'), 'both names required');
-  check(await page.$eval('#n0', e => e.classList.contains('bad')) && await page.$eval('#n1', e => e.classList.contains('bad')), 'both inputs flagged');
+  // Names are optional, but two typed names must differ.
   await page.fill('#n0', A);
-  await page.click('#startBtn');
-  eq(await text(page, '#nameErr'), t('errOne'), 'second name required');
   await page.fill('#n1', A.toUpperCase());
   await page.click('#startBtn');
   eq(await text(page, '#nameErr'), t('errSame'), 'names must differ');
+  check(await page.$eval('#n1', e => e.classList.contains('bad')), 'second name flagged');
   check(await visible(page, '#setupOv') && !(await state(page))?.gameId, 'no game started yet');
   eq(await text(page, '#starterChips button[data-v="0"]'), A, 'who-breaks chip shows the name');
 
@@ -356,7 +408,7 @@ for (const l of FLOW_LANGS) {
     check(pos.ball > pos.name && pos.name > pos.minus, 'RTL: ball, name and −1 are mirrored', JSON.stringify(pos));
     const big = await page.$eval('.panel:nth-child(1) .big', b => ({ num: b.querySelector('.num').getBoundingClientRect().left, of: b.querySelector('.of').getBoundingClientRect().left }));
     check(big.num < big.of, 'RTL: score reads "10/10" left to right', JSON.stringify(big));
-    const plusFirst = await page.$eval('.panel.active .plus span', s => {
+    const plusFirst = await page.$eval('#plusBtn .pl', s => {
       const r = document.createRange(), x = i => { r.setStart(s.firstChild, i); r.setEnd(s.firstChild, i + 1); return r.getBoundingClientRect().left; };
       return x(0) < x(1);
     });
@@ -416,15 +468,17 @@ for (const l of FLOW_LANGS) {
 {
   section('rules: innings limit, equal innings off');
   const ctx = await newContext();
+  await ctx.clock.install();
   const page = await openPage(ctx, 'en');
   await startGame(page, { names: ['Ann', 'Bob'], target: 10, limit: 25, equal: false });
-  // 24 full rounds of misses, then the last one.
-  for (let i = 0; i < 48; i++) await page.click('#missBtn');
+  // 24 full rounds of misses, then the last one (a second miss within 600 ms is ignored as a double tap).
+  for (let i = 0; i < 48; i++) { await page.click('#missBtn'); await page.clock.fastForward(700); }
   eq(await text(page, '#innVal'), '25/25', 'inning chip shows the limit');
   eq(await text(page, '#banner'), tr('en', 'bannerLimit', { limit: 25 }), 'last-inning banner');
   eq(await text(page, '#missBtn'), strip(tr('en', 'missBtn').replace('{name}', 'Bob')), 'miss button: the opponent still plays');
   await plus(page, 2);
   await page.click('#missBtn');
+  await page.clock.fastForward(700);
   check(!(await visible(page, '#overOv')), 'opponent still plays the last inning');
   eq(await text(page, '#missBtn'), `${D.en.js.missBtn.split(' · ')[0]} · ${D.en.js.gameOverBtn.split(' · ')[0]}`, 'miss button: the last miss ends the game');
   await page.click('#missBtn');
@@ -434,6 +488,420 @@ for (const l of FLOW_LANGS) {
   await startGame(page, { target: 10, limit: 0, equal: false, starter: 0 });
   await plus(page, 10);
   check(await visible(page, '#overOv'), 'equal innings off: the breaker wins at once');
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+
+/* ---------------- 4a. Layout at phone, landscape, tablet and desktop sizes ---------------- */
+// The dock (+1, undo, miss) is never covered, the last-inning banner is always fully visible, nothing
+// overflows sideways and the panels keep their size from one inning to the next.
+const VIEWPORTS = [[360, 780], [390, 664], [375, 548], [360, 640], [844, 390], [780, 360], [820, 1180], [1280, 800]];
+const LAYOUT_LANGS = (process.env.LAYOUT_LANGS || 'en,de,el,ar,ja').split(',');
+for (const [w, h] of VIEWPORTS) for (const l of LAYOUT_LANGS) {
+  section(`layout ${l} ${w}×${h}`);
+  const ctx = await newContext({ viewport: { width: w, height: h }, isMobile: w < 1000, deviceScaleFactor: w < 800 ? 2 : 1 });
+  const page = await openPage(ctx, l);
+  const tag = `layout-${l}-${w}x${h}`;
+  const sp = await layoutProblems(page);
+  check(!sp.length, 'setup sheet fits', sp.join('; '));
+  await shot(page, `${tag}-1-setup`, { quiet: true });
+  await startGame(page, { names: LONG, target: 10, limit: 0, equal: true, starter: 0 });
+  const rects = new Set([await panelRects(page)]);
+  const probs = [];
+  for (const step of ['+++x', '++x', '+x', '++++x']) {         // two full innings, each player at the table in turn
+    for (const e of step) { await page.click(e === '+' ? '#plusBtn' : '#missBtn'); rects.add(await panelRects(page)); }
+    probs.push(...await hitProblems(page));
+  }
+  eq(rects.size, 1, 'panels keep their size and place between innings');
+  check(!probs.length, 'controls never covered, nothing sideways', [...new Set(probs)].join('; '));
+  const lp = await layoutProblems(page);
+  check(!lp.length, 'scoreboard fits', lp.join('; '));
+  await shot(page, `${tag}-2-mid-game`, { quiet: true });
+  await plus(page, 6);                                       // the breaker reaches 10: last inning for the other player
+  check(await visible(page, '#banner'), 'last-inning banner shown');
+  const bp = await hitProblems(page);
+  check(!bp.length, 'last inning: banner fully visible and not covered, controls free', bp.join('; '));
+  await shot(page, `${tag}-3-last-inning`, { quiet: true });
+  await plus(page, 2);
+  await page.click('#missBtn');
+  check(await visible(page, '#overOv'), 'game over');
+  const op = await layoutProblems(page);
+  check(!op.length, 'game-over sheet fits', op.join('; '));
+  await shot(page, `${tag}-4-game-over`, { quiet: true });
+  await page.click('#overX');
+  const ap = await hitProblems(page);
+  check(!ap.length, 'board after the game: controls free', ap.join('; '));
+  await page.click('#missBtn');                              // "Game over · see the result"
+  await page.click('#rematchBtn');
+  await page.click('#menuBtn');
+  await page.locator('#histBox').scrollIntoViewIfNeeded();
+  const hp = await layoutProblems(page);
+  check(!hp.length, 'settings with history fits', hp.join('; '));
+  await shot(page, `${tag}-5-history`, { quiet: true });
+  // Straight rail to 200: three-digit scores and averages never run into each other.
+  await seedState(page, { cfg: { names: LONG, target: [200, 200], limit: 0, equal: true, starter: 0 },
+    events: [...'+'.repeat(155), 'x', ...'+'.repeat(188), 'x', '+'], gameId: 'g200', startedAt: Date.now(), history: [] });
+  const tp = await hitProblems(page);
+  check(!tp.length, 'three-digit scores: no overlap, controls free', tp.join('; '));
+  await shot(page, `${tag}-6-three-digits`, { quiet: true });
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+
+/* ---------------- 4b. Settings in the middle of a game ---------------- */
+{
+  section('settings mid-game: the past is never rewritten');
+  const ctx = await newContext();
+  const page = await openPage(ctx, 'en');
+  await startGame(page, { names: ['Ann', 'Bob'], target: 20, limit: 30, equal: true, starter: 0 });
+  await plus(page, 12); await page.click('#missBtn');        // Ann 12
+  await plus(page, 5); await page.click('#missBtn');         // Bob 5
+  await plus(page, 2);                                       // Ann 14, inning 2
+  const before = await state(page);
+  await page.click('#menuBtn');
+  eq(await text(page, '#setupTitle'), tr('en', 'settings'), 'settings title');
+  eq(await page.$$eval('#setupBtns .btn', bs => bs.filter(b => !b.hidden).map(b => b.id + (b.classList.contains('primary') ? '*' : '')).join()),
+    'applyBtn*,startBtn,closeSetup', 'Save changes is the main button, Start a new game the second one');
+  check(await page.$$eval('#starterChips button', bs => bs.every(b => b.disabled)), 'who breaks is locked during a game');
+  check(await visible(page, '#setupX'), '✕ shown');
+  await page.click('#targetChips button[data-v="10"]');      // Ann already had 12 in the first inning
+  await page.click('#applyBtn');
+  check(await visible(page, '#setupOv'), 'target below the score: the sheet stays open');
+  check(await visible(page, '#targetField #cfgErr'), 'error shown under the target');
+  eq(await text(page, '#cfgErr'), D.en.ui.tooLow, 'error text');
+  const kept = await state(page);
+  check(JSON.stringify(kept.cfg) === JSON.stringify(before.cfg) && kept.events.length === before.events.length, 'nothing saved, no event lost');
+  await page.fill('#targetIn', '13');                         // reached in the middle of the current run
+  await page.click('#applyBtn');
+  check(await visible(page, '#targetField #cfgErr'), 'target reached earlier in the current run: refused');
+  await page.click('#targetChips button[data-v="20"]');
+  check(!(await visible(page, '#cfgErr')), 'error hidden once the setting changes');
+  await page.fill('#limitIn', '1');
+  await page.click('#applyBtn');
+  check(await visible(page, '#limitField #cfgErr'), 'innings limit below the inning being played: refused, error under the limit');
+  await page.click('#limitChips button[data-v="40"]');
+  await page.click('#targetChips button[data-v="25"]');
+  await page.click('#applyBtn');
+  check(!(await visible(page, '#setupOv')), 'a valid change is saved');
+  eq(await text(page, '#toast'), tr('en', 'saved'), 'toast: saved');
+  const after = await state(page);
+  eq(`${JSON.stringify(after.cfg.target)} ${after.cfg.limit}`, '[25,25] 40', 'new target and limit');
+  eq((await scores(page)).join(), '14,5', 'score kept');
+  eq(after.history.length, 0, 'a save during the game writes nothing to the history');
+  await plus(page, 11);                                      // Ann 25: last inning for Bob
+  await plus(page, 2);                                       // Bob 7
+  await page.click('#menuBtn');
+  await page.click('#equalChips button[data-v="0"]');
+  await page.click('#applyBtn');
+  check(await visible(page, '#equalField #cfgErr'), 'equal innings off after the opponent scored in his last inning: refused');
+  await page.click('#setupX');
+  check(!(await visible(page, '#setupOv')), '✕ closes the sheet');
+  eq((await scores(page)).join(), '25,7', 'game untouched');
+  eq((await state(page)).history.length, 0, 'still nothing in the history');
+  await page.click('#missBtn');
+  check(await visible(page, '#overOv'), 'game over');
+  await page.click('#overNewBtn');
+  check(await page.$$eval('#starterChips button', bs => bs.every(b => !b.disabled)), 'who breaks can be chosen for a new game');
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+
+/* ---------------- 4c. Sheets ---------------- */
+{
+  section('sheets: close, scroll, sticky start');
+  const ctx = await newContext({ viewport: { width: 360, height: 640 } });
+  const page = await openPage(ctx, 'en');
+  const startInView = () => page.$eval('#startBtn', b => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+  check(await startInView(), 'first visit: Start visible without scrolling');
+  await page.$eval('#setupOv .sheet', s => { s.scrollTop = 250; });
+  check(await startInView(), 'first visit: Start stays in sight while the form scrolls');
+  await page.keyboard.press('Escape');
+  await page.mouse.click(180, 8);
+  check(await visible(page, '#setupOv'), 'first visit: Escape and a tap outside keep the setup sheet');
+  eq(await page.evaluate(() => [document.documentElement, document.body, document.querySelector('.sheet')].map(e => getComputedStyle(e).overscrollBehaviorY).join()),
+    'none,none,contain', 'no pull-to-refresh on the page, sheets contain their scrolling');
+  await startGame(page, { names: ['Ann', 'Bob'] });
+  await plus(page, 2);
+  await page.click('#menuBtn');
+  check(await page.$eval('#setupBtns', b => getComputedStyle(b).position) !== 'sticky', 'with a game the buttons are not sticky');
+  eq(await page.$eval('#setupX', b => b.getAttribute('aria-label')), D.en.ui.back, '✕ labelled "Back to the scoreboard"');
+  check(await page.$eval('#setupX', b => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }), '✕ at least 44 px');
+  await page.$eval('#setupOv .sheet', s => { s.scrollTop = 500; });
+  await page.keyboard.press('Escape');
+  check(!(await visible(page, '#setupOv')), 'Escape closes the settings');
+  await page.click('#menuBtn');
+  eq(await page.$eval('#setupOv .sheet', s => s.scrollTop), 0, 'reopened at the top');
+  await page.mouse.click(180, 8);
+  check(!(await visible(page, '#setupOv')), 'a tap on the backdrop closes the settings');
+  eq((await scores(page)).join(), '2,0', 'closing keeps the game');
+  await plus(page, 18);                                      // Ann 20: last inning for Bob
+  await page.click('#missBtn');
+  check(await visible(page, '#overOv') && await visible(page, '#overX'), 'game-over sheet with ✕');
+  await page.click('#overX');
+  check(!(await visible(page, '#overOv')), '✕ closes the game-over sheet');
+  await page.click('#missBtn');
+  await page.keyboard.press('Escape');
+  check(!(await visible(page, '#overOv')), 'Escape closes the game-over sheet');
+  await page.click('#missBtn');
+  await page.mouse.click(180, 8);
+  check(!(await visible(page, '#overOv')), 'a tap on the backdrop closes the game-over sheet');
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+
+/* ---------------- 4d. Controls ---------------- */
+{
+  section('controls: miss double tap, keyboard, +1 label, score pulse');
+  const ctx = await newContext();
+  await ctx.clock.install();
+  const page = await openPage(ctx, 'en');
+  const ev = () => state(page).then(s => s.events.join(''));
+  const pulsing = () => page.evaluate(() => document.getAnimations().some(a => a.effect && a.effect.target && a.effect.target.classList.contains('num')));
+  await startGame(page, { names: ['Ann', 'Bob'], target: 30 });
+  eq(await text(page, '#plusSub'), D.en.js.plusSmall, '+1 says "carom" before the first point');
+  eq(await page.$eval('#plusBall', b => b.className), 'ball w', '+1 shows the white ball');
+  await plus(page, 3);
+  eq(await text(page, '#plusSub'), `${D.en.js.statRun} 3`, '+1 shows the run');
+  check(await pulsing(), 'the score pulses on +1');
+  check(!(await visible(page, '.panel.active .turn')), 'no visible "at table" badge');
+  eq(await page.$eval('.panel.active .at', e => e.textContent), D.en.js.playing, '"at table" kept for screen readers');
+  await page.click('#missBtn');
+  await page.click('#missBtn');
+  eq(await ev(), '+++x', 'a second miss within 600 ms is ignored');
+  eq(await page.$eval('#plusBall', b => b.className), 'ball y', '+1 shows the yellow ball');
+  await page.clock.fastForward(700);
+  await page.click('#missBtn');
+  eq(await ev(), '+++xx', 'a miss after 600 ms counts');
+  await page.clock.fastForward(700);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  eq(await ev(), '+++xxx', 'keyboard: the second Enter within 600 ms is ignored');
+  await page.keyboard.press(' ');
+  await page.keyboard.press('+');
+  await page.click('#plusBtn');
+  await page.click('#plusBtn');
+  eq(await ev(), '+++xxx++++', '+1 is never ignored, however fast');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('z');
+  eq(await ev(), '+++xxx++', 'Backspace and z undo');
+  await page.keyboard.press('f');
+  eq(await ev(), '+++xxx++x', 'f is a miss (right after a point)');
+  await page.click('#undoBtn');
+  await page.click('#missBtn');
+  eq(await ev(), '+++xxx++x', 'undo then miss: counts again');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForTimeout(300);
+  await page.click('#plusBtn');
+  check(!(await pulsing()), 'no pulse with reduced motion');
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+
+/* ---------------- 4e. Game duration ---------------- */
+{
+  section('game duration');
+  const ctx = await newContext();
+  await ctx.clock.install({ time: new Date('2026-03-01T18:00:00') });
+  const page = await openPage(ctx, 'en');
+  const unit = (u, n) => new Intl.NumberFormat('en', { style: 'unit', unit: u, unitDisplay: 'short' }).format(n);
+  const hm = (h, m) => new Intl.ListFormat('en', { type: 'unit', style: 'narrow' }).format([unit('hour', h), unit('minute', m)]);
+  await startGame(page, { names: ['Ann', 'Bob'], target: 10, equal: false });
+  await plus(page, 9);
+  await page.clock.fastForward('01:25:00');
+  await plus(page, 1);
+  check(await visible(page, '#overOv'), 'game over');
+  eq(await text(page, '#overSub'), `${tr('en', 'innings', { n: 1 })} · ${hm(1, 25)}`, '85 minutes shown as hours and minutes');
+  const s1 = await state(page);
+  check(s1.history[0].mins === 85 && s1.history[0].at === s1.endedAt, 'history keeps the duration and the end time', JSON.stringify(s1.history[0]));
+  check(await visible(page, '.panel.won .turn'), 'WINNER badge on the winner');
+  await page.clock.fastForward('05:00:00');
+  await page.reload();
+  await page.waitForLoadState('load');
+  check(await visible(page, '#overOv'), 'reopened on the summary');
+  eq(await text(page, '#overSub'), `${tr('en', 'innings', { n: 1 })} · ${hm(1, 25)}`, 'five hours later: still the game\'s own duration');
+  await page.click('#overUndoBtn');
+  eq((await state(page)).endedAt, null, 'undo clears the end time');
+  await page.clock.fastForward('00:10:00');
+  await plus(page, 1);
+  eq(await text(page, '#overSub'), `${tr('en', 'innings', { n: 1 })} · ${hm(6, 35)}`, 'finished again after undo: new end time');
+  await page.click('#rematchBtn');
+  await page.clock.fastForward('00:25:00');
+  await plus(page, 10);
+  eq(await text(page, '#overSub'), `${tr('en', 'innings', { n: 1 })} · ${unit('minute', 25)}`, 'under an hour: minutes');
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+
+/* ---------------- 4f. Handicap ---------------- */
+{
+  section('handicap: a target per player');
+  const ctx = await newContext();
+  const page = await openPage(ctx, 'en');
+  await page.fill('#n0', 'Ann'); await page.fill('#n1', 'Bob');
+  check(!(await visible(page, '#t0')) && await visible(page, '#targetIn'), 'handicap off: one target for both');
+  await page.click('#targetChips button[data-v="30"]');
+  await page.click('#hcBtn');
+  eq(await page.$eval('#hcBtn', b => b.getAttribute('aria-pressed')), 'true', 'handicap chip pressed');
+  check(await visible(page, '#t0') && await visible(page, '#t1') && !(await visible(page, '#targetIn')), 'handicap on: one target per player');
+  eq(`${await page.inputValue('#t0')}/${await page.inputValue('#t1')}`, '30/30', 'both start from the chosen target');
+  eq(await page.$eval('#t1', e => e.getAttribute('aria-labelledby').split(' ').map(id => document.getElementById(id).textContent.trim()).join(' ')),
+    `${D.en.ui.targetLabel} ${D.en.ui.yellowBall}`, 'per-player targets are labelled');
+  await page.fill('#t1', '');
+  await page.click('#startBtn');
+  check(await visible(page, '#setupOv') && await page.$eval('#t1', e => e.classList.contains('bad')), 'both targets are needed');
+  await page.fill('#t0', '5'); await page.fill('#t1', '3');
+  await page.click('#startBtn');
+  check(!(await visible(page, '#setupOv')), 'handicap game started');
+  eq(await text(page, '#metaVal'), '5 · 3', 'top chip shows both targets');
+  eq(await page.$$eval('.panel .of', e => e.map(x => x.textContent).join()), '/5,/3', 'each panel shows its own target');
+  eq(JSON.stringify((await state(page)).cfg.target), '[5,3]', 'targets saved per player');
+  await plus(page, 5);                                       // Ann makes her 5: Bob gets his last inning
+  eq(await text(page, '#banner'), tr('en', 'bannerFinal', { name: 'Bob', n: 3 }), 'banner: Bob needs his own target');
+  eq(await text(page, '.panel:nth-child(2) .left'), tr('en', 'left', { n: 3 }), 'Bob: 3 to go');
+  await plus(page, 3);
+  check(await visible(page, '#overOv'), 'Bob reaches his target: game over');
+  eq(await text(page, '#overTitle'), tr('en', 'tie'), 'both made their own target in the same innings: tie');
+  eq(await page.$$eval('.panel .progress i', e => e.map(i => i.style.width).join()), '100%,100%', 'progress against each player\'s own target');
+  await page.click('#overNewBtn');                           // Bob breaks this time
+  await page.fill('#t0', '10'); await page.fill('#t1', '4');
+  await page.fill('#limitIn', '2');
+  await page.click('#startBtn');
+  await plus(page, 2); await page.click('#missBtn');         // Bob 2
+  await plus(page, 3); await page.click('#missBtn');         // Ann 3
+  await plus(page, 1); await page.click('#missBtn');         // Bob 3, inning 2 of 2
+  eq(await text(page, '#banner'), tr('en', 'bannerLimit', { limit: 2 }), 'innings limit banner');
+  await plus(page, 2); await page.click('#missBtn');         // Ann 5
+  check(await visible(page, '#overOv'), 'game over at the innings limit');
+  eq(await text(page, '#overTitle'), tr('en', 'wins', { name: 'Bob' }), 'at the limit the larger share of one\'s own target wins (3 of 4 beats 5 of 10)');
+  eq(await text(page, '#overScore'), '5 – 3', 'final score');
+  eq(await page.$$eval('.panel .progress i', e => e.map(i => i.style.width).join()), '50%,75%', 'progress bars against each target');
+  eq(JSON.stringify((await state(page)).history.map(h => h.target)), '[[5,3],[10,4]]', 'history keeps both targets');
+  await page.click('#overNewBtn');
+  await page.click('#hcBtn');
+  check(!(await visible(page, '#t0')), 'handicap off hides the per-player targets');
+  await page.click('#targetChips button[data-v="15"]');
+  await page.click('#startBtn');
+  eq(JSON.stringify((await state(page)).cfg.target), '[15,15]', 'handicap off: the same target for both');
+  eq(await text(page, '#metaVal'), '15', 'top chip: one target');
+  await page.waitForTimeout(150);
+  const ev = ctx.hits.filter(h => h.includes('&e=true'));
+  check(ev.some(h => h.includes('p=game-start/target-handicap/limit-none/equal-on')) && ev.some(h => h.includes('p=game-start/target-handicap/limit-custom/equal-on')),
+    'event: handicap games bucketed as target-handicap', ev.join(' '));
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+
+/* ---------------- 4g. Names ---------------- */
+{
+  section('names: quick start, default names, rename');
+  const ctx = await newContext();
+  const page = await openPage(ctx, 'de');
+  const d = D.de, names = () => page.$$eval('.panel .name', e => e.map(x => x.textContent).join('|'));
+  await page.click('#startBtn');
+  check(!(await visible(page, '#setupOv')), 'starts without names');
+  eq(await names(), `${d.js.player1}|${d.js.player2}`, 'default names');
+  eq(await text(page, '#toast'), strip(tr('de', 'breaksToast', { name: d.js.player1 })), 'toast with the default name');
+  await plus(page, 20);
+  await page.click('#missBtn');
+  check(await visible(page, '#overOv'), 'game over');
+  const s1 = await state(page);
+  check(s1.history.length === 0 && JSON.stringify(s1.cfg.names) === '["",""]', 'two default names: kept out of the head-to-head history');
+  await page.click('#overNewBtn');
+  await page.fill('#n1', d.js.player1.toUpperCase());
+  await page.click('#startBtn');
+  check(await visible(page, '#nameErr') && await page.$eval('#n1', e => e.classList.contains('bad')), 'a typed name equal to the other player\'s default name is refused');
+  await page.fill('#n1', '');
+  await page.fill('#n0', 'Lena');
+  await page.click('#startBtn');
+  eq(await names(), `Lena|${d.js.player2}`, 'only the empty name falls back');
+  page.promptValue = '   ';
+  await page.click('.panel:nth-child(1) .name');
+  eq(await text(page, '#toast'), tr('de', 'errOne'), 'rename: an empty name is refused');
+  page.promptValue = d.js.player2.toLowerCase();
+  await page.click('.panel:nth-child(1) .name');
+  eq(await text(page, '#toast'), tr('de', 'errSame'), 'rename: the other player\'s name is refused');
+  eq(await names(), `Lena|${d.js.player2}`, 'names unchanged after refused renames');
+  page.promptValue = 'Maximiliano Gutiérrez López';
+  await page.click('.panel:nth-child(2) .name');
+  eq(await names(), 'Lena|Maximiliano Gutiérrez Ló', 'rename: cut to 24 characters');
+  page.promptValue = undefined;
+  await plus(page, 20);                                       // Maximiliano broke (alternated): he reaches 20
+  await page.click('#missBtn');                               // Lena's last inning ends
+  check(await visible(page, '#overOv'), 'game over');
+  eq((await state(page)).history.length, 1, 'a game with a typed name is recorded');
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+
+/* ---------------- 4h. Share ---------------- */
+for (const [l, has] of [['es', true], ['en', true], ['en', false]]) {
+  section(`share ${l} (navigator.share ${has ? 'available' : 'missing'})`);
+  const ctx = await newContext();
+  await ctx.addInitScript(has => {
+    if (has) Object.defineProperty(Navigator.prototype, 'share', { configurable: true, value: async data => { window.__shared = data; } });
+    else delete Navigator.prototype.share;
+  }, has);
+  const page = await openPage(ctx, l);
+  await startGame(page, { names: ['Ann', 'Bob'], target: 10, equal: true, starter: 0 });
+  await plus(page, 3); await page.click('#missBtn');
+  await plus(page, 2); await page.click('#missBtn');
+  await plus(page, 7); await page.click('#missBtn');         // Ann 10; Bob's last inning: a miss
+  check(await visible(page, '#overOv'), 'game over');
+  eq(await visible(page, '#shareBtn'), has, has ? 'Share button shown' : 'no Share button without navigator.share');
+  if (has) {
+    eq(await text(page, '#shareBtn'), D[l].ui.share, 'Share label');
+    await page.click('#shareBtn');
+    const avg = x => x.toLocaleString(D[l].meta.numLocale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+    const expected = [
+      `Ann 10 – 2 Bob · ${tr(l, 'innings', { n: 2 })}`,
+      `${D[l].js.rowAvg} ${avg(5)} – ${avg(1)} · ${D[l].js.rowHigh} 7 – 2`,
+      'Ann: 3 7', 'Bob: 2 0', `caromscoreboard.com/${dirOf(l)}`].join('\n');
+    eq(await page.evaluate(() => window.__shared && window.__shared.text), expected, 'shared text');
+    await page.waitForTimeout(150);
+    check(ctx.hits.some(h => /[?&]p=share&/.test(h) && h.includes('&e=true')), 'event: share (nothing else)', ctx.hits.join(' '));
+    check(!ctx.hits.some(h => h.includes('Ann') || h.includes('Bob')), 'no names sent');
+  }
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+
+/* ---------------- 4i. History averages ---------------- */
+{
+  section('history: averages');
+  const ctx = await newContext();
+  const page = await openPage(ctx, 'en');
+  const h = (id, names, score, inn, winner, at) => ({ id, at, names, score, inn, high: [5, 5], winner, target: [20, 20] });
+  await seedState(page, {
+    cfg: { names: ['Ana', 'Bea'], target: [20, 20], limit: 0, equal: true, starter: 0 }, events: ['+'], gameId: 'now', startedAt: Date.now(), history: [
+      h('g1', ['Ana', 'Bea'], [20, 10], [8, 8], 0, 1e12), h('g2', ['Bea', 'Ana'], [20, 14], [10, 10], 0, 1e12 + 1), h('g3', ['Ana', 'Carl'], [5, 20], [5, 5], 1, 1e12 + 2)] });
+  await page.click('#menuBtn');
+  eq(await text(page, '#histTally'), 'Ana 1 – 1 Bea', 'tally');
+  eq(await text(page, '#histAvg'), `${D.en.js.rowAvg} · Ana 1.889 – 1.667 Bea`, 'each player\'s average over their games against each other');
+  eq(await page.$$eval('#histList .ha', e => e.map(x => x.textContent).join(' | ')),
+    `${D.en.js.rowAvg} 1.000 – 4.000 | ${D.en.js.rowAvg} 2.000 – 1.400 | ${D.en.js.rowAvg} 2.500 – 1.250`, 'each row: both averages');
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+
+/* ---------------- 4j. Saves from the previous version ---------------- */
+{
+  section('old saved state');
+  const ctx = await newContext();
+  const page = await openPage(ctx, 'en');
+  const end = Date.now() - 2 * 3600e3;
+  await seedState(page, {
+    cfg: { names: ['Ann', 'Bob'], target: 15, limit: 0, equal: true, starter: 0 }, events: [...'+'.repeat(15), 'x'], gameId: 'old1', startedAt: end - 30 * 60000,
+    overClosed: false, history: [{ id: 'old1', at: end, names: ['Ann', 'Bob'], score: [15, 0], inn: [1, 1], high: [15, 0], winner: 0, target: 15 }] });
+  check(await visible(page, '#overOv'), 'finished game: summary shown');
+  eq(await text(page, '#overSub'), `${tr('en', 'innings', { n: 1 })} · ${new Intl.NumberFormat('en', { style: 'unit', unit: 'minute', unitDisplay: 'short' }).format(30)}`, 'duration taken from the stored end of the game');
+  eq(await page.$$eval('.panel .of', e => e.map(x => x.textContent).join()), '/15,/15', 'a single target becomes one per player');
+  const s = await state(page);
+  check(JSON.stringify(s.cfg.target) === '[15,15]' && JSON.stringify(s.history[0].target) === '[15,15]' && s.endedAt === end, 'saved again in the new format', JSON.stringify(s));
+  await seedState(page, { cfg: { names: ['Ann', 'Bob'], target: 25, limit: 30, equal: true, starter: 1 }, events: ['+', '+', 'x', '+'], gameId: 'old2', startedAt: Date.now(), history: [] });
+  eq((await scores(page)).join(), '1,2', 'game in progress restored');
+  await plus(page, 1);
+  eq((await scores(page)).join(), '2,2', 'and goes on');
+  eq(await text(page, '#metaVal'), '25', 'target');
   check(!page.errors.length, 'no console errors', page.errors.join(' | '));
   await ctx.close();
 }
@@ -518,7 +986,7 @@ for (const ua of [
   const page = await openPage(ctx, 'fr');
   await startGame(page, { names: ['Luc', 'Zoé'], target: 10 });
   await plus(page, 10);
-  await page.click('.panel.active .plus');
+  await page.click('#plusBtn');
   await page.click('#missBtn');
   check(await visible(page, '#overOv'), 'game plays to the end without count.js');
   await page.click('#rematchBtn');

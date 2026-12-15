@@ -12,17 +12,20 @@
 {{{boot}}}
 <style>
 :root{
-  --bg:#0a1216; --panel:#13232c; --panel2:#0f1b22; --line:#223a46;
+  --bg:#0a1216; --panel:#13232c; --panel2:#0e191f; --line:#223a46; --line2:#1a2d37;
   --cloth:#19a5dc; --cloth-d:#0e7fae; --text:#eef5f8; --muted:#88a3af;
-  --white:#f3efe2; --yellow:#f5c12e; --red:#e0412d;
+  --white:#f3efe2; --yellow:#f5c12e; --red:#e0412d; --win:#3ddc84;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+[hidden]{display:none!important}
+html,body{height:100%;overscroll-behavior:none}
+/* Three areas: top bar, the two player panels and the control dock (a column at the end side in landscape). */
 body{
   background:var(--bg);color:var(--text);
   font:16px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+  display:grid;grid-template:"bar" auto "main" minmax(0,1fr) "dock" auto/minmax(0,1fr);
+  height:100dvh;overflow:hidden;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
@@ -31,49 +34,57 @@ button:disabled{cursor:default}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Top bar */
-.bar{display:flex;align-items:center;gap:8px;padding:10px 16px 4px}
+.bar{grid-area:bar;display:flex;align-items:center;gap:8px;padding:10px 16px 4px;min-width:0}
 .bar>*{flex:none}
 .chip{display:inline-flex;align-items:baseline;gap:6px;padding:8px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:14px;white-space:nowrap}
 .chip b{color:var(--text);font-size:17px;font-variant-numeric:tabular-nums}
 .bar>.spacer{flex:1 1 0;min-width:0}
 .icon-btn{height:40px;min-width:44px;padding:0 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.icon-btn:disabled{opacity:.35}
 .icon-btn svg{width:20px;height:20px;flex:none}
 [dir=rtl] .flip{transform:scaleX(-1)}
-/* Long labels (some languages): drop the undo label, then tighten the chips. */
-.bar.compact #undoBtn span{display:none}
+/* Long labels (some languages): tighten the chips. */
 .bar.tight{gap:6px}
 .bar.tight .chip{padding:8px 9px;gap:4px;font-size:13px}
 
-/* Player panels */
-main{flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 16px;min-height:0}
+/* Player panels: two equal cards that never move or resize between innings.
+   Each panel is a size container, so what it shows and how big the score is depend on the room it has. */
+main{grid-area:main;position:relative;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;padding:6px 16px 4px;min-height:0;min-width:0}
+main[data-d="3"]{--k:2.38}
 .panel{
-  position:relative;display:flex;flex-direction:column;gap:8px;
-  padding:12px 14px 14px;border-radius:20px;background:var(--panel2);border:2px solid var(--line);
-  flex:0 0 auto;opacity:.8;min-height:0;transition:opacity .15s,border-color .15s;
+  container:panel/size;position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow:hidden;
+  padding:10px 14px 12px;border-radius:20px;background:var(--panel2);border:2px solid var(--line2);
+  transition:border-color .15s,background-color .15s,box-shadow .15s;
 }
-.panel.active{flex:1 1 auto;opacity:1;background:var(--panel);border-color:var(--cloth);box-shadow:0 0 0 4px rgb(25 165 220 / .16)}
-.panel.won{opacity:1;border-color:#3ddc84;box-shadow:0 0 0 4px rgb(61 220 132 / .16)}
-.p-head{display:flex;align-items:center;gap:10px;min-height:40px}
+.panel.active{background:var(--panel);border-color:var(--cloth);box-shadow:0 0 0 4px rgb(25 165 220 / .16)}
+.panel.won{border-color:var(--win);box-shadow:0 0 0 4px rgb(61 220 132 / .16)}
+.p-head{display:flex;align-items:center;gap:10px;min-height:40px;flex:none;min-width:0}
 .ball{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset -3px -4px 6px rgb(0 0 0 / .35)}
 .ball.w{background:radial-gradient(circle at 35% 30%,#fff,var(--white) 55%,#cbc3ad)}
 .ball.y{background:radial-gradient(circle at 35% 30%,#fff3b0,var(--yellow) 55%,#c38c0c)}
 .ball.r{background:radial-gradient(circle at 35% 30%,#ffb19f,var(--red) 55%,#99220f)}
-.name{font-size:20px;font-weight:700;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 0;min-width:0}
-.turn{flex:none;font-size:11px;font-weight:800;letter-spacing:.08em;color:#04212e;background:var(--cloth);padding:3px 8px;border-radius:999px;display:none;white-space:nowrap}
-.active .turn{display:inline-block}
-.won .turn{display:inline-block;background:#3ddc84}
+.name{flex:0 1 auto;font-size:20px;font-weight:700;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 0;min-width:0}
+.panel:not(.active) .at{display:none}
+.turn{flex:none;font-size:11px;font-weight:800;letter-spacing:.08em;color:#04212e;background:var(--win);padding:3px 8px;border-radius:999px;display:none;white-space:nowrap}
+.won .turn{display:inline-block}
 .minus{margin-inline-start:auto;flex:none;height:40px;min-width:54px;border-radius:12px;border:1px solid var(--line);color:var(--muted);font-size:17px;font-weight:700}
 .minus:active{background:var(--line)}
-.p-body{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.score{font-variant-numeric:tabular-nums;min-width:0}
-.score .big{display:flex;align-items:baseline;gap:4px;line-height:.9;direction:ltr}
-.num{font-size:clamp(64px,23vw,128px);font-weight:800;letter-spacing:-.03em}
-.of{font-size:22px;color:var(--muted);font-weight:600}
-.left{font-size:13px;color:var(--muted);margin-top:6px}
-.stats{display:grid;grid-template-columns:auto auto;gap:6px 18px;text-align:end;flex:none}
+.p-body{flex:1 1 0;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) auto;align-items:end;gap:8px 12px}
+.score{container:score/size;--lh:24px;align-self:stretch;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}
+/* The score fills the height it has, but never gets wider than its cell: --k is its width in em
+   (2 digits, or 3 for targets of 100 and more, plus "/target"). */
+.big{
+  display:flex;align-items:baseline;gap:.04em;line-height:.9;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap;
+  font-size:clamp(52px,min(19vw,12vh),180px);
+  font-size:clamp(40px,min(calc((100cqh - var(--lh)) * 1.1),calc((100cqw - 6px) / var(--k,1.66))),300px);
+}
+[dir=rtl] .big{justify-content:flex-end}
+.num{font-weight:800;letter-spacing:-.03em;transform-origin:50% 85%}
+.of{font-size:max(17px,.2em);color:var(--muted);font-weight:600}
+.left{font-size:13px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{display:grid;grid-template-columns:auto auto;gap:6px 16px;text-align:end;flex:none;min-width:0}
 .stats dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
-.stats dd{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.stats dd{font-size:clamp(19px,6cqh,30px);font-weight:700;font-variant-numeric:tabular-nums}
+.stats .avg{min-width:3.2em}   /* room for "26.000": the stats (and so the score next to them) keep their width */
 .progress{height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}
 .progress i{display:block;height:100%;width:0;background:var(--cloth);border-radius:3px;transition:width .2s}
 .series{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-height:26px;flex:none}
@@ -82,40 +93,74 @@ main{flex:1;display:flex;flex-direction:column;gap:10px;padding:6px 16px;min-hei
 .series span.pos{color:var(--text)}
 .series span.now{background:var(--cloth);color:#04212e}
 .series .hint{background:none;color:var(--muted);font-weight:400;padding:0}
+@container panel (max-width:420px){
+  .stats{gap:6px 12px}
+  .stats dt{letter-spacing:.03em}
+}
+/* Taller than wide (side by side in landscape): the stats go under the score. */
+@container panel (max-aspect-ratio:1/1){
+  .p-body{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+  .stats{grid-template-columns:1fr 1fr;text-align:start;gap:6px 12px}
+}
+@container panel (min-aspect-ratio:1/1) and (min-width:560px) and (min-height:300px){
+  .stats{gap:10px 28px}
+  .stats dt{font-size:13px}
+  .name{font-size:24px}
+}
+/* Short panels: drop the secondary information first (the controls never shrink for it). */
+@container panel (max-height:205px){.series{display:none} }
+@container panel (max-height:168px){.left{display:none}.score{--lh:0px} }
+@container panel (max-height:136px){.stats>div:nth-child(n+3),.progress{display:none}.p-head{min-height:32px}.name{padding-block:2px;font-size:18px}.minus{height:32px} }
+@container panel (max-aspect-ratio:1/1) and (max-height:330px){.series{display:none} }
+@container panel (max-aspect-ratio:1/1) and (max-height:290px){.left{display:none}.score{--lh:0px} }
+
+/* Control dock: +1 on top, then undo and miss. It is a layer above the panels, so nothing can ever cover it. */
+.dock{grid-area:dock;position:relative;z-index:2;display:flex;flex-direction:column;gap:10px;padding:6px 16px 12px;background:var(--bg);min-width:0;min-height:0}
+.banner{flex:none;padding:9px 14px;border-radius:14px;background:#3a2a06;border:1px solid #6b4e0c;color:#ffd970;font-size:15px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
 .plus{
-  display:none;flex:1 1 auto;min-height:96px;border-radius:18px;
-  background:linear-gradient(180deg,var(--cloth),var(--cloth-d));color:#fff;
-  font-size:46px;font-weight:800;align-items:center;justify-content:center;gap:12px;
+  flex:none;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-width:0;
+  height:clamp(96px,15vh,180px);min-height:96px;padding:0 16px;border-radius:20px;
+  background:linear-gradient(180deg,var(--cloth),var(--cloth-d));color:#fff;font-weight:800;
   box-shadow:0 6px 0 #0a5f84;margin-bottom:6px;transition:transform .05s,box-shadow .05s;
 }
-.plus small{font-size:19px;font-weight:700}
+.plus .pl{font-size:clamp(42px,6vh,64px);line-height:1;white-space:nowrap}
+.plus small{font-size:clamp(18px,2.4vh,24px);font-weight:700;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.plus .ball{width:24px;height:24px}
 .plus:active{transform:translateY(4px);box-shadow:0 2px 0 #0a5f84}
-.active .plus{display:flex}
-
-.banner{margin:4px 16px 0;padding:10px 14px;border-radius:14px;background:#3a2a06;border:1px solid #6b4e0c;color:#ffd970;font-size:15px;text-align:center}
-.banner[hidden]{display:none}
-footer{padding:8px 16px 12px}
-.miss{width:100%;min-height:68px;padding:6px 14px;line-height:1.2;border-radius:18px;background:var(--panel);border:2px solid var(--line);font-size:20px;font-weight:700;overflow-wrap:anywhere}
+.plus:disabled{opacity:.3;transform:none;box-shadow:0 6px 0 #0a5f84}
+.drow{flex:none;display:flex;gap:14px;min-width:0}
+.undo{flex:none;width:64px;min-height:64px;border-radius:18px;background:var(--panel);border:2px solid var(--line);display:grid;place-items:center}
+.undo svg{width:26px;height:26px}
+.undo:active{background:var(--line)}
+.undo:disabled{opacity:.35}
+/* Miss keeps one height (the panels above must not move between innings): two lines at most, smaller text if needed. */
+.miss{flex:1 1 auto;min-width:0;height:64px;padding:4px 14px;line-height:1.2;border-radius:18px;background:var(--panel);border:2px solid var(--line);font-size:19px;font-weight:700;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}
+.miss .ml{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0}
+.miss.long{font-size:15.5px}
 .miss:active{background:var(--line)}
 .miss .to{color:var(--cloth)}
-.miss.done{border-color:#3ddc84;color:#3ddc84}
+.miss.done{border-color:var(--win);color:var(--win)}
 
 /* Sheets */
 .overlay{position:fixed;inset:0;background:rgb(0 0 0 / .62);display:flex;align-items:flex-end;justify-content:center;z-index:10}
-.overlay[hidden]{display:none}
 .sheet{
-  width:100%;max-width:520px;max-height:94dvh;overflow:auto;background:var(--panel);
+  position:relative;width:100%;max-width:520px;max-height:94dvh;overflow:auto;overscroll-behavior:contain;background:var(--panel);
   border-radius:22px 22px 0 0;border-top:1px solid var(--line);
   padding:20px 16px calc(18px + env(safe-area-inset-bottom));user-select:text;-webkit-user-select:text;
 }
 .brand{display:flex;align-items:center;gap:9px;margin:-4px 0 12px;font-size:15px;line-height:1.25;color:var(--muted);font-weight:700}
-.titlerow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
+.titlerow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.titlerow h2{flex:1 1 auto;min-width:0}
+.tr-end{display:flex;align-items:center;gap:8px;margin-inline-start:auto;max-width:100%;min-width:0}
+.x{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--muted);display:grid;place-items:center}
+.x svg{width:20px;height:20px}
+.over .x{position:absolute;top:12px;inset-inline-end:12px}
 .mark{display:inline-flex;flex:none}
 .mark .ball{width:13px;height:13px}
 .mark .ball+.ball{margin-inline-start:-3px}
-.lang{display:inline-flex;align-items:center;gap:6px;color:var(--muted);flex:none;max-width:100%}
+.lang{display:inline-flex;align-items:center;gap:6px;color:var(--muted);flex:0 1 auto;max-width:100%;min-width:0}
 .lang svg{width:18px;height:18px;flex:none}
-.lang select{height:36px;max-width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;font-weight:600;padding:0 8px;cursor:pointer}
+.lang select{height:36px;max-width:100%;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;font-weight:600;padding:0 8px;cursor:pointer}
 .lang select:focus{outline:2px solid var(--cloth);outline-offset:-1px}
 .sheet h2{font-size:22px}
 .sheet .sub{color:var(--muted);font-size:14px;margin-top:2px}
@@ -128,28 +173,38 @@ input:focus{outline:2px solid var(--cloth);outline-offset:-1px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chips button{height:44px;min-width:50px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:17px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--cloth);border-color:var(--cloth);color:#04212e}
+.chips button:disabled{opacity:.4}
 .chips input{width:96px;height:44px;font-size:17px;text-align:center;padding:0 6px}
+.hc{margin-top:8px}
+.hcins{display:inline-flex;gap:12px}   /* the two targets stay together on one row */
+.hcin{display:inline-flex;align-items:center;gap:7px}
+.hcin .ball{width:16px;height:16px}
+.chips .hcin input{width:72px}
+.hc-on #targetIn{display:none}
 .help{font-size:13px;color:var(--muted);margin-top:6px}
 .err{font-size:14px;color:#ff8a7a;margin-top:8px}
-.err[hidden]{display:none}
 input.bad{border-color:#ff8a7a}
 .btns{display:grid;gap:10px;margin-top:22px}
-.btn{min-height:54px;padding:8px 14px;line-height:1.2;border-radius:14px;font-size:18px;font-weight:700;width:100%;border:1px solid var(--line)}
+/* First visit: the start button stays in sight while the form is scrolled. */
+.btns.sticky{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:1;margin-inline:-16px;padding:12px 16px calc(18px + env(safe-area-inset-bottom));background:var(--panel);box-shadow:0 -10px 14px -10px rgb(0 0 0 / .7)}
+.btn{min-height:54px;padding:8px 14px;line-height:1.2;border-radius:14px;font-size:18px;font-weight:700;width:100%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn svg{width:20px;height:20px;flex:none}
 .btn.primary{background:var(--cloth);border-color:var(--cloth);color:#04212e}
 .btn.link{border:0;min-height:44px;color:var(--muted);font-weight:600}
-.btn[hidden]{display:none}
 .privacy,.report{display:flex;align-items:flex-start;gap:8px;margin-top:16px;font-size:13px;line-height:1.4;color:var(--muted)}
 .report{margin-top:10px}
 .privacy svg,.report svg{width:16px;height:16px;flex:none;margin-top:1px}
 .privacy a,.report a{color:inherit}
 .hist{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
-.hist[hidden]{display:none}
 .hist h3{font-size:16px;margin-bottom:8px}
-.hist ul{list-style:none;display:grid;gap:6px}
-.hist li{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
-.hist li b{color:var(--text);font-weight:600;min-width:0;overflow-wrap:anywhere}
-.hist li span{flex:none}
+.hist ul{list-style:none;display:grid;gap:10px}
+.hist li{display:grid;gap:2px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hist .hl{display:flex;justify-content:space-between;gap:10px}
+.hist .hl b{color:var(--text);font-weight:600;min-width:0;overflow-wrap:anywhere}
+.hist .hl span{flex:none}
+.hist .ha{font-size:13px;overflow-wrap:anywhere}
 .tally{font-size:15px;margin-bottom:10px;overflow-wrap:anywhere}
+.tavg{font-size:14px;color:var(--muted);margin:-6px 0 12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 
 .about{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px;line-height:1.5}
 .about h2{font-size:18px;line-height:1.3;color:var(--text)}
@@ -173,7 +228,8 @@ input.bad{border-color:#ff8a7a}
 .ostats thead th{text-align:end;color:var(--text);overflow-wrap:anywhere}
 .ostats thead th:first-child{text-align:start;width:40%}
 
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#e9f3f7;color:#0a1216;padding:9px 16px;border-radius:18px;font-size:14px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;overflow-wrap:anywhere}
+/* At the bottom of the panels area: never over the dock or the last-inning banner. */
+.toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#e9f3f7;color:#0a1216;padding:9px 16px;border-radius:18px;font-size:14px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:calc(100% - 32px);text-align:center;overflow-wrap:anywhere}
 .toast.show{opacity:1}
 
 /* Scripts where letter-spacing or capitals don't apply */
@@ -181,14 +237,33 @@ input.bad{border-color:#ff8a7a}
 :lang(ko) .stats dt,:lang(ja) .stats dt,:lang(zh) .stats dt{font-size:12px;letter-spacing:.02em}
 :lang(ko) .lbl,:lang(ja) .lbl,:lang(zh) .lbl{font-size:13px;letter-spacing:.02em}
 
-@media (orientation:landscape) and (min-width:640px){
-  main{flex-direction:row}
-  .panel,.panel.active{flex:1 1 0}
-}
+/* Short screens: smaller undo and miss before anything else of the controls. */
 @media (max-height:640px){
-  .num{font-size:clamp(52px,18vw,96px)}
-  .plus{min-height:76px;font-size:38px}
-  .miss{min-height:58px}
+  .bar{padding-top:6px}
+  .panel{padding:8px 12px 10px;gap:6px}
+  .dock{gap:8px;padding-bottom:10px}
+  .undo{width:56px;min-height:56px}
+  .miss{height:56px;font-size:17px;line-height:1.15}
+  .banner{font-size:14px;line-height:1.25;padding:7px 12px}
+}
+/* Landscape: the panels side by side (white on the start side). */
+@media (orientation:landscape) and (min-height:601px){
+  main{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Short landscape (phones): the dock becomes a column at the end side (mirrored in RTL by the grid). */
+@media (orientation:landscape) and (max-height:600px){
+  body{grid-template:"bar bar" auto "main dock" minmax(0,1fr)/minmax(0,1fr) clamp(250px,34vw,400px)}
+  .bar{padding-block:8px 2px}
+  main{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr));padding-block:8px 14px;padding-inline:16px 4px}
+  .dock{padding-block:8px 14px;padding-inline:8px 16px}
+  .plus{flex:1 1 auto;height:auto}
+  .banner{font-size:14px;padding:8px 10px}
+  .miss{height:auto;min-height:56px;font-size:17px;padding:6px 10px}
+  .miss .ml{-webkit-line-clamp:4}
+  .undo{width:56px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
 }
 </style>
 </head>
@@ -197,18 +272,23 @@ input.bad{border-color:#ff8a7a}
   <button class="chip" id="metaChip" title="{{ui.changeTarget}}">{{ui.targetChip}} <b id="metaVal">20</b></button>
   <div class="chip">{{ui.inningChip}} <b id="innVal">1</b></div>
   <div class="spacer"></div>
-  <button class="icon-btn" id="undoBtn" aria-label="{{ui.undo}}">
-    <svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-    <span>{{ui.undo}}</span>
-  </button>
   <button class="icon-btn" id="menuBtn" aria-label="{{ui.menu}}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
 </header>
 
-<main id="panels"></main>
-<div class="banner" id="banner" hidden></div>
-<footer><button class="miss" id="missBtn"></button></footer>
+<main id="panels"><div class="toast" id="toast" role="status" aria-live="polite"></div></main>
+
+<div class="dock" id="dock">
+  <div class="banner" id="banner" hidden></div>
+  <button class="plus" id="plusBtn"><span class="ball w" id="plusBall" aria-hidden="true"></span><span class="pl" dir="ltr">+1</span> <small id="plusSub">{{js.plusSmall}}</small></button>
+  <div class="drow">
+    <button class="undo" id="undoBtn" aria-label="{{ui.undo}}" title="{{ui.undo}}">
+      <svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    </button>
+    <button class="miss" id="missBtn"><span class="ml"></span></button>
+  </div>
+</div>
 
 <!-- Setup / settings: visible in the HTML so the page has content before the script runs -->
 <div class="overlay" id="setupOv">
@@ -216,19 +296,24 @@ input.bad{border-color:#ff8a7a}
     <h1 class="brand"><span class="mark" aria-hidden="true"><span class="ball w"></span><span class="ball y"></span><span class="ball r"></span></span>{{seo.h1}}</h1>
     <div class="titlerow">
       <h2 id="setupTitle">{{js.newGame}}</h2>
-      <label class="lang">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>
-        <span class="sr">{{ui.language}}</span>
-        <select id="langSel">
+      <div class="tr-end">
+        <label class="lang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>
+          <span class="sr">{{ui.language}}</span>
+          <select id="langSel">
 {{{langOptions}}}
-        </select>
-      </label>
+          </select>
+        </label>
+        <button type="button" class="x" id="setupX" aria-label="{{ui.back}}" title="{{ui.back}}" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
     </div>
     <p class="sub">{{ui.sub}}</p>
 
     <div class="field row2">
-      <div><label class="lbl" for="n0"><span class="ball w"></span>{{ui.whiteBall}}</label><input type="text" id="n0" maxlength="18" autocomplete="off" placeholder="{{ui.namePlaceholder}}" enterkeyhint="next" dir="auto"></div>
-      <div><label class="lbl" for="n1"><span class="ball y"></span>{{ui.yellowBall}}</label><input type="text" id="n1" maxlength="18" autocomplete="off" placeholder="{{ui.namePlaceholder}}" enterkeyhint="done" dir="auto"></div>
+      <div><label class="lbl" for="n0"><span class="ball w"></span>{{ui.whiteBall}}</label><input type="text" id="n0" maxlength="24" autocomplete="off" placeholder="{{js.player1}}" enterkeyhint="next" dir="auto"></div>
+      <div><label class="lbl" for="n1"><span class="ball y"></span>{{ui.yellowBall}}</label><input type="text" id="n1" maxlength="24" autocomplete="off" placeholder="{{js.player2}}" enterkeyhint="done" dir="auto"></div>
     </div>
     <p class="err" id="nameErr" hidden></p>
 
@@ -240,8 +325,8 @@ input.bad{border-color:#ff8a7a}
       </div>
     </div>
 
-    <div class="field">
-      <div class="lbl">{{ui.targetLabel}}</div>
+    <div class="field" id="targetField">
+      <div class="lbl" id="targetLbl">{{ui.targetLabel}}</div>
       <div class="chips" id="targetChips">
         <button type="button" data-v="10">10</button><button type="button" data-v="15">15</button>
         <button type="button" data-v="20">20</button><button type="button" data-v="25">25</button>
@@ -249,9 +334,18 @@ input.bad{border-color:#ff8a7a}
         <button type="button" data-v="50">50</button>
         <input type="number" id="targetIn" placeholder="{{ui.otherTarget}}" min="1" max="999" inputmode="numeric" aria-label="{{ui.customTarget}}">
       </div>
+      <!-- Handicap: a different target for each player -->
+      <div class="chips hc">
+        <button type="button" id="hcBtn" aria-pressed="false">{{ui.handicap}}</button>
+        <span class="hcins" id="hcIns" hidden>
+          <label class="hcin"><span class="ball w"></span><span class="sr" id="hcL0">{{ui.whiteBall}}</span><input type="number" id="t0" min="1" max="999" inputmode="numeric" aria-labelledby="targetLbl hcL0"></label>
+          <label class="hcin"><span class="ball y"></span><span class="sr" id="hcL1">{{ui.yellowBall}}</span><input type="number" id="t1" min="1" max="999" inputmode="numeric" aria-labelledby="targetLbl hcL1"></label>
+        </span>
+      </div>
+      <p class="err" id="cfgErr" role="alert" hidden>{{ui.tooLow}}</p>
     </div>
 
-    <div class="field">
+    <div class="field" id="limitField">
       <div class="lbl">{{ui.limitLabel}}</div>
       <div class="chips" id="limitChips">
         <button type="button" data-v="0">{{ui.noLimit}}</button><button type="button" data-v="25">25</button>
@@ -261,7 +355,7 @@ input.bad{border-color:#ff8a7a}
       </div>
     </div>
 
-    <div class="field">
+    <div class="field" id="equalField">
       <div class="lbl">{{ui.equalLabel}}</div>
       <div class="chips" id="equalChips">
         <button type="button" data-v="1">{{ui.yes}}</button><button type="button" data-v="0">{{ui.no}}</button>
@@ -269,9 +363,9 @@ input.bad{border-color:#ff8a7a}
       <p class="help">{{ui.equalHelp}}</p>
     </div>
 
-    <div class="btns">
+    <div class="btns sticky" id="setupBtns">
+      <button class="btn primary" id="applyBtn" hidden>{{ui.apply}}</button>
       <button class="btn primary" id="startBtn">{{js.start}}</button>
-      <button class="btn" id="applyBtn" hidden>{{ui.apply}}</button>
       <button class="btn link" id="closeSetup" hidden>{{ui.back}}</button>
     </div>
 
@@ -281,6 +375,7 @@ input.bad{border-color:#ff8a7a}
     <div class="hist" id="histBox" hidden>
       <h3>{{ui.history}}</h3>
       <p class="tally" id="histTally"></p>
+      <p class="tavg" id="histAvg"></p>
       <ul id="histList"></ul>
       <div class="btns"><button class="btn link" id="clearHist">{{ui.clearHistory}}</button></div>
     </div>
@@ -292,6 +387,9 @@ input.bad{border-color:#ff8a7a}
 <!-- Game over -->
 <div class="overlay" id="overOv" hidden>
   <div class="sheet over" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+    <button type="button" class="x" id="overX" aria-label="{{ui.back}}" title="{{ui.back}}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
     <div class="trophy" id="overIcon">🏆</div>
     <h2 id="overTitle"></h2>
     <div class="final" id="overScore"></div>
@@ -300,6 +398,10 @@ input.bad{border-color:#ff8a7a}
     <p class="tally" id="overTally" style="margin-top:14px"></p>
     <div class="btns">
       <button class="btn primary" id="rematchBtn">{{ui.rematch}}</button>
+      <button class="btn" id="shareBtn" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+        <span>{{ui.share}}</span>
+      </button>
       <button class="btn" id="overNewBtn">{{js.newGame}}</button>
       <button class="btn" id="overUndoBtn">{{ui.undoLast}}</button>
       <button class="btn link" id="overCloseBtn">{{ui.viewBoard}}</button>
@@ -307,7 +409,6 @@ input.bad{border-color:#ff8a7a}
   </div>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -316,7 +417,11 @@ const KEY = 'carambola.v1';
 const LANG_KEY = 'carom.lang';          // language picked in the switcher (shared by all pages)
 const CARRY_KEY = 'carom.carry';        // setup draft carried over a language switch (sessionStorage)
 const SENT_KEY = 'carom.sent';          // last game whose end was reported to analytics
-const DEFAULT_CFG = { names: ['', ''], target: 20, limit: 0, equal: true, starter: 0 };
+// names: '' = no name typed, shown as "Player 1" / "Player 2" in the page's language.
+// target: one per player (different only with a handicap).
+const DEFAULT_CFG = { names: ['', ''], target: [20, 20], limit: 0, equal: true, starter: 0 };
+const MAX_NAME = 24;
+const MISS_GUARD = 600;                 // ms: a second miss this soon after the first one is a double tap
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -324,8 +429,11 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const plural = new Intl.PluralRules(I18N.locale);
 const numFmt = new Intl.NumberFormat(I18N.numLocale);
 const minFmt = new Intl.NumberFormat(I18N.numLocale, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
+const hourFmt = new Intl.NumberFormat(I18N.numLocale, { style: 'unit', unit: 'hour', unitDisplay: 'short' });
+let unitList = null;
+try { unitList = new Intl.ListFormat(I18N.numLocale, { type: 'unit', style: 'narrow' }); } catch (e) {}
 const fmtAvg = x => x.toLocaleString(I18N.numLocale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-const iso = s => '\u2068' + s + '\u2069';   // keep a player's name in its own direction (RTL pages, Arabic names)
+const iso = s => '⁨' + s + '⁩';   // keep a player's name in its own direction (RTL pages, Arabic names)
 // t(key, { n: 3, name }): plural forms are picked with the page locale; numbers are formatted with it.
 function t(key, vars) {
   let s = I18N.t[key];
@@ -334,6 +442,15 @@ function t(key, vars) {
   if (!vars) return s;
   return s.replace(/\{(\w+)\}/g, (m, k) => k in vars ? (typeof vars[k] === 'number' ? numFmt.format(vars[k]) : vars[k]) : m);
 }
+// 25 → "25 min"; 85 → "1 hr 25 min" (in the page's language)
+function fmtDur(m) {
+  if (m < 60) return minFmt.format(m);
+  const h = Math.floor(m / 60), r = m % 60;
+  if (!r) return hourFmt.format(h);
+  const parts = [hourFmt.format(h), minFmt.format(r)];
+  return unitList ? unitList.format(parts) : parts.join(' ');
+}
+const nameOf = (p, names = S.cfg.names) => names[p] || t(p ? 'player2' : 'player1');
 
 /* ---------- Anonymous analytics (GoatCounter, no cookies) ----------
    Only fixed event names and bucketed numbers are sent: never names or other text typed by the player. */
@@ -352,7 +469,8 @@ const bucket = (x, tops, from) => {
   return `${from}+`;
 };
 function trackStart(cfg) {
-  const target = [10, 15, 20, 25, 30, 40, 50].includes(cfg.target) ? cfg.target : 'custom';
+  const [a, b] = cfg.target;
+  const target = a !== b ? 'handicap' : [10, 15, 20, 25, 30, 40, 50].includes(a) ? a : 'custom';
   const limit = !cfg.limit ? 'none' : [25, 30, 40, 50].includes(cfg.limit) ? cfg.limit : 'custom';
   track(`game-start/target-${target}/limit-${limit}/equal-${cfg.equal ? 'on' : 'off'}`, 'Game started');
 }
@@ -362,7 +480,7 @@ function trackEnd(st) {
   if (!S.gameId || sent === S.gameId) return;          // once per game, even after undo + finish again
   try { localStorage.setItem(SENT_KEY, S.gameId); } catch (e) {}
   const innings = bucket(st.inn[S.cfg.starter], [10, 20, 30, 40, 50, 75], 1);
-  const mins = S.startedAt ? Math.floor((Date.now() - S.startedAt) / 60000) : 0;
+  const mins = S.startedAt && S.endedAt ? Math.floor((S.endedAt - S.startedAt) / 60000) : 0;
   const duration = bucket(mins, [9, 19, 29, 44, 59, 89, 119], 0);
   track(`game-end/innings-${innings}/minutes-${duration}/${st.tie ? 'tie' : 'win'}`, 'Game finished');
 }
@@ -370,12 +488,27 @@ window.addEventListener('appinstalled', () => track('app-installed/' + I18N.lang
 
 /* ---------- State ---------- */
 function freshState() {
-  return { cfg: structuredClone(DEFAULT_CFG), events: [], gameId: null, startedAt: null, overClosed: false, history: [] };
+  return { cfg: structuredClone(DEFAULT_CFG), events: [], gameId: null, startedAt: null, endedAt: null, overClosed: false, history: [] };
+}
+// One target per player. Older saves (and drafts) have a single number for both.
+const toTargets = x => (Array.isArray(x) ? x : [x, x]).slice(0, 2).map(v => Math.min(999, Math.max(1, v | 0 || 20)));
+function upgrade(s, saved) {
+  s.cfg = Object.assign(structuredClone(DEFAULT_CFG), s.cfg);
+  s.cfg.target = toTargets(s.cfg.target);
+  if (!Array.isArray(s.cfg.names) || s.cfg.names.length !== 2) s.cfg.names = ['', ''];
+  s.history = (Array.isArray(s.history) ? s.history : []).filter(h => h && Array.isArray(h.names) && Array.isArray(h.score))
+    .map(h => ({ ...h, target: toTargets(h.target) }));
+  if (!('endedAt' in saved)) {
+    // Saved before the finish time was kept: a finished game's history entry was written when it ended.
+    const h = s.history.find(h => h.id === s.gameId);
+    s.endedAt = h ? h.at : derive(s.cfg, s.events).over ? 0 : null;     // 0: finished, time unknown
+  }
+  return s;
 }
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.cfg && Array.isArray(s.events)) return Object.assign(freshState(), s);
+    if (s && s.cfg && Array.isArray(s.events)) return upgrade(Object.assign(freshState(), s), s);
   } catch (e) {}
   return null;
 }
@@ -387,15 +520,20 @@ if (!S) S = freshState();
 
 /* ---------- Game logic: replay the event log ----------
    Events: '+' carambola for the player at the table, 'x' miss (end of inning),
-           '-0' / '-1' correction (remove one point from player 0 / 1). */
-function derive(cfg, events) {
-  const s = cfg.starter, o = 1 - s;
-  const st = { score: [0, 0], runs: [[], []], run: 0, cur: s, inn: [0, 0], over: false, winner: null, tie: false, final: false };
+           '-0' / '-1' correction (remove one point from player 0 / 1).
+   st.used: how many events were played (the rest come after the end of the game).
+   With trace, st.who lists who was at the table for each event. */
+function derive(cfg, events, trace) {
+  const s = cfg.starter, o = 1 - s, T = cfg.target;
+  const st = { score: [0, 0], runs: [[], []], run: 0, cur: s, inn: [0, 0], over: false, winner: null, tie: false, final: false, used: 0 };
+  if (trace) st.who = [];
   st.inn[s] = 1;
+  // The winner has made the larger share of their own target (with equal targets: the higher score).
   const finish = () => {
     st.over = true;
-    if (st.score[0] === st.score[1]) st.tie = true;
-    else st.winner = st.score[0] > st.score[1] ? 0 : 1;
+    const a = st.score[0] * T[1], b = st.score[1] * T[0];
+    if (a === b) st.tie = true;
+    else st.winner = a > b ? 0 : 1;
   };
   const endInning = () => {
     st.runs[st.cur].push(st.run); st.run = 0;
@@ -407,9 +545,11 @@ function derive(cfg, events) {
   };
   for (const e of events) {
     if (st.over) break;
+    st.used++;
+    if (trace) st.who.push(st.cur);
     if (e === '+') {
       st.score[st.cur]++; st.run++;
-      if (st.score[st.cur] >= cfg.target) {
+      if (st.score[st.cur] >= T[st.cur]) {
         if (!cfg.equal || st.cur === o) { st.runs[st.cur].push(st.run); st.run = 0; finish(); }
         else { st.final = true; endInning(); }   // starter reached it: opponent gets a last inning
       }
@@ -423,7 +563,7 @@ function derive(cfg, events) {
           const r = st.runs[p];
           for (let i = r.length - 1; i >= 0; i--) if (r[i] > 0) { r[i]--; st.score[p]--; break; }
         }
-        if (st.final && st.score[s] < cfg.target) st.final = false;
+        if (st.final && st.score[s] < T[s]) st.final = false;
       }
     }
   }
@@ -432,6 +572,14 @@ function derive(cfg, events) {
   return st;
 }
 window.__derive = derive; // for tests
+
+// A new configuration for the game in progress may only change what comes next: every event played so far
+// must still count, for the same player. Otherwise (a target or innings limit below what has already been
+// played, equal innings turned off during the last inning…) the game would be rewritten.
+function keepsPast(cfg) {
+  const a = derive(S.cfg, S.events, true), b = derive(cfg, S.events, true);
+  return b.used === S.events.length && a.who.join() === b.who.join();
+}
 
 /* ---------- Panels ---------- */
 const panelsEl = $('#panels');
@@ -442,7 +590,8 @@ const panels = [0, 1].map(p => {
     <div class="p-head">
       <span class="ball ${p ? 'y' : 'w'}"></span>
       <button class="name" data-act="rename" title="${esc(t('renameAria'))}" dir="auto"></button>
-      <span class="turn">${esc(t('playing'))}</span>
+      <span class="sr at">${esc(t('playing'))}</span>
+      <span class="turn">${esc(t('winner'))}</span>
       <button class="minus" data-act="minus" title="${esc(t('minusAria'))}"><span dir="ltr">−1</span></button>
     </div>
     <div class="p-body">
@@ -458,16 +607,13 @@ const panels = [0, 1].map(p => {
       </dl>
     </div>
     <div class="progress"><i></i></div>
-    <div class="series"></div>
-    <button class="plus" data-act="plus"><span dir="ltr">+1</span> <small>${esc(t('plusSmall'))}</small></button>`;
+    <div class="series"></div>`;
   el.addEventListener('click', ev => {
     const b = ev.target.closest('[data-act]'); if (!b) return;
-    const act = b.dataset.act;
-    if (act === 'plus') addEvent('+');
-    else if (act === 'minus') minus(p);
-    else if (act === 'rename') rename(p);
+    if (b.dataset.act === 'minus') minus(p);
+    else if (b.dataset.act === 'rename') rename(p);
   });
-  panelsEl.appendChild(el);
+  panelsEl.insertBefore(el, $('#toast'));   // the panels come first, the toast stays last
   const q = s => el.querySelector(s);
   return { el, name: q('.name'), num: q('.num'), of: q('.of'), left: q('.left'), run: q('.run'), high: q('.high'),
            avg: q('.avg'), inn: q('.inn'), bar: q('.progress i'), series: q('.series') };
@@ -475,47 +621,71 @@ const panels = [0, 1].map(p => {
 
 /* ---------- Actions ---------- */
 function buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let lastMissAt = -Infinity;
 function addEvent(e) {
   const st = derive(S.cfg, S.events);
-  if (st.over) return;
+  if (st.over) return false;
   S.events.push(e);
   S.overClosed = false;
+  if (e !== 'x') lastMissAt = -Infinity;
   buzz(e === 'x' ? 35 : 12);
   render();
   const now = derive(S.cfg, S.events);
   if (now.over) trackEnd(now);
+  return true;
+}
+function plusOne() {
+  const p = derive(S.cfg, S.events).cur;
+  if (addEvent('+') && !calm.matches && panels[p].num.animate)
+    panels[p].num.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(1)' }], { duration: 120, easing: 'ease-out' });
+}
+function miss() {
+  if (derive(S.cfg, S.events).over) { S.overClosed = false; render(); return; }
+  const now = performance.now();
+  if (now - lastMissAt < MISS_GUARD) return;          // double tap: the inning is already over
+  if (addEvent('x')) lastMissAt = now;
 }
 function minus(p) {
   const st = derive(S.cfg, S.events);
   if (st.over) return;
   if (st.score[p] === 0) return toast(t('noPoints'));
   addEvent('-' + p);
-  toast(t('minusToast', { name: iso(S.cfg.names[p]) }));
+  toast(t('minusToast', { name: iso(nameOf(p)) }));
 }
 function undo() {
   if (!S.events.length) return;
   const e = S.events.pop();
   const st = derive(S.cfg, S.events);
   S.overClosed = false;
+  lastMissAt = -Infinity;
   buzz(20);
   const who = st.cur;
-  toast(e === '+' ? t('undoPlus', { name: iso(S.cfg.names[who]) }) :
-        e === 'x' ? t('undoMiss', { name: iso(S.cfg.names[who]) }) :
-        t('undoMinus', { name: iso(S.cfg.names[+e[1]]) }));
+  toast(e === '+' ? t('undoPlus', { name: iso(nameOf(who)) }) :
+        e === 'x' ? t('undoMiss', { name: iso(nameOf(who)) }) :
+        t('undoMinus', { name: iso(nameOf(+e[1])) }));
   render();
 }
+// Same rules as the setup sheet: a name can't be empty or the same as the other player's.
 function rename(p) {
-  const n = prompt(t(p ? 'renameYellow' : 'renameWhite'), S.cfg.names[p]);
+  const was = nameOf(p);
+  const n = prompt(t(p ? 'renameYellow' : 'renameWhite'), was);
   if (n === null) return;
-  const v = n.trim().slice(0, 18);
-  if (v) { S.cfg.names[p] = v; render(); }
+  const v = n.trim().slice(0, MAX_NAME);
+  if (v === was) return;
+  if (!v) { buzz(40); return toast(t('errOne')); }
+  if (v.toLowerCase() === nameOf(1 - p).toLowerCase()) { buzz(40); return toast(t('errSame')); }
+  S.cfg.names[p] = v;
+  render();
 }
 function newGame(cfg) {
   S.cfg = cfg;
   S.events = [];
   S.gameId = Date.now().toString(36);
   S.startedAt = Date.now();
+  S.endedAt = null;
   S.overClosed = false;
+  lastMissAt = -Infinity;
   render();
 }
 
@@ -527,27 +697,39 @@ function toast(msg) {
 }
 
 /* ---------- History ---------- */
+const gameMinutes = () => S.startedAt && S.endedAt ? Math.max(0, Math.round((S.endedAt - S.startedAt) / 60000)) : 0;
 function syncHistory(st) {
   if (!S.gameId) return;
   const i = S.history.findIndex(h => h.id === S.gameId);
-  if (st.over) {
-    const h = { id: S.gameId, at: i >= 0 ? S.history[i].at : Date.now(), names: [...S.cfg.names], score: [...st.score],
-                inn: [...st.inn], high: [...st.high], winner: st.tie ? -1 : st.winner, target: S.cfg.target };
+  const named = S.cfg.names[0] || S.cfg.names[1];    // two default names: not a head-to-head worth keeping
+  if (st.over && named) {
+    const h = { id: S.gameId, at: S.endedAt || (i >= 0 ? S.history[i].at : Date.now()), names: [...S.cfg.names], score: [...st.score],
+                inn: [...st.inn], high: [...st.high], winner: st.tie ? -1 : st.winner, target: [...S.cfg.target], mins: gameMinutes() };
     if (i >= 0) S.history[i] = h; else S.history.push(h);
   } else if (i >= 0) S.history.splice(i, 1);
 }
-function tallyText() {
+// Head-to-head between the two current players, over every stored game they played against each other.
+function headToHead() {
   const [a, b] = S.cfg.names;
-  let wa = 0, wb = 0, ties = 0;
+  const r = { wins: [0, 0], ties: 0, pts: [0, 0], inn: [0, 0], games: 0 };
+  if (!a && !b) return r;
   for (const h of S.history) {
-    if (!(h.names.includes(a) && h.names.includes(b))) continue;
-    if (h.winner === -1) ties++;
-    else if (h.names[h.winner] === a) wa++;
-    else if (h.names[h.winner] === b) wb++;
+    const ia = h.names.indexOf(a), ib = h.names.indexOf(b);
+    if (ia < 0 || ib < 0 || ia === ib) continue;
+    r.games++;
+    if (h.winner === -1) r.ties++;
+    else if (h.winner === ia) r.wins[0]++;
+    else if (h.winner === ib) r.wins[1]++;
+    r.pts[0] += h.score[ia]; r.inn[0] += h.inn[ia];
+    r.pts[1] += h.score[ib]; r.inn[1] += h.inn[ib];
   }
-  if (!wa && !wb && !ties) return '';
-  return `${iso(a)} ${numFmt.format(wa)} – ${numFmt.format(wb)} ${iso(b)}` + (ties ? ' · ' + t('ties', { n: ties }) : '');
+  return r;
 }
+function tallyText(r = headToHead()) {
+  if (!r.games) return '';
+  return `${iso(nameOf(0))} ${numFmt.format(r.wins[0])} – ${numFmt.format(r.wins[1])} ${iso(nameOf(1))}` + (r.ties ? ' · ' + t('ties', { n: r.ties }) : '');
+}
+const avgText = (pts, inn) => inn ? fmtAvg(pts / inn) : '—';
 
 /* ---------- Render ---------- */
 const barEl = $('.bar');
@@ -560,66 +742,78 @@ function barOverflows() {
   return used > room + 0.5;
 }
 function fitBar() {
-  barEl.classList.remove('compact', 'tight');
-  for (const c of ['compact', 'tight']) {
-    if (!barOverflows()) break;
-    barEl.classList.add(c);
-  }
+  barEl.classList.remove('tight');
+  if (barOverflows()) barEl.classList.add('tight');
 }
-window.addEventListener('resize', fitBar);
+// The miss label (a long name, some languages) gets smaller text rather than a third line.
+const missEl = $('#missBtn');
+function fitMiss() {
+  missEl.classList.remove('long');
+  const l = missEl.firstElementChild;
+  if (l.scrollHeight > l.clientHeight + 1) missEl.classList.add('long');
+}
+window.addEventListener('resize', () => { fitBar(); fitMiss(); });
 
 function render() {
   const { cfg } = S;
   const st = derive(cfg, S.events);
-  const s = cfg.starter, o = 1 - s;
+  const s = cfg.starter, o = 1 - s, T = cfg.target;
+  if (!st.over) S.endedAt = null;
+  else if (S.endedAt == null) S.endedAt = Date.now();      // the moment the game ended (kept for the summary)
 
+  panelsEl.dataset.d = Math.max(2, String(Math.max(...T)).length);   // digits of the score, for its size
   panels.forEach((P, p) => {
     P.el.classList.toggle('active', !st.over && st.cur === p);
     P.el.classList.toggle('won', st.over && st.winner === p);
-    P.el.querySelector('.turn').textContent = st.over ? t('winner') : t('playing');
-    P.name.textContent = cfg.names[p];
+    P.name.textContent = nameOf(p);
     P.num.textContent = st.score[p];
-    P.of.textContent = '/' + cfg.target;
-    const left = Math.max(0, cfg.target - st.score[p]);
+    P.of.textContent = '/' + T[p];
+    const left = Math.max(0, T[p] - st.score[p]);
     P.left.textContent = left ? t('left', { n: left }) : t('targetReached');
     P.run.textContent = p === st.cur && !st.over ? st.run : 0;
     P.high.textContent = st.high[p];
     P.avg.textContent = st.avg[p] === null ? '—' : fmtAvg(st.avg[p]);
     P.inn.textContent = st.inn[p];
-    P.bar.style.width = Math.min(100, st.score[p] / cfg.target * 100) + '%';
+    P.bar.style.width = Math.min(100, st.score[p] / T[p] * 100) + '%';
     const runs = st.runs[p].map(r => `<span class="${r ? 'pos' : ''}">${r}</span>`);
     if (p === st.cur && !st.over) runs.push(`<span class="now">${st.run}</span>`);
     P.series.innerHTML = runs.length ? runs.join('') : `<span class="hint">${esc(t('seriesHint'))}</span>`;
   });
 
-  $('#metaVal').textContent = cfg.target;
+  $('#metaVal').textContent = T[0] === T[1] ? T[0] : `${T[0]} · ${T[1]}`;
   $('#innVal').textContent = st.inn[s] + (cfg.limit ? `/${cfg.limit}` : '');
+
+  // The dock: +1 for the player at the table ("carom", then the run once there is one), undo and miss.
+  $('#plusBtn').disabled = st.over;
+  $('#plusBall').className = 'ball' + (st.over ? '' : st.cur ? ' y' : ' w');
+  $('#plusSub').textContent = !st.over && st.run > 0 ? `${t('statRun')} ${numFmt.format(st.run)}` : t('plusSmall');
   $('#undoBtn').disabled = !S.events.length;
 
   const banner = $('#banner');
   if (st.final && !st.over) {
     banner.hidden = false;
-    banner.textContent = t('bannerFinal', { name: iso(cfg.names[o]), n: cfg.target - st.score[o] });
+    banner.textContent = t('bannerFinal', { name: iso(nameOf(o)), n: T[o] - st.score[o] });
   } else if (!st.over && cfg.limit && st.inn[s] === cfg.limit) {
     banner.hidden = false;
     banner.textContent = t('bannerLimit', { limit: cfg.limit });
   } else banner.hidden = true;
 
-  const miss = $('#missBtn');
+  const miss = $('#missBtn'), label = miss.firstElementChild;
   miss.classList.toggle('done', st.over);
-  if (st.over) miss.textContent = t('gameOverBtn');
+  if (st.over) label.textContent = t('gameOverBtn');
   else if (derive(cfg, S.events.concat('x')).over) {
     // The last inning of the game: a miss ends it, so nobody else comes to the table ("Miss · Game over").
-    miss.textContent = t('missBtn').split(' · ')[0] + ' · ' + t('gameOverBtn').split(' · ')[0];
+    label.textContent = t('missBtn').split(' · ')[0] + ' · ' + t('gameOverBtn').split(' · ')[0];
   } else {
     const [before, after = ''] = t('missBtn').split('{name}');
     const to = document.createElement('span');
-    to.className = 'to'; to.dir = 'auto'; to.textContent = cfg.names[1 - st.cur];
-    miss.replaceChildren(before, to, after);
+    to.className = 'to'; to.dir = 'auto'; to.textContent = nameOf(1 - st.cur);
+    label.replaceChildren(before, to, after);
   }
 
   // Layout reads last, after every change above, so the page is laid out once and not per panel.
   fitBar();
+  fitMiss();
   for (const P of panels) P.series.scrollLeft = I18N.dir === 'rtl' ? -P.series.scrollWidth : P.series.scrollWidth;   // show the latest inning
 
   syncHistory(st);
@@ -632,13 +826,13 @@ function renderOver(st) {
   if (!st.over || S.overClosed || !$('#setupOv').hidden) { ov.hidden = true; return; }
   const { cfg } = S;
   $('#overIcon').textContent = st.tie ? '🤝' : '🏆';
-  $('#overTitle').textContent = st.tie ? t('tie') : t('wins', { name: iso(cfg.names[st.winner]) });
+  $('#overTitle').textContent = st.tie ? t('tie') : t('wins', { name: iso(nameOf(st.winner)) });
   $('#overScore').textContent = `${st.score[0]} – ${st.score[1]}`;
-  const mins = S.startedAt ? Math.round((Date.now() - S.startedAt) / 60000) : 0;
-  $('#overSub').textContent = t('innings', { n: st.inn[cfg.starter] }) + (mins ? ` · ${minFmt.format(mins)}` : '');
+  const mins = gameMinutes();
+  $('#overSub').textContent = t('innings', { n: st.inn[cfg.starter] }) + (mins ? ` · ${fmtDur(mins)}` : '');
   const avg = p => st.avg[p] === null ? '—' : fmtAvg(st.avg[p]);
   $('#overStats').innerHTML = `
-    <thead><tr><th></th><th dir="auto">${esc(cfg.names[0])}</th><th dir="auto">${esc(cfg.names[1])}</th></tr></thead>
+    <thead><tr><th></th><th dir="auto">${esc(nameOf(0))}</th><th dir="auto">${esc(nameOf(1))}</th></tr></thead>
     <tbody>
       <tr><th>${esc(t('rowPoints'))}</th><td>${st.score[0]}</td><td>${st.score[1]}</td></tr>
       <tr><th>${esc(t('rowInnings'))}</th><td>${st.inn[0]}</td><td>${st.inn[1]}</td></tr>
@@ -647,11 +841,27 @@ function renderOver(st) {
     </tbody>`;
   const tl = tallyText();
   $('#overTally').textContent = tl ? t('historyPrefix', { tally: tl }) : '';
-  ov.hidden = false;
+  $('#shareBtn').hidden = typeof navigator.share !== 'function';
+  if (ov.hidden) { ov.hidden = false; ov.firstElementChild.scrollTop = 0; }
+}
+
+// Plain text of the result, for the share sheet. Only words from the dictionary, the names and numbers.
+function shareText(st) {
+  const I = I18N.dir === 'rtl' ? iso : s => s;
+  const n = [0, 1].map(p => I(nameOf(p)));
+  const mins = gameMinutes();
+  const avg = p => st.avg[p] === null ? '—' : fmtAvg(st.avg[p]);
+  const url = ($('link[rel=canonical]') || location).href.replace(/^https?:\/\//, '');
+  return [
+    `${n[0]} ${st.score[0]} – ${st.score[1]} ${n[1]} · ${t('innings', { n: st.inn[S.cfg.starter] })}` + (mins ? ` · ${fmtDur(mins)}` : ''),
+    `${t('rowAvg')} ${avg(0)} – ${avg(1)} · ${t('rowHigh')} ${st.high[0]} – ${st.high[1]}`,
+    ...[0, 1].map(p => `${n[p]}: ${st.runs[p].join(' ')}`),
+    url,
+  ].join('\n');
 }
 
 /* ---------- Setup sheet ---------- */
-let draft;
+let draft, inProgress = false;
 function bindChips(box, input, key, parse) {
   const sync = () => {
     box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(parse(b.dataset.v) === draft[key])));
@@ -669,10 +879,45 @@ function bindChips(box, input, key, parse) {
   });
   return sync;
 }
-const syncTarget = bindChips($('#targetChips'), $('#targetIn'), 'target', Number);
 const syncLimit = bindChips($('#limitChips'), $('#limitIn'), 'limit', Number);
 const syncEqual = bindChips($('#equalChips'), null, 'equal', v => v === '1');
 const syncStarter = bindChips($('#starterChips'), null, 'starter', Number);
+
+// Target: the chips (or "Other") set both players' target; with the handicap on, each player has their own.
+const tChips = $('#targetChips'), tIn = $('#targetIn'), hcBtn = $('#hcBtn'), tIns = [$('#t0'), $('#t1')];
+function syncTarget() {
+  const [a, b] = draft.target, chips = [...tChips.querySelectorAll('button')];
+  chips.forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.v === a && a === b)));
+  if (document.activeElement !== tIn) tIn.value = draft.hc || chips.some(c => +c.dataset.v === a) ? '' : a;
+  hcBtn.setAttribute('aria-pressed', String(draft.hc));
+  $('#targetField').classList.toggle('hc-on', draft.hc);
+  $('#hcIns').hidden = !draft.hc;
+  tIns.forEach((el, i) => { if (document.activeElement !== el) el.value = draft.target[i] || ''; });
+}
+tChips.addEventListener('click', ev => {
+  const c = ev.target.closest('button'); if (!c) return;
+  draft.target = [+c.dataset.v, +c.dataset.v];
+  tIns.forEach(el => el.classList.remove('bad'));
+  syncTarget();
+});
+tIn.addEventListener('input', () => {
+  const v = parseInt(tIn.value, 10);
+  if (v > 0) draft.target = [Math.min(v, 999), Math.min(v, 999)];
+  syncTarget();
+});
+hcBtn.addEventListener('click', () => {
+  draft.hc = !draft.hc;
+  if (!draft.hc) { const v = draft.target[0] || draft.target[1] || 20; draft.target = [v, v]; }
+  tIns.forEach(el => el.classList.remove('bad'));
+  syncTarget();
+});
+tIns.forEach((el, i) => el.addEventListener('input', () => {
+  const v = parseInt(el.value, 10);
+  draft.target[i] = v > 0 ? Math.min(v, 999) : 0;
+  el.classList.remove('bad');
+  syncTarget();
+}));
+
 function syncNames() {
   $('#nameErr').hidden = true;
   $('#n0').classList.remove('bad'); $('#n1').classList.remove('bad');
@@ -683,77 +928,129 @@ function syncNames() {
 $('#n0').addEventListener('input', syncNames);
 $('#n1').addEventListener('input', syncNames);
 
+// The settings that can't be saved mid-game are shown with an error under their field.
+function hideCfgErr() { $('#cfgErr').hidden = true; }
+for (const id of ['#targetField', '#limitField', '#equalField']) {
+  $(id).addEventListener('click', ev => { if (ev.target.closest('button')) hideCfgErr(); });
+  $(id).addEventListener('input', hideCfgErr);
+}
+
 // carried: the draft of the setup sheet, brought over from another language page
 function openSetup(carried) {
   draft = carried ? Object.assign(structuredClone(S.cfg), carried) : structuredClone(S.cfg);
+  draft.target = toTargets(draft.target);
+  draft.hc = typeof draft.hc === 'boolean' ? draft.hc : draft.target[0] !== draft.target[1];
   const st = derive(S.cfg, S.events);
-  const inProgress = !!S.gameId && S.events.length > 0 && !st.over;
+  inProgress = !!S.gameId && S.events.length > 0 && !st.over;
   if (st.over && !carried) draft.starter = 1 - S.cfg.starter;   // alternate who breaks
   $('#n0').value = draft.names[0]; $('#n1').value = draft.names[1];
+  tIns.forEach(el => el.classList.remove('bad'));
+  hideCfgErr();
   syncNames(); syncTarget(); syncLimit(); syncEqual(); syncStarter();
+  // Who breaks can't change in the middle of a game (Save keeps it): only for a new one.
+  $('#starterChips').querySelectorAll('button').forEach(b => { b.disabled = inProgress; });
   $('#setupTitle').textContent = inProgress ? t('settings') : t('newGame');
-  $('#startBtn').textContent = inProgress ? t('startNew') : t('start');
+  // Mid-game, saving is the main action; starting over is the second one.
+  const start = $('#startBtn');
+  start.textContent = inProgress ? t('startNew') : t('start');
+  start.classList.toggle('primary', !inProgress);
   $('#applyBtn').hidden = !inProgress;
   $('#closeSetup').hidden = !S.gameId;
-  const tl = tallyText();
+  $('#setupX').hidden = !S.gameId;
+  $('#setupBtns').classList.toggle('sticky', !S.gameId);
+  const h2h = headToHead();
   const recent = S.history.slice(-8).reverse();
   $('#histBox').hidden = !recent.length;
-  $('#histTally').textContent = tl;
+  $('#histTally').textContent = tallyText(h2h);
+  $('#histAvg').textContent = h2h.games ? `${t('rowAvg')} · ${iso(nameOf(0))} ${avgText(h2h.pts[0], h2h.inn[0])} – ${avgText(h2h.pts[1], h2h.inn[1])} ${iso(nameOf(1))}` : '';
   const ul = $('#histList'); ul.innerHTML = '';
   for (const h of recent) {
     const li = document.createElement('li');
+    const top = document.createElement('div');
+    top.className = 'hl';
     const d = new Date(h.at).toLocaleDateString(I18N.numLocale, { day: 'numeric', month: 'short' });
     const b = document.createElement('b');
-    b.textContent = `${iso(h.names[0])} ${h.score[0]} – ${h.score[1]} ${iso(h.names[1])}`;
+    b.textContent = `${iso(nameOf(0, h.names))} ${h.score[0]} – ${h.score[1]} ${iso(nameOf(1, h.names))}`;
     const meta = document.createElement('span');
     meta.textContent = `${d} · ${t('innShort', { n: Math.max(...h.inn) })}`;
-    li.append(b, meta); ul.appendChild(li);
+    top.append(b, meta);
+    const avg = document.createElement('div');
+    avg.className = 'ha';
+    avg.textContent = `${t('rowAvg')} ${avgText(h.score[0], h.inn[0])} – ${avgText(h.score[1], h.inn[1])}`;
+    li.append(top, avg); ul.appendChild(li);
   }
   $('#setupOv').hidden = false;
+  $('#setupOv .sheet').scrollTop = 0;
   $('#overOv').hidden = true;
 }
 function closeSetup() { $('#setupOv').hidden = true; render(); }
+function closeOver() { S.overClosed = true; render(); }
 function readDraft() {
-  const names = [$('#n0').value.trim(), $('#n1').value.trim()].map(n => n.slice(0, 18));
-  return { ...draft, names, target: Math.max(1, draft.target | 0), limit: Math.max(0, draft.limit | 0) };
+  const names = [$('#n0').value.trim(), $('#n1').value.trim()].map(n => n.slice(0, MAX_NAME));
+  const target = draft.hc ? draft.target.map(v => Math.min(999, v | 0)) : [0, 0].map(() => Math.min(999, Math.max(1, draft.target[0] | 0)));
+  return { names, target, limit: Math.max(0, draft.limit | 0), equal: draft.equal, starter: draft.starter, hc: draft.hc };
 }
-// Both players must be named (and differently) before a game starts.
+const cfgOf = d => ({ names: d.names, target: d.target, limit: d.limit, equal: d.equal, starter: d.starter });
+// Names are optional (an empty one is "Player 1" / "Player 2"), but the two must be different.
 function namesOk(d) {
   const err = $('#nameErr');
-  const empty = [0, 1].filter(i => !d.names[i]);
-  let msg = '';
-  if (empty.length) msg = empty.length === 2 ? t('errBoth') : t('errOne');
-  else if (d.names[0].toLowerCase() === d.names[1].toLowerCase()) { msg = t('errSame'); empty.push(1); }
-  [0, 1].forEach(i => $('#n' + i).classList.toggle('bad', empty.includes(i)));
-  err.textContent = msg; err.hidden = !msg;
-  if (msg) { $('#n' + empty[0]).focus(); buzz(40); }
-  return !msg;
+  const shown = [0, 1].map(i => nameOf(i, d.names).toLowerCase());
+  const bad = shown[0] === shown[1] ? [d.names[1] ? 1 : 0] : [];
+  [0, 1].forEach(i => $('#n' + i).classList.toggle('bad', bad.includes(i)));
+  err.textContent = bad.length ? t('errSame') : ''; err.hidden = !bad.length;
+  if (bad.length) { $('#n' + bad[0]).focus(); buzz(40); }
+  return !bad.length;
+}
+// With the handicap on, both targets are needed (at least 1).
+function targetsOk(d) {
+  const bad = d.hc ? [0, 1].filter(i => !(d.target[i] >= 1)) : [];
+  tIns.forEach((el, i) => el.classList.toggle('bad', bad.includes(i)));
+  if (bad.length) { tIns[bad[0]].focus(); buzz(40); }
+  return !bad.length;
 }
 $('#n0').addEventListener('keydown', ev => { if (ev.key === 'Enter') $('#n1').focus(); });
 $('#n1').addEventListener('keydown', ev => { if (ev.key === 'Enter') ev.target.blur(); });
 $('#startBtn').addEventListener('click', () => {
   const d = readDraft();
-  if (!namesOk(d)) return;
+  if (!namesOk(d) || !targetsOk(d)) return;
   const st = derive(S.cfg, S.events);
   if (S.gameId && S.events.length && !st.over && !confirm(t('confirmNew'))) return;
   $('#setupOv').hidden = true;
-  newGame(d);
+  newGame(cfgOf(d));
   trackStart(S.cfg);
-  toast(t('breaksToast', { name: iso(S.cfg.names[S.cfg.starter]) }));
+  toast(t('breaksToast', { name: iso(nameOf(S.cfg.starter)) }));
 });
 $('#applyBtn').addEventListener('click', () => {
   const d = readDraft();
-  if (!namesOk(d)) return;
-  S.cfg = { ...d, starter: S.cfg.starter };   // keep who broke, keep the score
+  if (!namesOk(d) || !targetsOk(d)) return;
+  const cfg = { ...cfgOf(d), starter: S.cfg.starter };   // keep who broke, keep the score
+  if (!keepsPast(cfg)) {
+    // Show the error under the setting that is too low (the first one, if more than one is).
+    const field = ['target', 'limit', 'equal'].find(k => !keepsPast({ ...S.cfg, [k]: cfg[k] })) || 'target';
+    const err = $('#cfgErr');
+    $(`#${field}Field`).append(err);
+    err.hidden = false;
+    err.scrollIntoView({ block: 'nearest' });
+    buzz(40);
+    return;
+  }
+  S.cfg = cfg;
   closeSetup(); toast(t('saved'));
 });
 $('#closeSetup').addEventListener('click', closeSetup);
+$('#setupX').addEventListener('click', closeSetup);
 $('#clearHist').addEventListener('click', () => {
   if (!confirm(t('confirmClear'))) return;
   const st = derive(S.cfg, S.events);
   S.history = [];
   syncHistory(st); save(); openSetup();
 });
+// A tap on the dimmed backdrop closes a sheet, like ✕ and Escape (the setup sheet only once there is a game).
+for (const [ov, close] of [[$('#setupOv'), () => { if (S.gameId) closeSetup(); }], [$('#overOv'), closeOver]]) {
+  let down = false;   // the press started on the backdrop too (not a text selection dragged out of the sheet)
+  ov.addEventListener('pointerdown', ev => { down = ev.target === ov; });
+  ov.addEventListener('click', ev => { if (ev.target === ov && down) close(); down = false; });
+}
 
 /* ---------- Language switcher ---------- */
 // The game lives in localStorage, which all language pages share, so switching keeps it.
@@ -780,26 +1077,36 @@ document.querySelectorAll('a[data-lang]').forEach(a => a.addEventListener('click
 $('#rematchBtn').addEventListener('click', () => {
   newGame({ ...S.cfg, starter: 1 - S.cfg.starter });
   track('rematch', 'Rematch');
-  toast(t('rematchToast', { name: iso(S.cfg.names[S.cfg.starter]) }));
+  toast(t('rematchToast', { name: iso(nameOf(S.cfg.starter)) }));
+});
+$('#shareBtn').addEventListener('click', () => {
+  const st = derive(S.cfg, S.events);
+  if (!st.over || typeof navigator.share !== 'function') return;
+  track('share', 'Shared the result');
+  navigator.share({ text: shareText(st) }).catch(() => {});
 });
 $('#overNewBtn').addEventListener('click', () => openSetup());
 $('#overUndoBtn').addEventListener('click', undo);
-$('#overCloseBtn').addEventListener('click', () => { S.overClosed = true; render(); });
+$('#overCloseBtn').addEventListener('click', closeOver);
+$('#overX').addEventListener('click', closeOver);
 
 /* ---------- Main controls ---------- */
-$('#missBtn').addEventListener('click', () => {
-  const st = derive(S.cfg, S.events);
-  if (st.over) { S.overClosed = false; render(); return; }
-  addEvent('x');
-});
+$('#plusBtn').addEventListener('click', plusOne);
+$('#missBtn').addEventListener('click', miss);
 $('#undoBtn').addEventListener('click', undo);
 $('#menuBtn').addEventListener('click', () => openSetup());
 $('#metaChip').addEventListener('click', () => openSetup());
 
 document.addEventListener('keydown', ev => {
-  if (!$('#setupOv').hidden || ev.target.matches('input, select')) return;
-  if (ev.key === ' ' || ev.key === '+') { ev.preventDefault(); addEvent('+'); }
-  else if (ev.key === 'Enter' || ev.key === 'f') { ev.preventDefault(); $('#missBtn').click(); }
+  if (ev.key === 'Escape') {
+    if (!$('#overOv').hidden) { ev.preventDefault(); closeOver(); }
+    else if (!$('#setupOv').hidden && S.gameId) { ev.preventDefault(); closeSetup(); }
+    return;
+  }
+  // Inside the sheets the keys do what they do on the focused element.
+  if (!$('#setupOv').hidden || ev.target.matches('input, select') || ev.target.closest('.overlay')) return;
+  if (ev.key === ' ' || ev.key === '+') { ev.preventDefault(); plusOne(); }
+  else if (ev.key === 'Enter' || ev.key === 'f') { ev.preventDefault(); miss(); }
   else if (ev.key === 'Backspace' || ev.key === 'z') { ev.preventDefault(); undo(); }
 });
 

@@ -11,13 +11,23 @@ script with no dependencies builds one page per language from a single template.
 
 ## Features
 
-- Asks for both players' names (white ball / yellow ball) and who breaks.
-- A big **+1** button for the player at the table, one tap to end the inning on a miss,
-  **undo**, and a **−1** correction for each player.
-- Any target score, an optional innings limit, and equal innings: if the player who broke reaches
-  the target, the opponent gets one last inning to tie.
+- Asks for both players' names (white ball / yellow ball) and who breaks. Names are optional: an
+  empty field becomes "Player 1" / "Player 2". Tap a name on the scoreboard to rename a player.
+- Two equal player panels that never move or resize between innings, and a control dock that is
+  always fully visible: a big **+1** for the player at the table (with the current run), **miss**
+  to end the inning (a second tap within 600 ms is ignored), **undo**, and a **−1** correction for
+  each player. The dock sits at the bottom, or in a column at the end side on landscape phones.
+  The keyboard works too: Space or `+` for +1, Enter or `f` for a miss, Backspace or `z` to undo.
+- Any target score, an optional handicap (a different target for each player), an optional
+  innings limit, and equal innings: if the player who broke reaches their target, the opponent
+  gets one last inning to tie.
 - Innings, current run, high run and average for both players, plus the run of every inning.
-- Game summary, rematch (the other player breaks) and a head-to-head record.
+- Settings can be changed during a game without restarting. A change that would rewrite what
+  already happened (for example a target below the current score) is refused.
+- Game summary with the game's duration, rematch (the other player breaks), a **Share** button
+  for the result as plain text (where the browser can share), and a head-to-head record with
+  each player's average over all their games against each other. Games between two default
+  names are not kept in the history.
 - Everything is saved in the browser's `localStorage`, so a reload never loses the game.
 - Keeps the screen awake while scoring, can be installed to the home screen (web app manifest),
   and works offline through a service worker.
@@ -96,12 +106,18 @@ Keeping the screen awake and the offline cache only work over HTTPS (or on `loca
 
 ## Tests
 
-`tests/smoke.mjs` serves `dist/` on `127.0.0.1` and drives it with Playwright and Chromium at a
-360×780 phone viewport. It covers:
+`tests/smoke.mjs` serves `dist/` on `127.0.0.1` and drives it with Playwright and Chromium,
+mostly at a 360×780 phone viewport. It covers:
 
 - the SEO tags, manifests, sitemap, robots.txt and 404 page of every language;
 - a layout check on every page;
 - full games in Spanish, English, Arabic and Korean, including the RTL checks;
+- the scoreboard at 360×780, 390×664, 375×548, 360×640, 844×390, 780×360, 820×1180 and 1280×800
+  in several languages: +1, miss and undo are never covered, the last-inning banner is always
+  fully visible, nothing overflows sideways, and the panels keep their size between innings;
+- settings changed mid-game, the sheets (close button, Escape, backdrop), the miss double-tap
+  guard, the game duration (with a fake clock), handicap games, default names and renaming,
+  the share button, the history averages, and saved games from older versions;
 - the root redirect, analytics events (never containing player names), and the site working with
   analytics blocked and offline.
 
@@ -118,8 +134,9 @@ point to an installed copy and, optionally, to a system Chromium:
 PLAYWRIGHT_MODULE=/path/to/node_modules/playwright CHROMIUM_PATH=/usr/bin/chromium node tests/smoke.mjs
 ```
 
-Other options: `SCREENSHOTS_DIR=/some/folder` saves screenshots of every language, and
-`FLOW_LANGS=es,en` picks which languages get the full game flow.
+Other options: `SCREENSHOTS_DIR=/some/folder` saves screenshots of every language,
+`FLOW_LANGS=es,en` picks which languages get the full game flow, and `LAYOUT_LANGS=en,ar` picks
+which languages get the layout checks at every viewport (default `en,de,el,ar,ja`).
 
 ## Images
 
@@ -180,9 +197,10 @@ words and bucketed numbers:
 
 | Event path | When |
 | --- | --- |
-| `game-start/target-{10…50\|custom}/limit-{none\|25…50\|custom}/equal-{on\|off}` | a game starts |
+| `game-start/target-{10…50\|custom\|handicap}/limit-{none\|25…50\|custom}/equal-{on\|off}` | a game starts |
 | `game-end/innings-{1-10\|…\|76+}/minutes-{0-9\|…\|120+}/{win\|tie}` | a game ends (once per game) |
 | `rematch` | rematch from the game-over screen |
+| `share` | Share tapped on the game-over screen |
 | `language-switch/{from}-to-{to}` | language changed in the picker |
 | `app-installed/{lang}` | the browser reports the app was installed |
 
