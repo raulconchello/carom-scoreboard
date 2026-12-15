@@ -24,6 +24,10 @@
     "menu": "Impostazioni e nuova partita",
     "language": "Lingua",
     "sub": "Biliardo a carambola · due giocatori",
+    "modeLabel": "Conteggio",
+    "modeInnings": "Con riprese",
+    "modePoints": "Solo punti",
+    "modeHelp": "Solo punti: un pulsante +1 per giocatore, senza turni né riprese.",
     "whiteBall": "Bilia bianca",
     "yellowBall": "Bilia gialla",
     "breaks": "Chi inizia",
@@ -107,6 +111,7 @@
       "Un grande pulsante +1 per il giocatore al tavolo e un tocco per chiudere la ripresa quando sbaglia.",
       "Riprese, serie in corso, miglior serie e media di entrambi i giocatori, più la serie di ogni ripresa.",
       "Partite a qualsiasi punteggio, un limite di riprese facoltativo e la parità di riprese.",
+      "Due modi di conteggio: con le riprese oppure solo punti, con un pulsante +1 per ogni giocatore.",
       "Annulla e correzione di −1 per ogni giocatore.",
       "Riepilogo della partita, rivincita e bilancio degli scontri diretti.",
       "Tiene lo schermo acceso, non perde la partita se ricarichi la pagina e funziona offline. Senza registrazione né pubblicità."

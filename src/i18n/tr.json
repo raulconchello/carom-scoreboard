@@ -24,6 +24,10 @@
     "menu": "Ayarlar ve yeni maç",
     "language": "Dil",
     "sub": "Karambol bilardo · iki oyuncu",
+    "modeLabel": "Sayım",
+    "modeInnings": "Istakalı",
+    "modePoints": "Yalnızca sayı",
+    "modeHelp": "Yalnızca sayı: her oyuncuya bir +1 düğmesi; sıra ve ıstaka tutulmaz.",
     "whiteBall": "Beyaz top",
     "yellowBall": "Sarı top",
     "breaks": "Açılışı yapan",
@@ -107,6 +111,7 @@
       "Masadaki oyuncu için büyük bir +1 düğmesi; ıskada ıstakayı tek dokunuşla bitirme.",
       "İki oyuncu için ıstaka, mevcut seri, en yüksek seri ve ortalama; ayrıca her ıstakadaki seri.",
       "İstediğiniz hedef sayı, isteğe bağlı ıstaka sınırı ve son ıstaka hakkı.",
+      "İki sayım şekli: ıstakalı ya da her oyuncuya ayrı bir +1 düğmesiyle yalnızca sayı.",
       "Geri alma ve her oyuncu için −1 düzeltmesi.",
       "Maç özeti, rövanş ve karşılıklı maç geçmişi.",
       "Ekranı açık tutar, sayfa yenilense de maçı kaybetmez ve internetsiz de çalışır. Üyelik ve reklam yok."

@@ -24,6 +24,10 @@
     "menu": "Instellingen en nieuwe partij",
     "language": "Taal",
     "sub": "Carambolebiljart · twee spelers",
+    "modeLabel": "Telling",
+    "modeInnings": "Met beurten",
+    "modePoints": "Alleen caramboles",
+    "modeHelp": "Alleen caramboles: een +1-knop per speler, zonder beurten.",
     "whiteBall": "Witte bal",
     "yellowBall": "Gele bal",
     "breaks": "Wie begint",
@@ -107,6 +111,7 @@
       "Een grote +1-knop voor de speler aan stoot en één tik om de beurt af te sluiten als hij mist.",
       "Beurten, lopende serie, hoogste serie en moyenne van beide spelers, plus de serie van elke beurt.",
       "Partijen van elke lengte, een optioneel maximum aantal beurten en een gelijkmakende beurt (nastoot).",
+      "Twee manieren van tellen: met beurten, of alleen caramboles, met een +1-knop per speler.",
       "Ongedaan maken en een correctie van −1 per speler.",
       "Samenvatting van de partij, revanche en onderlinge resultaten.",
       "Houdt het scherm aan, overleeft het herladen van de pagina en werkt offline. Zonder account en zonder advertenties."

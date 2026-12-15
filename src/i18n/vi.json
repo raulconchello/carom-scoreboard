@@ -24,6 +24,10 @@
     "menu": "Cài đặt và ván mới",
     "language": "Ngôn ngữ",
     "sub": "Bida carom · hai người chơi",
+    "modeLabel": "Cách tính",
+    "modeInnings": "Theo lượt cơ",
+    "modePoints": "Chỉ tính điểm",
+    "modeHelp": "Chỉ tính điểm: mỗi người chơi một nút +1, không chia lượt, không tính lượt cơ.",
     "whiteBall": "Bi trắng",
     "yellowBall": "Bi vàng",
     "breaks": "Người khai cuộc",
@@ -107,6 +111,7 @@
       "Nút +1 lớn cho người đang đánh và một chạm để kết thúc lượt cơ khi trượt.",
       "Số lượt cơ, series hiện tại, series cao nhất và điểm trung bình (AVG) của cả hai người chơi, cùng series của từng lượt cơ.",
       "Đánh tới bao nhiêu điểm tùy ý, giới hạn lượt cơ nếu muốn và cân bằng lượt cơ.",
+      "Hai cách tính: theo lượt cơ, hoặc chỉ tính điểm với một nút +1 cho mỗi người chơi.",
       "Hoàn tác, và trừ 1 điểm (−1) cho từng người chơi.",
       "Tóm tắt ván đấu, tái đấu và thành tích đối đầu.",
       "Giữ màn hình luôn sáng, không mất ván khi tải lại trang và dùng được khi không có mạng. Không cần đăng ký, không quảng cáo."

@@ -24,6 +24,10 @@
     "menu": "Settings and new game",
     "language": "Language",
     "sub": "Carom billiards · two players",
+    "modeLabel": "Scoring",
+    "modeInnings": "With innings",
+    "modePoints": "Points only",
+    "modeHelp": "Points only: one +1 button per player, no turns or innings.",
     "whiteBall": "White ball",
     "yellowBall": "Yellow ball",
     "breaks": "Who breaks",
@@ -107,6 +111,7 @@
       "A big +1 button for the player at the table and one tap to end the inning on a miss.",
       "Innings, current run, high run and average for both players, plus the run of every inning.",
       "Games to any number of points, an optional innings limit and equal innings.",
+      "Two scoring modes: with innings, or points only, with a +1 button for each player.",
       "Undo, and a −1 correction for each player.",
       "Game summary, rematch and a head-to-head record.",
       "Keeps the screen on, survives a page reload and works offline. No sign-up, no ads."

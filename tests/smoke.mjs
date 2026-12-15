@@ -237,15 +237,18 @@ async function seedState(page, s) {
   await page.waitForLoadState('load');
 }
 const panelRects = page => page.$$eval('.panel', ps => ps.map(p => { const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(','); }).join(' | '));
-// The scoreboard controls can always be tapped: the centre of +1, Miss and Undo and points just inside
-// each of their edges hit the button itself. Also: no horizontal overflow, the last-inning banner fully
-// visible and on top, and the score never running into the stats.
-async function hitProblems(page) {
-  return page.evaluate(() => {
+// The scoreboard controls can always be tapped: the centre of +1, Miss and Undo (points only: each player's +1,
+// −1 and Undo) and points just inside each of their edges hit the button itself. Also: no horizontal overflow,
+// the last-inning banner fully visible and on top, and the score never running into the stats.
+const CLASSIC_CONTROLS = ['#plusBtn', '#missBtn', '#undoBtn'];
+const POINTS_CONTROLS = ['.panel:nth-child(1) .pplus', '.panel:nth-child(2) .pplus', '.panel:nth-child(1) .minus', '.panel:nth-child(2) .minus', '#undoBtn'];
+async function hitProblems(page, sels = CLASSIC_CONTROLS) {
+  return page.evaluate(sels => {
     const bad = [];
     const who = el => el ? (el.id ? '#' + el.id : el.className ? '.' + String(el.className).split(' ')[0] : el.tagName) : 'nothing';
-    for (const sel of ['#plusBtn', '#missBtn', '#undoBtn']) {
+    for (const sel of sels) {
       const el = document.querySelector(sel), r = el.getBoundingClientRect();
+      if (!r.width || !r.height) { bad.push(`${sel} is not shown`); continue; }
       if (r.top < -0.5 || r.left < -0.5 || r.bottom > innerHeight + 0.5 || r.right > innerWidth + 0.5) bad.push(`${sel} is not fully on screen`);
       const pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 4, r.top + r.height / 2], [r.right - 4, r.top + r.height / 2],
                    [r.left + r.width / 2, r.top + 4], [r.left + r.width / 2, r.bottom - 4]];
@@ -272,11 +275,35 @@ async function hitProblems(page) {
         const s = d.getBoundingClientRect();
         if (s.width && score.some(b => b.left < s.right && b.right > s.left && b.top < s.bottom && b.bottom > s.top)) bad.push(`score runs into the stats (${name})`);
       }
-      for (const el of p.querySelectorAll('.p-head, .big, .stats, .progress')) {
+      for (const el of p.querySelectorAll('.p-head, .big, .stats, .progress, .pplus')) {
         const r = el.getBoundingClientRect();
         if (r.width && (r.top < pr.top - 1 || r.bottom > pr.bottom + 1 || r.left < pr.left - 1 || r.right > pr.right + 1)) bad.push(`${el.className} sticks out of the panel (${name})`);
       }
+      // Points only: the +1 at the bottom of the panel never covers the score.
+      const pp = p.querySelector('.pplus').getBoundingClientRect();
+      if (pp.width && score.some(b => b.bottom > pp.top + 1)) bad.push(`score runs into the +1 button (${name})`);
     }
+    return bad;
+  }, sels);
+}
+// Sizes of the controls: miss about as tall as +1 (at least 88 px), undo clearly smaller.
+// Points only: each player's +1 at least 88 px tall and as wide as the panel.
+async function sizeProblems(page) {
+  return page.evaluate(() => {
+    const bad = [], r = s => document.querySelector(s).getBoundingClientRect();
+    if (document.body.classList.contains('pts')) {
+      for (const p of document.querySelectorAll('.panel')) {
+        const b = p.querySelector('.pplus').getBoundingClientRect(), pr = p.getBoundingClientRect();
+        if (b.height < 88 - 0.5) bad.push(`player +1 is ${Math.round(b.height)} px tall`);
+        if (b.width < pr.width - 40) bad.push(`player +1 is ${Math.round(b.width)} px wide in a ${Math.round(pr.width)} px panel`);
+      }
+      return bad;
+    }
+    const plus = r('#plusBtn'), miss = r('#missBtn'), undo = r('#undoBtn');
+    if (miss.height < 88 - 0.5) bad.push(`miss is ${Math.round(miss.height)} px tall`);
+    if (miss.height < plus.height * 0.75) bad.push(`miss (${Math.round(miss.height)} px) much lower than +1 (${Math.round(plus.height)} px)`);
+    if (undo.width * undo.height > miss.width * miss.height / 3) bad.push('undo is not clearly smaller than miss');
+    if (undo.height >= miss.height) bad.push('undo as tall as miss');
     return bad;
   });
 }
@@ -514,6 +541,8 @@ for (const [w, h] of VIEWPORTS) for (const l of LAYOUT_LANGS) {
   }
   eq(rects.size, 1, 'panels keep their size and place between innings');
   check(!probs.length, 'controls never covered, nothing sideways', [...new Set(probs)].join('; '));
+  const zp = await sizeProblems(page);
+  check(!zp.length, 'miss as big as +1, undo smaller', zp.join('; '));
   const lp = await layoutProblems(page);
   check(!lp.length, 'scoreboard fits', lp.join('; '));
   await shot(page, `${tag}-2-mid-game`, { quiet: true });
@@ -544,6 +573,37 @@ for (const [w, h] of VIEWPORTS) for (const l of LAYOUT_LANGS) {
   const tp = await hitProblems(page);
   check(!tp.length, 'three-digit scores: no overlap, controls free', tp.join('; '));
   await shot(page, `${tag}-6-three-digits`, { quiet: true });
+
+  // Points only: a +1 per player in each panel, −1 and undo; the panels never move.
+  await seedState(page, { cfg: { mode: 'points', names: LONG, target: [15, 15], limit: 0, equal: true, starter: 0 },
+    events: [], gameId: 'gp', startedAt: Date.now(), history: [] });
+  const prects = new Set([await panelRects(page)]);
+  const pprobs = [...await hitProblems(page, POINTS_CONTROLS)];
+  for (const sel of ['.panel:nth-child(1) .pplus', '.panel:nth-child(2) .pplus', '.panel:nth-child(1) .pplus', '.panel:nth-child(1) .minus', '#undoBtn', '.panel:nth-child(2) .pplus']) {
+    await page.click(sel); prects.add(await panelRects(page));
+  }
+  for (let i = 0; i < 6; i++) { await page.click(`.panel:nth-child(${i % 2 + 1}) .pplus`); prects.add(await panelRects(page)); }
+  pprobs.push(...await hitProblems(page, POINTS_CONTROLS));
+  eq(prects.size, 1, 'points only: panels keep their size and place');
+  check(!pprobs.length, 'points only: both +1, −1 and undo never covered, nothing sideways', [...new Set(pprobs)].join('; '));
+  const pz = await sizeProblems(page);
+  check(!pz.length, 'points only: each +1 at least 88 px tall and panel wide', pz.join('; '));
+  eq(await page.evaluate(() => ['#plusBtn', '#missBtn', '#innChip', '.panel .stats', '.panel .series'].map(s => getComputedStyle(document.querySelector(s)).display).join()),
+    'none,none,none,none,none', 'points only: no dock +1, miss, inning chip or innings stats');
+  eq(await page.$$eval('.panel.active', e => e.length), 0, 'points only: nobody highlighted at the table');
+  const plp = await layoutProblems(page);
+  check(!plp.length, 'points only: scoreboard fits', plp.join('; '));
+  await shot(page, `${tag}-7-points`, { quiet: true });
+  for (let i = 0; i < 20 && !(await visible(page, '#overOv')); i++) await page.click('.panel:nth-child(1) .pplus');
+  check(await visible(page, '#overOv'), 'points only: game over');
+  const pop = await layoutProblems(page);
+  check(!pop.length, 'points only: game-over sheet fits', pop.join('; '));
+  await shot(page, `${tag}-8-points-over`, { quiet: true });
+  await page.click('#overX');
+  const pap = await hitProblems(page, [...POINTS_CONTROLS, '#missBtn']);
+  check(!pap.length, 'points only, game over: "see the result", −1 and undo free', pap.join('; '));
+  eq(await panelRects(page), [...prects][0], 'points only: panels unchanged at game over');
+  await shot(page, `${tag}-9-points-board-over`, { quiet: true });
   check(!page.errors.length, 'no console errors', page.errors.join(' | '));
   await ctx.close();
 }
@@ -662,6 +722,12 @@ for (const [w, h] of VIEWPORTS) for (const l of LAYOUT_LANGS) {
   eq(await page.$eval('#plusBall', b => b.className), 'ball w', '+1 shows the white ball');
   await plus(page, 3);
   eq(await text(page, '#plusSub'), `${D.en.js.statRun} 3`, '+1 shows the run');
+  eq(`${await text(page, '#missBtn .mw')}|${await text(page, '#missBtn .ms')}`, `${D.en.js.missBtn.split(' · ')[0]}|${D.en.js.missBtn.split(' · ')[1].replace('{name}', 'Bob')}`,
+    'miss: the miss word large, who shoots next on a second line');
+  check(await page.$eval('#missBtn', b => { const w = b.querySelector('.mw'), m = b.querySelector('.ms');
+    return parseFloat(getComputedStyle(w).fontSize) > parseFloat(getComputedStyle(m).fontSize) * 1.4 && w.getBoundingClientRect().bottom <= m.getBoundingClientRect().top + 1; }),
+    'miss: second line smaller and under the miss word');
+  check(await page.$eval('#missBtn', b => getComputedStyle(b).backgroundImage !== getComputedStyle(document.querySelector('#plusBtn')).backgroundImage), 'miss styled differently from +1');
   check(await pulsing(), 'the score pulses on +1');
   check(!(await visible(page, '.panel.active .turn')), 'no visible "at table" badge');
   eq(await page.$eval('.panel.active .at', e => e.textContent), D.en.js.playing, '"at table" kept for screen readers');
@@ -873,12 +939,15 @@ for (const [l, has] of [['es', true], ['en', true], ['en', false]]) {
   const h = (id, names, score, inn, winner, at) => ({ id, at, names, score, inn, high: [5, 5], winner, target: [20, 20] });
   await seedState(page, {
     cfg: { names: ['Ana', 'Bea'], target: [20, 20], limit: 0, equal: true, starter: 0 }, events: ['+'], gameId: 'now', startedAt: Date.now(), history: [
-      h('g1', ['Ana', 'Bea'], [20, 10], [8, 8], 0, 1e12), h('g2', ['Bea', 'Ana'], [20, 14], [10, 10], 0, 1e12 + 1), h('g3', ['Ana', 'Carl'], [5, 20], [5, 5], 1, 1e12 + 2)] });
+      h('g1', ['Ana', 'Bea'], [20, 10], [8, 8], 0, 1e12), h('g2', ['Bea', 'Ana'], [20, 14], [10, 10], 0, 1e12 + 1), h('g3', ['Ana', 'Carl'], [5, 20], [5, 5], 1, 1e12 + 2),
+      { ...h('g4', ['Ana', 'Bea'], [30, 12], [0, 0], 0, 1e12 + 3), mode: 'points' }] });
   await page.click('#menuBtn');
-  eq(await text(page, '#histTally'), 'Ana 1 – 1 Bea', 'tally');
-  eq(await text(page, '#histAvg'), `${D.en.js.rowAvg} · Ana 1.889 – 1.667 Bea`, 'each player\'s average over their games against each other');
+  eq(await text(page, '#histTally'), 'Ana 2 – 1 Bea', 'tally (points-only games count)');
+  eq(await text(page, '#histAvg'), `${D.en.js.rowAvg} · Ana 1.889 – 1.667 Bea`, 'each player\'s average over their games against each other (games with innings only)');
   eq(await page.$$eval('#histList .ha', e => e.map(x => x.textContent).join(' | ')),
     `${D.en.js.rowAvg} 1.000 – 4.000 | ${D.en.js.rowAvg} 2.000 – 1.400 | ${D.en.js.rowAvg} 2.500 – 1.250`, 'each row: both averages');
+  eq(await page.$eval('#histList li', li => `${li.querySelector('.hl span').textContent}|${li.querySelectorAll('.ha').length}`).then(strip),
+    strip(`${new Date(1e12 + 3).toLocaleDateString('en', { day: 'numeric', month: 'short' })} · ${D.en.ui.modePoints}|0`), 'points-only row: no innings, no averages');
   check(!page.errors.length, 'no console errors', page.errors.join(' | '));
   await ctx.close();
 }
@@ -897,11 +966,144 @@ for (const [l, has] of [['es', true], ['en', true], ['en', false]]) {
   eq(await page.$$eval('.panel .of', e => e.map(x => x.textContent).join()), '/15,/15', 'a single target becomes one per player');
   const s = await state(page);
   check(JSON.stringify(s.cfg.target) === '[15,15]' && JSON.stringify(s.history[0].target) === '[15,15]' && s.endedAt === end, 'saved again in the new format', JSON.stringify(s));
+  check(s.cfg.mode === 'innings' && s.history[0].mode === 'innings', 'old games and history are games with innings', JSON.stringify(s));
   await seedState(page, { cfg: { names: ['Ann', 'Bob'], target: 25, limit: 30, equal: true, starter: 1 }, events: ['+', '+', 'x', '+'], gameId: 'old2', startedAt: Date.now(), history: [] });
   eq((await scores(page)).join(), '1,2', 'game in progress restored');
   await plus(page, 1);
   eq((await scores(page)).join(), '2,2', 'and goes on');
   eq(await text(page, '#metaVal'), '25', 'target');
+  check(await visible(page, '#missBtn') && await visible(page, '#innChip') && !(await page.evaluate(() => document.body.classList.contains('pts'))), 'old game in progress: the board with innings');
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+
+/* ---------------- 4k. Points only ---------------- */
+{
+  section('points only: a +1 per player, no turns');
+  const ctx = await newContext();
+  await ctx.clock.install();
+  await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'share', { configurable: true, value: async data => { window.__shared = data; } }));
+  const page = await openPage(ctx, 'en');
+  const d = D.en, ev = () => state(page).then(s => s.events.join(' '));
+  const fields = () => page.$$eval('#starterField, #limitField, #equalField', e => e.map(x => !x.hidden).join());
+  eq(await page.$$eval('#modeField', e => e.length), 1, 'scoring field in the settings');
+  check(await page.$eval('#modeField', f => f.compareDocumentPosition(document.querySelector('#starterField')) & Node.DOCUMENT_POSITION_FOLLOWING), 'scoring comes before who breaks');
+  eq(await page.$$eval('#modeChips button', bs => bs.map(b => `${b.textContent}:${b.getAttribute('aria-pressed')}`).join()),
+    `${d.ui.modeInnings}:true,${d.ui.modePoints}:false`, 'two chips, with innings by default');
+  eq(await text(page, '#modeField .help'), d.ui.modeHelp, 'help text');
+  await page.click('#modeChips button[data-v="points"]');
+  eq(await fields(), 'false,false,false', 'points only: who breaks, innings limit and equal innings hidden');
+  check(await visible(page, '#targetField') && await visible(page, '#hcBtn'), 'target and handicap kept');
+  await page.click('#modeChips button[data-v="innings"]');
+  eq(await fields(), 'true,true,true', 'with innings: the fields are back');
+  await page.click('#modeChips button[data-v="points"]');
+  await startGame(page, { names: ['Ann', 'Bob'], target: 10 });
+  eq((await state(page)).cfg.mode, 'points', 'mode saved with the game');
+  check(!(await page.$eval('#toast', e => e.classList.contains('show'))), 'no "breaks" toast: nobody breaks');
+  check(!(await visible(page, '#plusBtn')) && !(await visible(page, '#missBtn')) && !(await visible(page, '#innChip')), 'no shared +1, no miss, no inning chip');
+  check(await visible(page, '.panel:nth-child(1) .pplus') && await visible(page, '.panel:nth-child(2) .pplus'), 'a +1 in each panel');
+  eq(await page.$$eval('.pplus', bs => bs.map(b => b.querySelector('.ball').className + '|' + b.textContent.trim()).join(' / ')), 'ball w|+1 Ann / ball y|+1 Bob', 'each +1 has the ball and says whose it is');
+  eq(await text(page, '#metaVal'), '10', 'target in the top bar');
+  for (const p of [0, 0, 0, 1, 1]) await page.click(`.panel:nth-child(${p + 1}) .pplus`);
+  eq((await scores(page)).join(), '3,2', 'points for each player');
+  eq(await ev(), '+0 +0 +0 +1 +1', 'events per player');
+  eq(await text(page, '.panel:nth-child(1) .left'), tr('en', 'left', { n: 7 }), 'points to go');
+  eq(await page.$$eval('.panel .progress i', e => e.map(i => i.style.width).join()), '30%,20%', 'progress bars');
+  eq(await page.$$eval('.panel.active', e => e.length), 0, 'nobody at the table');
+  await page.click('.panel:nth-child(1) .minus');
+  eq((await scores(page)).join(), '2,2', '−1');
+  eq(await text(page, '#toast'), tr('en', 'minusToast', { name: 'Ann' }), 'toast: −1');
+  await page.click('#undoBtn');
+  eq((await scores(page)).join(), '3,2', 'undo the −1');
+  eq(await text(page, '#toast'), tr('en', 'undoMinus', { name: 'Ann' }), 'toast: undo −1');
+  await page.click('#undoBtn');
+  eq(await text(page, '#toast'), tr('en', 'undoPlus', { name: 'Bob' }), 'toast: undo a point names its player');
+  eq((await scores(page)).join(), '3,1', 'undo the last point');
+  // Keyboard: 1 / 2 and the arrows; the shortcuts with innings do nothing here, undo still works.
+  for (const k of ['1', '2', 'ArrowLeft', 'ArrowRight', ' ', '+', 'Enter', 'f']) await page.keyboard.press(k);
+  eq((await scores(page)).join(), '5,3', 'keys 1 and 2, ← and →: a point for player 1 and 2; space, +, Enter and f: nothing');
+  await page.keyboard.press('Backspace');
+  eq((await scores(page)).join(), '5,2', 'Backspace undoes');
+  // Settings during the game: the mode is locked, a target below the score is refused.
+  await page.click('#menuBtn');
+  check(await page.$$eval('#modeChips button', bs => bs.every(b => b.disabled)), 'mode locked during a game');
+  eq(await fields(), 'false,false,false', 'settings mid-game: no innings fields');
+  await page.click('#targetChips button[data-v="50"]');
+  await page.$eval('#targetIn', e => e.focus());
+  await page.fill('#targetIn', '4');
+  await page.click('#applyBtn');
+  check(await visible(page, '#targetField #cfgErr'), 'target below the score: refused');
+  await page.click('#targetChips button[data-v="10"]');
+  await page.click('#applyBtn');
+  eq((await state(page)).cfg.mode, 'points', 'saved: still points only');
+  // Ann reaches 10: game over at once.
+  await page.clock.fastForward('00:25:00');
+  for (let i = 0; i < 5; i++) await page.click('.panel:nth-child(1) .pplus');
+  check(await visible(page, '#overOv'), 'first to the target wins');
+  eq(await text(page, '#overTitle'), tr('en', 'wins', { name: 'Ann' }), 'winner');
+  eq(await text(page, '#overScore'), '10 – 2', 'final score');
+  const min25 = new Intl.NumberFormat('en', { style: 'unit', unit: 'minute', unitDisplay: 'short' }).format(25);
+  eq(await text(page, '#overSub'), `${d.ui.modePoints} · ${min25}`, 'summary: the mode and the duration, no innings');
+  eq(await page.$$eval('#overStats tbody tr th', e => e.map(x => x.textContent).join()), d.js.rowPoints, 'summary table: points only');
+  await page.click('#shareBtn');
+  eq(await page.evaluate(() => window.__shared && window.__shared.text), `Ann 10 – 2 Bob · ${min25}\ncaromscoreboard.com/`, 'shared text: names, score, minutes and the site');
+  const h1 = (await state(page)).history;
+  check(h1.length === 1 && h1[0].mode === 'points' && h1[0].winner === 0, 'history: the game, as points only', JSON.stringify(h1));
+  check(await page.$$eval('.panel .pplus', bs => bs.every(b => b.disabled)), 'no more points after the end');
+  // Undo after the game is over, finish again.
+  await page.click('#overUndoBtn');
+  check(!(await visible(page, '#overOv')), 'undo after the end: back to the game');
+  eq((await scores(page)).join(), '9,2', 'the winning point undone');
+  eq((await state(page)).history.length, 0, 'and taken out of the history');
+  await page.keyboard.press('1');
+  check(await visible(page, '#overOv'), 'finished again');
+  await page.click('#overX');
+  eq(await text(page, '#missBtn'), strip(d.js.gameOverBtn), '"Game over · see the result" under the panels');
+  await page.click('#missBtn');
+  check(await visible(page, '#overOv'), 'reopens the summary');
+  // Rematch keeps the mode.
+  await page.click('#rematchBtn');
+  eq(`${(await state(page)).cfg.mode} ${(await scores(page)).join()}`, 'points 0,0', 'rematch: points only again');
+  eq(await text(page, '#toast'), d.ui.rematch, 'toast: rematch');
+  await page.click('#menuBtn');
+  eq(await page.$$eval('#modeChips button', bs => bs.map(b => b.getAttribute('aria-pressed') + (b.disabled ? '-locked' : '')).join()), 'false,true', 'the setup remembers points only (free before the first point)');
+  eq(await text(page, '#histAvg'), '', 'no average line from points-only games');
+  eq(await page.$$eval('#histList .ha', e => e.length), 0, 'no averages in points-only rows');
+  // Handicap: the first to reach their own target wins.
+  await page.click('#hcBtn');
+  await page.fill('#t0', '5'); await page.fill('#t1', '3');
+  await page.click('#startBtn');
+  eq(await text(page, '#metaVal'), '5 · 3', 'handicap: both targets in the top bar');
+  for (const p of [0, 0, 0, 0, 1, 1, 1]) await page.click(`.panel:nth-child(${p + 1}) .pplus`);
+  check(await visible(page, '#overOv'), 'handicap: Bob reaches his 3');
+  eq(await text(page, '#overTitle'), tr('en', 'wins', { name: 'Bob' }), 'handicap: Bob wins with fewer points (3 of 3 before 4 of 5)');
+  await page.waitForTimeout(150);
+  const hits = ctx.hits.filter(h => h.includes('&e=true'));
+  check(hits.some(h => /p=game-start\/target-10\/mode-points&/.test(h)) && hits.some(h => /p=game-start\/target-handicap\/mode-points&/.test(h)), 'event: game-start with mode-points', hits.join(' '));
+  check(hits.some(h => /p=game-end\/mode-points\/minutes-20-29\/win&/.test(h)), 'event: game-end with mode-points', hits.join(' '));
+  check(!hits.some(h => h.includes('Ann') || h.includes('Bob')), 'no names sent');
+  // A new game with innings: everything as before.
+  await page.click('#overNewBtn');
+  await page.click('#modeChips button[data-v="innings"]');
+  await page.click('#startBtn');
+  check(await visible(page, '#plusBtn') && await visible(page, '#missBtn') && !(await visible(page, '.pplus')), 'back to innings: the dock again');
+  await page.waitForTimeout(150);
+  check(ctx.hits.some(h => /p=game-start\/target-\w+\/limit-\w+\/equal-\w+\/mode-innings&/.test(h)), 'event: game-start with mode-innings');
+  check(!page.errors.length, 'no console errors', page.errors.join(' | '));
+  await ctx.close();
+}
+for (const l of ['ar', 'de']) {
+  section(`points only ${l}: keyboard`);
+  const ctx = await newContext({ viewport: { width: 844, height: 390 } });
+  const page = await openPage(ctx, l);
+  await seedState(page, { cfg: { mode: 'points', names: ['', ''], target: [20, 20], limit: 0, equal: true, starter: 0 }, events: [], gameId: 'k', startedAt: Date.now(), history: [] });
+  const white = await page.$eval('.panel:nth-child(1)', p => p.getBoundingClientRect().left);
+  const yellow = await page.$eval('.panel:nth-child(2)', p => p.getBoundingClientRect().left);
+  check(l === 'ar' ? white > yellow : white < yellow, `${l}: white on the start side`);
+  await page.keyboard.press('ArrowRight');
+  eq((await scores(page)).join(), l === 'ar' ? '1,0' : '0,1', `${l}: → scores for the panel on the right`);
+  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+  eq((await scores(page)).join(), l === 'ar' ? '1,2' : '2,1', `${l}: ← scores for the panel on the left`);
   check(!page.errors.length, 'no console errors', page.errors.join(' | '));
   await ctx.close();
 }

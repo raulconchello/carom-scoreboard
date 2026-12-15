@@ -113,13 +113,18 @@ main[data-d="3"]{--k:2.38}
 @container panel (max-height:136px){.stats>div:nth-child(n+3),.progress{display:none}.p-head{min-height:32px}.name{padding-block:2px;font-size:18px}.minus{height:32px} }
 @container panel (max-aspect-ratio:1/1) and (max-height:330px){.series{display:none} }
 @container panel (max-aspect-ratio:1/1) and (max-height:290px){.left{display:none}.score{--lh:0px} }
+/* Points only: the panel also holds the +1 button. */
+@container panel (max-height:290px){.pts .left{display:none}.pts .score{--lh:0px} }
+@container panel (max-height:236px){.pts .progress{display:none}.pts .p-head{min-height:32px}.pts .name{padding-block:2px;font-size:18px}.pts .minus{height:32px} }
 
-/* Control dock: +1 on top, then undo and miss. It is a layer above the panels, so nothing can ever cover it. */
-.dock{grid-area:dock;position:relative;z-index:2;display:flex;flex-direction:column;gap:10px;padding:6px 16px 12px;background:var(--bg);min-width:0;min-height:0}
+/* Control dock: +1 and miss, two big buttons (stacked on phones, side by side on wider screens), and a small undo.
+   It is a layer above the panels, so nothing can ever cover it. */
+.dock{grid-area:dock;position:relative;z-index:2;display:flex;flex-direction:column;gap:10px;padding:6px 16px 12px;background:var(--bg);min-width:0;min-height:0;--bh:clamp(96px,13vh,150px)}
 .banner{flex:none;padding:9px 14px;border-radius:14px;background:#3a2a06;border:1px solid #6b4e0c;color:#ffd970;font-size:15px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.ctrls{flex:none;display:grid;grid-template:"plus plus" auto "undo miss" auto/auto minmax(0,1fr);gap:10px;min-width:0}
 .plus{
-  flex:none;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-width:0;
-  height:clamp(96px,15vh,180px);min-height:96px;padding:0 16px;border-radius:20px;
+  grid-area:plus;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-width:0;
+  height:var(--bh);padding:0 16px;border-radius:20px;
   background:linear-gradient(180deg,var(--cloth),var(--cloth-d));color:#fff;font-weight:800;
   box-shadow:0 6px 0 #0a5f84;margin-bottom:6px;transition:transform .05s,box-shadow .05s;
 }
@@ -128,18 +133,54 @@ main[data-d="3"]{--k:2.38}
 .plus .ball{width:24px;height:24px}
 .plus:active{transform:translateY(4px);box-shadow:0 2px 0 #0a5f84}
 .plus:disabled{opacity:.3;transform:none;box-shadow:0 6px 0 #0a5f84}
-.drow{flex:none;display:flex;gap:14px;min-width:0}
-.undo{flex:none;width:64px;min-height:64px;border-radius:18px;background:var(--panel);border:2px solid var(--line);display:grid;place-items:center}
-.undo svg{width:26px;height:26px}
+/* Miss: as big as +1 but slate grey, never blue. The miss word is large, who shoots next is a smaller second line.
+   It keeps one height (the panels above must not move between innings): smaller text rather than more lines. */
+.miss{
+  grid-area:miss;min-width:0;height:var(--bh);padding:6px 14px;border-radius:20px;
+  background:linear-gradient(180deg,#2c414c,#21323b);border:2px solid #42606e;color:#fff;
+  box-shadow:0 6px 0 #142229;margin-bottom:6px;transition:transform .05s,box-shadow .05s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;overflow:hidden;
+}
+.miss .mw{max-width:100%;font-size:clamp(24px,3.4vh,34px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.miss .ms{max-width:100%;font-size:15px;font-weight:600;line-height:1.25;color:#c6d6dd;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.miss.long .mw{font-size:21px}
+.miss.long .ms{font-size:13.5px}
+.miss:active{transform:translateY(4px);box-shadow:0 2px 0 #142229}
+.miss .to{color:#62c6ee}
+.miss.done{border-color:var(--win);background:#11241b;box-shadow:0 6px 0 #0b1912}
+.miss.done .mw{color:var(--win)}
+/* Undo: small and outlined, next to miss. */
+.undo{grid-area:undo;align-self:center;width:56px;height:56px;border-radius:16px;background:none;border:2px solid var(--line);color:#a9bec8;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700}
+.undo svg{width:24px;height:24px;flex:none}
+.undo .ul{display:none}
 .undo:active{background:var(--line)}
 .undo:disabled{opacity:.35}
-/* Miss keeps one height (the panels above must not move between innings): two lines at most, smaller text if needed. */
-.miss{flex:1 1 auto;min-width:0;height:64px;padding:4px 14px;line-height:1.2;border-radius:18px;background:var(--panel);border:2px solid var(--line);font-size:19px;font-weight:700;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}
-.miss .ml{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0}
-.miss.long{font-size:15.5px}
-.miss:active{background:var(--line)}
-.miss .to{color:var(--cloth)}
-.miss.done{border-color:var(--win);color:var(--win)}
+
+/* Points only: no turns. Each panel has its own +1 at the bottom, the panels look the same (nobody is at the table),
+   there are no innings stats, and the dock only keeps undo (and "see the result" once the game is over). */
+.pplus{
+  flex:none;display:none;align-items:center;justify-content:center;gap:12px;width:100%;min-width:0;
+  height:clamp(88px,11vh,140px);border-radius:16px;margin-bottom:5px;
+  background:linear-gradient(180deg,var(--cloth),var(--cloth-d));color:#fff;font-weight:800;
+  box-shadow:0 5px 0 #0a5f84;transition:transform .05s,box-shadow .05s;
+}
+.pplus .pl{font-size:clamp(38px,5.6vh,60px);line-height:1;white-space:nowrap}
+.pplus .ball{width:24px;height:24px}
+.pplus:active{transform:translateY(4px);box-shadow:0 1px 0 #0a5f84}
+.pplus:disabled{opacity:.3;transform:none;box-shadow:0 5px 0 #0a5f84}
+.pts .pplus{display:flex}
+.pts .panel{background:var(--panel);border-color:var(--line)}
+.pts .panel.won{border-color:var(--win)}
+.pts .stats,.pts .series,.pts .plus,.pts .miss:not(.done){display:none}
+.pts .p-body{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.pts .dock{padding-top:4px}
+.pts .ctrls{display:flex;justify-content:center;align-items:center;gap:10px}
+.pts .undo{width:auto;height:44px;padding:0 18px;border-radius:14px}
+.pts .undo svg{width:20px;height:20px}
+.pts .undo .ul{display:inline}
+.pts .miss.done{flex:1 1 auto;height:44px;margin:0;padding:2px 12px;border-radius:14px;box-shadow:none;flex-direction:row;flex-wrap:wrap;gap:0 .3em}
+.pts .miss.done .mw,.pts .miss.done .ms{font-size:15px;line-height:1.2;font-weight:700;-webkit-line-clamp:1}
+.pts .miss .sep{position:static;width:auto;height:auto;clip:auto;overflow:visible}
 
 /* Sheets */
 .overlay{position:fixed;inset:0;background:rgb(0 0 0 / .62);display:flex;align-items:flex-end;justify-content:center;z-index:10}
@@ -237,30 +278,56 @@ input.bad{border-color:#ff8a7a}
 :lang(ko) .stats dt,:lang(ja) .stats dt,:lang(zh) .stats dt{font-size:12px;letter-spacing:.02em}
 :lang(ko) .lbl,:lang(ja) .lbl,:lang(zh) .lbl{font-size:13px;letter-spacing:.02em}
 
-/* Short screens: smaller undo and miss before anything else of the controls. */
+/* Wider screens (tablets, desktop): undo, +1 and miss side by side. */
+@media (min-width:600px){
+  .ctrls{grid-template:"undo plus miss" auto/auto minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+  .undo{width:64px;height:64px}
+}
+/* Short screens: miss a little lower, a smaller undo, before anything else of the controls. */
 @media (max-height:640px){
   .bar{padding-top:6px}
   .panel{padding:8px 12px 10px;gap:6px}
   .dock{gap:8px;padding-bottom:10px}
-  .undo{width:56px;min-height:56px}
-  .miss{height:56px;font-size:17px;line-height:1.15}
+  .ctrls{gap:8px}
+  .miss{height:88px}
+  .undo{width:52px;height:52px}
   .banner{font-size:14px;line-height:1.25;padding:7px 12px}
+}
+/* Short phones (portrait): +1 and miss side by side in one row, so the panels keep room for the score. */
+@media (orientation:portrait) and (max-height:600px){
+  .ctrls{grid-template:"undo plus miss" auto/auto minmax(0,1fr) minmax(0,1fr)}
+  .miss{height:var(--bh);padding:6px 8px}
+  .miss .mw{font-size:23px}
+  .miss.long .mw{font-size:19px}
+  .miss .ms{font-size:13.5px}
+  .miss.long .ms{font-size:12.5px}
+  .plus{flex-wrap:wrap;align-content:center;gap:0 10px;padding:0 8px}
+  .plus small{flex-basis:100%;text-align:center;font-size:17px}
+  .undo{width:46px;height:46px;border-radius:14px}
+  .pts .dock{padding:2px 16px 6px}
 }
 /* Landscape: the panels side by side (white on the start side). */
 @media (orientation:landscape) and (min-height:601px){
   main{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-/* Short landscape (phones): the dock becomes a column at the end side (mirrored in RTL by the grid). */
+/* Short landscape (phones): the dock becomes a column at the end side (mirrored in RTL by the grid),
+   with +1 and miss sharing its height. */
 @media (orientation:landscape) and (max-height:600px){
   body{grid-template:"bar bar" auto "main dock" minmax(0,1fr)/minmax(0,1fr) clamp(250px,34vw,400px)}
   .bar{padding-block:8px 2px}
   main{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr));padding-block:8px 14px;padding-inline:16px 4px}
   .dock{padding-block:8px 14px;padding-inline:8px 16px}
-  .plus{flex:1 1 auto;height:auto}
+  .ctrls{flex:1 1 auto;grid-template:"plus plus" minmax(88px,1fr) "undo miss" minmax(88px,1fr)/auto minmax(0,1fr);gap:8px}
+  .plus,.miss{height:auto}
   .banner{font-size:14px;padding:8px 10px}
-  .miss{height:auto;min-height:56px;font-size:17px;padding:6px 10px}
-  .miss .ml{-webkit-line-clamp:4}
-  .undo{width:56px}
+  .miss{padding:6px 10px}
+  .miss .ms{-webkit-line-clamp:3}
+  .undo{width:52px;height:52px}
+  body.pts{grid-template:"bar" auto "main" minmax(0,1fr) "dock" auto/minmax(0,1fr)}
+  .pts main{padding-block:6px 4px;padding-inline:16px}
+  .pts .dock{padding:4px 16px 8px}
+  .pts .ctrls{flex:none}
+  .pts .undo{height:44px;width:auto}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important}
@@ -270,7 +337,7 @@ input.bad{border-color:#ff8a7a}
 <body>
 <header class="bar">
   <button class="chip" id="metaChip" title="{{ui.changeTarget}}">{{ui.targetChip}} <b id="metaVal">20</b></button>
-  <div class="chip">{{ui.inningChip}} <b id="innVal">1</b></div>
+  <div class="chip" id="innChip">{{ui.inningChip}} <b id="innVal">1</b></div>
   <div class="spacer"></div>
   <button class="icon-btn" id="menuBtn" aria-label="{{ui.menu}}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -281,12 +348,14 @@ input.bad{border-color:#ff8a7a}
 
 <div class="dock" id="dock">
   <div class="banner" id="banner" hidden></div>
-  <button class="plus" id="plusBtn"><span class="ball w" id="plusBall" aria-hidden="true"></span><span class="pl" dir="ltr">+1</span> <small id="plusSub">{{js.plusSmall}}</small></button>
-  <div class="drow">
+  <div class="ctrls">
+    <button class="plus" id="plusBtn"><span class="ball w" id="plusBall" aria-hidden="true"></span><span class="pl" dir="ltr">+1</span> <small id="plusSub">{{js.plusSmall}}</small></button>
+    <!-- The separator is read by screen readers ("Miss · Bea to shoot") but the two parts are shown on two lines. -->
+    <button class="miss" id="missBtn"><span class="mw"></span><span class="sr sep"> · </span><span class="ms"></span></button>
     <button class="undo" id="undoBtn" aria-label="{{ui.undo}}" title="{{ui.undo}}">
       <svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      <span class="ul" aria-hidden="true">{{ui.undo}}</span>
     </button>
-    <button class="miss" id="missBtn"><span class="ml"></span></button>
   </div>
 </div>
 
@@ -310,6 +379,14 @@ input.bad{border-color:#ff8a7a}
       </div>
     </div>
     <p class="sub">{{ui.sub}}</p>
+
+    <div class="field" id="modeField">
+      <div class="lbl">{{ui.modeLabel}}</div>
+      <div class="chips" id="modeChips">
+        <button type="button" data-v="innings">{{ui.modeInnings}}</button><button type="button" data-v="points">{{ui.modePoints}}</button>
+      </div>
+      <p class="help">{{ui.modeHelp}}</p>
+    </div>
 
     <div class="field row2">
       <div><label class="lbl" for="n0"><span class="ball w"></span>{{ui.whiteBall}}</label><input type="text" id="n0" maxlength="24" autocomplete="off" placeholder="{{js.player1}}" enterkeyhint="next" dir="auto"></div>
@@ -417,9 +494,10 @@ const KEY = 'carambola.v1';
 const LANG_KEY = 'carom.lang';          // language picked in the switcher (shared by all pages)
 const CARRY_KEY = 'carom.carry';        // setup draft carried over a language switch (sessionStorage)
 const SENT_KEY = 'carom.sent';          // last game whose end was reported to analytics
+// mode: 'innings' (turns at the table, innings, runs) or 'points' (only a +1 per player, no turns).
 // names: '' = no name typed, shown as "Player 1" / "Player 2" in the page's language.
 // target: one per player (different only with a handicap).
-const DEFAULT_CFG = { names: ['', ''], target: [20, 20], limit: 0, equal: true, starter: 0 };
+const DEFAULT_CFG = { mode: 'innings', names: ['', ''], target: [20, 20], limit: 0, equal: true, starter: 0 };
 const MAX_NAME = 24;
 const MISS_GUARD = 600;                 // ms: a second miss this soon after the first one is a double tap
 const $ = s => document.querySelector(s);
@@ -451,6 +529,8 @@ function fmtDur(m) {
   return unitList ? unitList.format(parts) : parts.join(' ');
 }
 const nameOf = (p, names = S.cfg.names) => names[p] || t(p ? 'player2' : 'player1');
+// "Points only", as the setup sheet says it (a ui string, not one of the script's own).
+const modePointsLabel = () => $('#modeChips [data-v="points"]').textContent.trim();
 
 /* ---------- Anonymous analytics (GoatCounter, no cookies) ----------
    Only fixed event names and bucketed numbers are sent: never names or other text typed by the player. */
@@ -472,17 +552,19 @@ function trackStart(cfg) {
   const [a, b] = cfg.target;
   const target = a !== b ? 'handicap' : [10, 15, 20, 25, 30, 40, 50].includes(a) ? a : 'custom';
   const limit = !cfg.limit ? 'none' : [25, 30, 40, 50].includes(cfg.limit) ? cfg.limit : 'custom';
-  track(`game-start/target-${target}/limit-${limit}/equal-${cfg.equal ? 'on' : 'off'}`, 'Game started');
+  // Points only has no innings: no limit or equal innings to report.
+  track(cfg.mode === 'points' ? `game-start/target-${target}/mode-points`
+    : `game-start/target-${target}/limit-${limit}/equal-${cfg.equal ? 'on' : 'off'}/mode-innings`, 'Game started');
 }
 function trackEnd(st) {
   let sent = null;
   try { sent = localStorage.getItem(SENT_KEY); } catch (e) {}
   if (!S.gameId || sent === S.gameId) return;          // once per game, even after undo + finish again
   try { localStorage.setItem(SENT_KEY, S.gameId); } catch (e) {}
-  const innings = bucket(st.inn[S.cfg.starter], [10, 20, 30, 40, 50, 75], 1);
+  const innings = st.points ? 'mode-points' : 'innings-' + bucket(st.inn[S.cfg.starter], [10, 20, 30, 40, 50, 75], 1);
   const mins = S.startedAt && S.endedAt ? Math.floor((S.endedAt - S.startedAt) / 60000) : 0;
   const duration = bucket(mins, [9, 19, 29, 44, 59, 89, 119], 0);
-  track(`game-end/innings-${innings}/minutes-${duration}/${st.tie ? 'tie' : 'win'}`, 'Game finished');
+  track(`game-end/${innings}/minutes-${duration}/${st.tie ? 'tie' : 'win'}`, 'Game finished');
 }
 window.addEventListener('appinstalled', () => track('app-installed/' + I18N.lang, 'App installed'));
 
@@ -495,9 +577,10 @@ const toTargets = x => (Array.isArray(x) ? x : [x, x]).slice(0, 2).map(v => Math
 function upgrade(s, saved) {
   s.cfg = Object.assign(structuredClone(DEFAULT_CFG), s.cfg);
   s.cfg.target = toTargets(s.cfg.target);
+  if (s.cfg.mode !== 'points') s.cfg.mode = 'innings';           // saves from before the two modes: innings
   if (!Array.isArray(s.cfg.names) || s.cfg.names.length !== 2) s.cfg.names = ['', ''];
   s.history = (Array.isArray(s.history) ? s.history : []).filter(h => h && Array.isArray(h.names) && Array.isArray(h.score))
-    .map(h => ({ ...h, target: toTargets(h.target) }));
+    .map(h => ({ ...h, target: toTargets(h.target), mode: h.mode === 'points' ? 'points' : 'innings' }));
   if (!('endedAt' in saved)) {
     // Saved before the finish time was kept: a finished game's history entry was written when it ended.
     const h = s.history.find(h => h.id === s.gameId);
@@ -519,11 +602,13 @@ const firstRun = !S || !S.gameId;
 if (!S) S = freshState();
 
 /* ---------- Game logic: replay the event log ----------
-   Events: '+' carambola for the player at the table, 'x' miss (end of inning),
-           '-0' / '-1' correction (remove one point from player 0 / 1).
+   Events, with innings: '+' carambola for the player at the table, 'x' miss (end of inning).
+   Points only:          '+0' / '+1' a point for player 0 / 1.
+   Both modes:           '-0' / '-1' correction (remove one point from player 0 / 1).
    st.used: how many events were played (the rest come after the end of the game).
-   With trace, st.who lists who was at the table for each event. */
+   With trace, st.who lists who was at the table (points only: who scored) for each event. */
 function derive(cfg, events, trace) {
+  if (cfg.mode === 'points') return derivePoints(cfg, events, trace);
   const s = cfg.starter, o = 1 - s, T = cfg.target;
   const st = { score: [0, 0], runs: [[], []], run: 0, cur: s, inn: [0, 0], over: false, winner: null, tie: false, final: false, used: 0 };
   if (trace) st.who = [];
@@ -571,6 +656,23 @@ function derive(cfg, events, trace) {
   st.avg = [0, 1].map(p => st.inn[p] ? st.score[p] / st.inn[p] : null);
   return st;
 }
+// Points only: no turns, no innings. The first player to reach their own target wins.
+function derivePoints(cfg, events, trace) {
+  const T = cfg.target;
+  const st = { points: true, score: [0, 0], runs: [[], []], run: 0, cur: -1, inn: [0, 0], high: [0, 0], avg: [null, null],
+               over: false, winner: null, tie: false, final: false, used: 0 };
+  if (trace) st.who = [];
+  for (const e of events) {
+    if (st.over) break;
+    st.used++;
+    const p = +e[1];
+    if (trace) st.who.push(e[0] === '+' ? p : -1);
+    if (e === '+0' || e === '+1') {
+      if (++st.score[p] >= T[p]) { st.over = true; st.winner = p; }
+    } else if ((e === '-0' || e === '-1') && st.score[p] > 0) st.score[p]--;
+  }
+  return st;
+}
 window.__derive = derive; // for tests
 
 // A new configuration for the game in progress may only change what comes next: every event played so far
@@ -607,16 +709,18 @@ const panels = [0, 1].map(p => {
       </dl>
     </div>
     <div class="progress"><i></i></div>
-    <div class="series"></div>`;
+    <div class="series"></div>
+    <button class="pplus" data-act="plus"><span class="ball ${p ? 'y' : 'w'}" aria-hidden="true"></span><span class="pl" dir="ltr">+1</span><span class="sr pn"></span></button>`;
   el.addEventListener('click', ev => {
     const b = ev.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'minus') minus(p);
     else if (b.dataset.act === 'rename') rename(p);
+    else if (b.dataset.act === 'plus') plusFor(p);
   });
   panelsEl.insertBefore(el, $('#toast'));   // the panels come first, the toast stays last
   const q = s => el.querySelector(s);
   return { el, name: q('.name'), num: q('.num'), of: q('.of'), left: q('.left'), run: q('.run'), high: q('.high'),
-           avg: q('.avg'), inn: q('.inn'), bar: q('.progress i'), series: q('.series') };
+           avg: q('.avg'), inn: q('.inn'), bar: q('.progress i'), series: q('.series'), plus: q('.pplus'), pn: q('.pn') };
 });
 
 /* ---------- Actions ---------- */
@@ -635,13 +739,24 @@ function addEvent(e) {
   if (now.over) trackEnd(now);
   return true;
 }
-function plusOne() {
-  const p = derive(S.cfg, S.events).cur;
-  if (addEvent('+') && !calm.matches && panels[p].num.animate)
+const pts = () => S.cfg.mode === 'points';
+function pulse(p) {
+  if (!calm.matches && panels[p].num.animate)
     panels[p].num.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(1)' }], { duration: 120, easing: 'ease-out' });
 }
+// With innings: a point for the player at the table.
+function plusOne() {
+  if (pts()) return;
+  const p = derive(S.cfg, S.events).cur;
+  if (addEvent('+')) pulse(p);
+}
+// Points only: a point for player p.
+function plusFor(p) {
+  if (pts() && addEvent('+' + p)) pulse(p);
+}
 function miss() {
-  if (derive(S.cfg, S.events).over) { S.overClosed = false; render(); return; }
+  if (derive(S.cfg, S.events).over) { S.overClosed = false; render(); return; }   // "Game over · see the result"
+  if (pts()) return;
   const now = performance.now();
   if (now - lastMissAt < MISS_GUARD) return;          // double tap: the inning is already over
   if (addEvent('x')) lastMissAt = now;
@@ -660,10 +775,10 @@ function undo() {
   S.overClosed = false;
   lastMissAt = -Infinity;
   buzz(20);
-  const who = st.cur;
-  toast(e === '+' ? t('undoPlus', { name: iso(nameOf(who)) }) :
+  const who = e.length === 2 ? +e[1] : st.cur;       // '+0', '-1'…: the player is in the event
+  toast(e[0] === '+' ? t('undoPlus', { name: iso(nameOf(who)) }) :
         e === 'x' ? t('undoMiss', { name: iso(nameOf(who)) }) :
-        t('undoMinus', { name: iso(nameOf(+e[1])) }));
+        t('undoMinus', { name: iso(nameOf(who)) }));
   render();
 }
 // Same rules as the setup sheet: a name can't be empty or the same as the other player's.
@@ -703,15 +818,16 @@ function syncHistory(st) {
   const i = S.history.findIndex(h => h.id === S.gameId);
   const named = S.cfg.names[0] || S.cfg.names[1];    // two default names: not a head-to-head worth keeping
   if (st.over && named) {
-    const h = { id: S.gameId, at: S.endedAt || (i >= 0 ? S.history[i].at : Date.now()), names: [...S.cfg.names], score: [...st.score],
+    const h = { id: S.gameId, at: S.endedAt || (i >= 0 ? S.history[i].at : Date.now()), mode: S.cfg.mode, names: [...S.cfg.names], score: [...st.score],
                 inn: [...st.inn], high: [...st.high], winner: st.tie ? -1 : st.winner, target: [...S.cfg.target], mins: gameMinutes() };
     if (i >= 0) S.history[i] = h; else S.history.push(h);
   } else if (i >= 0) S.history.splice(i, 1);
 }
 // Head-to-head between the two current players, over every stored game they played against each other.
+// The averages only count games with innings (points-only games have none).
 function headToHead() {
   const [a, b] = S.cfg.names;
-  const r = { wins: [0, 0], ties: 0, pts: [0, 0], inn: [0, 0], games: 0 };
+  const r = { wins: [0, 0], ties: 0, pts: [0, 0], inn: [0, 0], games: 0, withInnings: 0 };
   if (!a && !b) return r;
   for (const h of S.history) {
     const ia = h.names.indexOf(a), ib = h.names.indexOf(b);
@@ -720,6 +836,8 @@ function headToHead() {
     if (h.winner === -1) r.ties++;
     else if (h.winner === ia) r.wins[0]++;
     else if (h.winner === ib) r.wins[1]++;
+    if (h.mode === 'points') continue;
+    r.withInnings++;
     r.pts[0] += h.score[ia]; r.inn[0] += h.inn[ia];
     r.pts[1] += h.score[ib]; r.inn[1] += h.inn[ib];
   }
@@ -745,12 +863,13 @@ function fitBar() {
   barEl.classList.remove('tight');
   if (barOverflows()) barEl.classList.add('tight');
 }
-// The miss label (a long name, some languages) gets smaller text rather than a third line.
-const missEl = $('#missBtn');
+// The miss label (a long name, some languages) gets smaller text rather than more lines.
+const missEl = $('#missBtn'), missWord = missEl.querySelector('.mw'), missSub = missEl.querySelector('.ms');
 function fitMiss() {
   missEl.classList.remove('long');
-  const l = missEl.firstElementChild;
-  if (l.scrollHeight > l.clientHeight + 1) missEl.classList.add('long');
+  if (pts() || !missEl.offsetHeight) return;
+  if (missEl.scrollHeight > missEl.clientHeight + 1 || missSub.scrollHeight > missSub.clientHeight + 1 ||
+      missWord.scrollWidth > missWord.clientWidth + 1) missEl.classList.add('long');
 }
 window.addEventListener('resize', () => { fitBar(); fitMiss(); });
 
@@ -761,11 +880,14 @@ function render() {
   if (!st.over) S.endedAt = null;
   else if (S.endedAt == null) S.endedAt = Date.now();      // the moment the game ended (kept for the summary)
 
+  document.body.classList.toggle('pts', !!st.points);
   panelsEl.dataset.d = Math.max(2, String(Math.max(...T)).length);   // digits of the score, for its size
   panels.forEach((P, p) => {
     P.el.classList.toggle('active', !st.over && st.cur === p);
     P.el.classList.toggle('won', st.over && st.winner === p);
     P.name.textContent = nameOf(p);
+    P.plus.disabled = st.over;
+    P.pn.textContent = ' ' + nameOf(p);
     P.num.textContent = st.score[p];
     P.of.textContent = '/' + T[p];
     const left = Math.max(0, T[p] - st.score[p]);
@@ -781,6 +903,7 @@ function render() {
   });
 
   $('#metaVal').textContent = T[0] === T[1] ? T[0] : `${T[0]} · ${T[1]}`;
+  $('#innChip').hidden = !!st.points;
   $('#innVal').textContent = st.inn[s] + (cfg.limit ? `/${cfg.limit}` : '');
 
   // The dock: +1 for the player at the table ("carom", then the run once there is one), undo and miss.
@@ -790,7 +913,8 @@ function render() {
   $('#undoBtn').disabled = !S.events.length;
 
   const banner = $('#banner');
-  if (st.final && !st.over) {
+  if (st.points) banner.hidden = true;
+  else if (st.final && !st.over) {
     banner.hidden = false;
     banner.textContent = t('bannerFinal', { name: iso(nameOf(o)), n: T[o] - st.score[o] });
   } else if (!st.over && cfg.limit && st.inn[s] === cfg.limit) {
@@ -798,17 +922,21 @@ function render() {
     banner.textContent = t('bannerLimit', { limit: cfg.limit });
   } else banner.hidden = true;
 
-  const miss = $('#missBtn'), label = miss.firstElementChild;
-  miss.classList.toggle('done', st.over);
-  if (st.over) label.textContent = t('gameOverBtn');
-  else if (derive(cfg, S.events.concat('x')).over) {
+  // Miss: the miss word large ("Miss"), the rest as a second line ("Bea to shoot", or "Game over" in the
+  // last inning). Once the game is over: "Game over" and "see the result" (points only: just that button).
+  const halves = k => { const [a, ...b] = t(k).split(' · '); return [a, b.join(' · ')]; };
+  missEl.classList.toggle('done', st.over);
+  if (st.over) {
+    const [a, b] = halves('gameOverBtn');
+    missWord.textContent = a; missSub.textContent = b;
+  } else if (!st.points && derive(cfg, S.events.concat('x')).over) {
     // The last inning of the game: a miss ends it, so nobody else comes to the table ("Miss · Game over").
-    label.textContent = t('missBtn').split(' · ')[0] + ' · ' + t('gameOverBtn').split(' · ')[0];
-  } else {
-    const [before, after = ''] = t('missBtn').split('{name}');
+    missWord.textContent = halves('missBtn')[0]; missSub.textContent = halves('gameOverBtn')[0];
+  } else if (!st.points) {
+    const [a, b] = halves('missBtn'), [before, after = ''] = b.split('{name}');
     const to = document.createElement('span');
     to.className = 'to'; to.dir = 'auto'; to.textContent = nameOf(1 - st.cur);
-    label.replaceChildren(before, to, after);
+    missWord.textContent = a; missSub.replaceChildren(before, to, after);
   }
 
   // Layout reads last, after every change above, so the page is laid out once and not per panel.
@@ -823,22 +951,23 @@ function render() {
 
 function renderOver(st) {
   const ov = $('#overOv');
-  if (!st.over || S.overClosed || !$('#setupOv').hidden) { ov.hidden = true; return; }
+  if (!st.over || S.overClosed || !$('#setupOv').hidden) {
+    hideSheet(ov);
+    return;
+  }
   const { cfg } = S;
   $('#overIcon').textContent = st.tie ? '🤝' : '🏆';
   $('#overTitle').textContent = st.tie ? t('tie') : t('wins', { name: iso(nameOf(st.winner)) });
   $('#overScore').textContent = `${st.score[0]} – ${st.score[1]}`;
   const mins = gameMinutes();
-  $('#overSub').textContent = t('innings', { n: st.inn[cfg.starter] }) + (mins ? ` · ${fmtDur(mins)}` : '');
+  // Points only: no innings, average or high run, just the points (and the mode and duration under the score).
+  $('#overSub').textContent = [st.points ? modePointsLabel() : t('innings', { n: st.inn[cfg.starter] }), mins && fmtDur(mins)].filter(Boolean).join(' · ');
   const avg = p => st.avg[p] === null ? '—' : fmtAvg(st.avg[p]);
+  const row = (k, a, b) => `<tr><th>${esc(t(k))}</th><td>${a}</td><td>${b}</td></tr>`;
   $('#overStats').innerHTML = `
     <thead><tr><th></th><th dir="auto">${esc(nameOf(0))}</th><th dir="auto">${esc(nameOf(1))}</th></tr></thead>
-    <tbody>
-      <tr><th>${esc(t('rowPoints'))}</th><td>${st.score[0]}</td><td>${st.score[1]}</td></tr>
-      <tr><th>${esc(t('rowInnings'))}</th><td>${st.inn[0]}</td><td>${st.inn[1]}</td></tr>
-      <tr><th>${esc(t('rowAvg'))}</th><td>${avg(0)}</td><td>${avg(1)}</td></tr>
-      <tr><th>${esc(t('rowHigh'))}</th><td>${st.high[0]}</td><td>${st.high[1]}</td></tr>
-    </tbody>`;
+    <tbody>${row('rowPoints', st.score[0], st.score[1])}${st.points ? '' :
+      row('rowInnings', st.inn[0], st.inn[1]) + row('rowAvg', avg(0), avg(1)) + row('rowHigh', st.high[0], st.high[1])}</tbody>`;
   const tl = tallyText();
   $('#overTally').textContent = tl ? t('historyPrefix', { tally: tl }) : '';
   $('#shareBtn').hidden = typeof navigator.share !== 'function';
@@ -852,6 +981,7 @@ function shareText(st) {
   const mins = gameMinutes();
   const avg = p => st.avg[p] === null ? '—' : fmtAvg(st.avg[p]);
   const url = ($('link[rel=canonical]') || location).href.replace(/^https?:\/\//, '');
+  if (st.points) return [`${n[0]} ${st.score[0]} – ${st.score[1]} ${n[1]}` + (mins ? ` · ${fmtDur(mins)}` : ''), url].join('\n');
   return [
     `${n[0]} ${st.score[0]} – ${st.score[1]} ${n[1]} · ${t('innings', { n: st.inn[S.cfg.starter] })}` + (mins ? ` · ${fmtDur(mins)}` : ''),
     `${t('rowAvg')} ${avg(0)} – ${avg(1)} · ${t('rowHigh')} ${st.high[0]} – ${st.high[1]}`,
@@ -879,9 +1009,15 @@ function bindChips(box, input, key, parse) {
   });
   return sync;
 }
+const syncMode = bindChips($('#modeChips'), null, 'mode', String);
 const syncLimit = bindChips($('#limitChips'), $('#limitIn'), 'limit', Number);
 const syncEqual = bindChips($('#equalChips'), null, 'equal', v => v === '1');
 const syncStarter = bindChips($('#starterChips'), null, 'starter', Number);
+// Points only has no turns: who breaks, the innings limit and equal innings don't apply.
+function syncModeFields() {
+  for (const id of ['#starterField', '#limitField', '#equalField']) $(id).hidden = draft.mode === 'points';
+}
+$('#modeChips').addEventListener('click', syncModeFields);
 
 // Target: the chips (or "Other") set both players' target; with the handicap on, each player has their own.
 const tChips = $('#targetChips'), tIn = $('#targetIn'), hcBtn = $('#hcBtn'), tIns = [$('#t0'), $('#t1')];
@@ -946,8 +1082,9 @@ function openSetup(carried) {
   $('#n0').value = draft.names[0]; $('#n1').value = draft.names[1];
   tIns.forEach(el => el.classList.remove('bad'));
   hideCfgErr();
-  syncNames(); syncTarget(); syncLimit(); syncEqual(); syncStarter();
-  // Who breaks can't change in the middle of a game (Save keeps it): only for a new one.
+  syncNames(); syncTarget(); syncLimit(); syncEqual(); syncStarter(); syncMode(); syncModeFields();
+  // The mode and who breaks can't change in the middle of a game (Save keeps them): only for a new one.
+  $('#modeChips').querySelectorAll('button').forEach(b => { b.disabled = inProgress; });
   $('#starterChips').querySelectorAll('button').forEach(b => { b.disabled = inProgress; });
   $('#setupTitle').textContent = inProgress ? t('settings') : t('newGame');
   // Mid-game, saving is the main action; starting over is the second one.
@@ -962,7 +1099,7 @@ function openSetup(carried) {
   const recent = S.history.slice(-8).reverse();
   $('#histBox').hidden = !recent.length;
   $('#histTally').textContent = tallyText(h2h);
-  $('#histAvg').textContent = h2h.games ? `${t('rowAvg')} · ${iso(nameOf(0))} ${avgText(h2h.pts[0], h2h.inn[0])} – ${avgText(h2h.pts[1], h2h.inn[1])} ${iso(nameOf(1))}` : '';
+  $('#histAvg').textContent = h2h.withInnings ? `${t('rowAvg')} · ${iso(nameOf(0))} ${avgText(h2h.pts[0], h2h.inn[0])} – ${avgText(h2h.pts[1], h2h.inn[1])} ${iso(nameOf(1))}` : '';
   const ul = $('#histList'); ul.innerHTML = '';
   for (const h of recent) {
     const li = document.createElement('li');
@@ -972,25 +1109,35 @@ function openSetup(carried) {
     const b = document.createElement('b');
     b.textContent = `${iso(nameOf(0, h.names))} ${h.score[0]} – ${h.score[1]} ${iso(nameOf(1, h.names))}`;
     const meta = document.createElement('span');
-    meta.textContent = `${d} · ${t('innShort', { n: Math.max(...h.inn) })}`;
+    const pointsOnly = h.mode === 'points';                 // no innings, no averages
+    meta.textContent = `${d} · ${pointsOnly ? modePointsLabel() : t('innShort', { n: Math.max(...h.inn) })}`;
     top.append(b, meta);
-    const avg = document.createElement('div');
-    avg.className = 'ha';
-    avg.textContent = `${t('rowAvg')} ${avgText(h.score[0], h.inn[0])} – ${avgText(h.score[1], h.inn[1])}`;
-    li.append(top, avg); ul.appendChild(li);
+    li.append(top);
+    if (!pointsOnly) {
+      const avg = document.createElement('div');
+      avg.className = 'ha';
+      avg.textContent = `${t('rowAvg')} ${avgText(h.score[0], h.inn[0])} – ${avgText(h.score[1], h.inn[1])}`;
+      li.append(avg);
+    }
+    ul.appendChild(li);
   }
   $('#setupOv').hidden = false;
   $('#setupOv .sheet').scrollTop = 0;
   $('#overOv').hidden = true;
 }
-function closeSetup() { $('#setupOv').hidden = true; render(); }
+// A hidden sheet keeps no focus: the keyboard shortcuts work again at once.
+function hideSheet(ov) {
+  ov.hidden = true;
+  if (ov.contains(document.activeElement)) document.activeElement.blur();
+}
+function closeSetup() { hideSheet($('#setupOv')); render(); }
 function closeOver() { S.overClosed = true; render(); }
 function readDraft() {
   const names = [$('#n0').value.trim(), $('#n1').value.trim()].map(n => n.slice(0, MAX_NAME));
   const target = draft.hc ? draft.target.map(v => Math.min(999, v | 0)) : [0, 0].map(() => Math.min(999, Math.max(1, draft.target[0] | 0)));
-  return { names, target, limit: Math.max(0, draft.limit | 0), equal: draft.equal, starter: draft.starter, hc: draft.hc };
+  return { mode: draft.mode === 'points' ? 'points' : 'innings', names, target, limit: Math.max(0, draft.limit | 0), equal: draft.equal, starter: draft.starter, hc: draft.hc };
 }
-const cfgOf = d => ({ names: d.names, target: d.target, limit: d.limit, equal: d.equal, starter: d.starter });
+const cfgOf = d => ({ mode: d.mode, names: d.names, target: d.target, limit: d.limit, equal: d.equal, starter: d.starter });
 // Names are optional (an empty one is "Player 1" / "Player 2"), but the two must be different.
 function namesOk(d) {
   const err = $('#nameErr');
@@ -1015,15 +1162,15 @@ $('#startBtn').addEventListener('click', () => {
   if (!namesOk(d) || !targetsOk(d)) return;
   const st = derive(S.cfg, S.events);
   if (S.gameId && S.events.length && !st.over && !confirm(t('confirmNew'))) return;
-  $('#setupOv').hidden = true;
+  hideSheet($('#setupOv'));
   newGame(cfgOf(d));
   trackStart(S.cfg);
-  toast(t('breaksToast', { name: iso(nameOf(S.cfg.starter)) }));
+  if (!pts()) toast(t('breaksToast', { name: iso(nameOf(S.cfg.starter)) }));
 });
 $('#applyBtn').addEventListener('click', () => {
   const d = readDraft();
   if (!namesOk(d) || !targetsOk(d)) return;
-  const cfg = { ...cfgOf(d), starter: S.cfg.starter };   // keep who broke, keep the score
+  const cfg = { ...cfgOf(d), mode: S.cfg.mode, starter: S.cfg.starter };   // keep the mode and who broke, keep the score
   if (!keepsPast(cfg)) {
     // Show the error under the setting that is too low (the first one, if more than one is).
     const field = ['target', 'limit', 'equal'].find(k => !keepsPast({ ...S.cfg, [k]: cfg[k] })) || 'target';
@@ -1075,9 +1222,9 @@ document.querySelectorAll('a[data-lang]').forEach(a => a.addEventListener('click
 
 /* ---------- Game over sheet ---------- */
 $('#rematchBtn').addEventListener('click', () => {
-  newGame({ ...S.cfg, starter: 1 - S.cfg.starter });
+  newGame({ ...S.cfg, starter: 1 - S.cfg.starter });       // same mode; with innings the other player breaks
   track('rematch', 'Rematch');
-  toast(t('rematchToast', { name: iso(nameOf(S.cfg.starter)) }));
+  toast(pts() ? $('#rematchBtn').textContent.trim() : t('rematchToast', { name: iso(nameOf(S.cfg.starter)) }));
 });
 $('#shareBtn').addEventListener('click', () => {
   const st = derive(S.cfg, S.events);
@@ -1105,7 +1252,11 @@ document.addEventListener('keydown', ev => {
   }
   // Inside the sheets the keys do what they do on the focused element.
   if (!$('#setupOv').hidden || ev.target.matches('input, select') || ev.target.closest('.overlay')) return;
-  if (ev.key === ' ' || ev.key === '+') { ev.preventDefault(); plusOne(); }
+  // Points only: 1 / 2, or the arrow towards the player's panel (white is on the start side: the right in RTL).
+  const rtl = I18N.dir === 'rtl', keys = { 1: 0, 2: 1, ArrowLeft: rtl ? 1 : 0, ArrowRight: rtl ? 0 : 1 };
+  const p = Object.hasOwn(keys, ev.key) ? keys[ev.key] : undefined;
+  if (pts() && p !== undefined) { ev.preventDefault(); plusFor(p); }
+  else if (ev.key === ' ' || ev.key === '+') { ev.preventDefault(); plusOne(); }
   else if (ev.key === 'Enter' || ev.key === 'f') { ev.preventDefault(); miss(); }
   else if (ev.key === 'Backspace' || ev.key === 'z') { ev.preventDefault(); undo(); }
 });

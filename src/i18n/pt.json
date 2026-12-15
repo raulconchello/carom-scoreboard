@@ -24,6 +24,10 @@
     "menu": "Ajustes e nova partida",
     "language": "Idioma",
     "sub": "Bilhar de carambola · dois jogadores",
+    "modeLabel": "Pontuação",
+    "modeInnings": "Com entradas",
+    "modePoints": "Só pontos",
+    "modeHelp": "Só pontos: um botão +1 para cada jogador, sem turnos nem entradas.",
     "whiteBall": "Bola branca",
     "yellowBall": "Bola amarela",
     "breaks": "Quem começa",
@@ -107,6 +111,7 @@
       "Um botão grande de +1 para o jogador que está na mesa e um toque para encerrar a entrada quando ele erra.",
       "Entradas, série atual, melhor série e média dos dois jogadores, e a série de cada entrada.",
       "Partidas de quantos pontos quiser, limite de entradas opcional e igualar entradas.",
+      "Dois modos de pontuação: com entradas ou só pontos, com um botão +1 para cada jogador.",
       "Desfazer e correção de −1 para cada jogador.",
       "Resumo da partida, revanche e histórico de confrontos.",
       "Mantém a tela ligada, não perde a partida ao recarregar a página e funciona offline. Sem criar conta e sem anúncios."

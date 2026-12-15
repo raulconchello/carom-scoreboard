@@ -24,6 +24,10 @@
     "menu": "Réglages et nouvelle partie",
     "language": "Langue",
     "sub": "Billard carambole · deux joueurs",
+    "modeLabel": "Comptage",
+    "modeInnings": "Avec reprises",
+    "modePoints": "Points seuls",
+    "modeHelp": "Points seuls : un bouton +1 par joueur, sans tour de jeu ni reprises.",
     "whiteBall": "Bille blanche",
     "yellowBall": "Bille jaune",
     "breaks": "Qui commence",
@@ -107,6 +111,7 @@
       "Un grand bouton +1 pour le joueur à la table et une seule touche pour terminer la reprise quand il manque.",
       "Reprises, série en cours, meilleure série et moyenne des deux joueurs, avec la série de chaque reprise.",
       "Parties sur n’importe quelle distance, limite de reprises facultative et reprise d’égalisation.",
+      "Deux modes de comptage : avec reprises, ou points seuls, avec un bouton +1 pour chaque joueur.",
       "Annulation de la dernière action et correction de −1 pour chaque joueur.",
       "Résumé de la partie, revanche et bilan des confrontations.",
       "Garde l’écran allumé, résiste au rechargement de la page et fonctionne hors ligne. Sans inscription ni publicité."

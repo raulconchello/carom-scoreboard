@@ -24,6 +24,10 @@
     "menu": "Ajustes y nueva partida",
     "language": "Idioma",
     "sub": "Billar de carambola · dos jugadores",
+    "modeLabel": "Puntuación",
+    "modeInnings": "Con entradas",
+    "modePoints": "Solo puntos",
+    "modeHelp": "Solo puntos: un botón +1 por jugador, sin turnos ni entradas.",
     "whiteBall": "Bola blanca",
     "yellowBall": "Bola amarilla",
     "breaks": "Quién sale",
@@ -107,6 +111,7 @@
       "Un botón grande de +1 para el jugador que está en la mesa y un toque para cerrar la entrada cuando falla.",
       "Entradas, serie actual, serie mayor y promedio de los dos jugadores, y la serie de cada entrada.",
       "Partidas a cualquier número de carambolas, límite de entradas opcional e igualar entradas.",
+      "Dos modos de juego: con entradas, o solo puntos, con un botón +1 para cada jugador.",
       "Deshacer y corrección de −1 para cada jugador.",
       "Resumen de la partida, revancha e historial de enfrentamientos.",
       "Mantiene la pantalla encendida, no pierde la partida al recargar y funciona sin conexión. Sin registro ni anuncios."

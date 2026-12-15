@@ -24,6 +24,10 @@
     "menu": "Einstellungen und neue Partie",
     "language": "Sprache",
     "sub": "Karambolage-Billard · zwei Spieler",
+    "modeLabel": "Zählweise",
+    "modeInnings": "Mit Aufnahmen",
+    "modePoints": "Nur Punkte",
+    "modeHelp": "Nur Punkte: ein +1-Knopf pro Spieler, ohne Aufnahmen und Reihenfolge.",
     "whiteBall": "Weißer Ball",
     "yellowBall": "Gelber Ball",
     "breaks": "Anstoß",
@@ -107,6 +111,7 @@
       "Großer +1-Knopf für den Spieler am Stoß und ein Tipp, um die Aufnahme zu beenden.",
       "Aufnahmen, laufende Serie, Höchstserie und Durchschnitt (GD) beider Spieler sowie die Serie jeder Aufnahme.",
       "Partien auf jede beliebige Distanz, optionale Aufnahmebegrenzung und Nachstoß.",
+      "Zwei Zählweisen: mit Aufnahmen oder nur Punkte, mit einem +1-Knopf für jeden Spieler.",
       "Rückgängig und eine −1-Korrektur für jeden Spieler.",
       "Zusammenfassung der Partie, Revanche und direkter Vergleich.",
       "Hält den Bildschirm an, übersteht ein Neuladen der Seite und funktioniert offline. Ohne Anmeldung, ohne Werbung."

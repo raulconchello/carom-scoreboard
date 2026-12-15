@@ -11,23 +11,28 @@ script with no dependencies builds one page per language from a single template.
 
 ## Features
 
+- Two scoring modes, chosen in the settings: **with innings** (turns at the table, innings, runs
+  and averages) or **points only** (no turns: each player has their own +1 button, and the first
+  to reach their target wins).
 - Asks for both players' names (white ball / yellow ball) and who breaks. Names are optional: an
   empty field becomes "Player 1" / "Player 2". Tap a name on the scoreboard to rename a player.
 - Two equal player panels that never move or resize between innings, and a control dock that is
-  always fully visible: a big **+1** for the player at the table (with the current run), **miss**
-  to end the inning (a second tap within 600 ms is ignored), **undo**, and a **−1** correction for
-  each player. The dock sits at the bottom, or in a column at the end side on landscape phones.
-  The keyboard works too: Space or `+` for +1, Enter or `f` for a miss, Backspace or `z` to undo.
+  always fully visible: a big **+1** for the player at the table (with the current run), an
+  equally big **miss** to end the inning (a second tap within 600 ms is ignored), a small
+  **undo**, and a **−1** correction for each player. The dock sits at the bottom (+1 and miss
+  stacked on phones, side by side on short phones and wider screens), or in a column at the end
+  side on landscape phones. The keyboard works too: Space or `+` for +1, Enter or `f` for a miss,
+  Backspace or `z` to undo; in points only, `1` / `2` or ← / → give a point to player 1 / 2.
 - Any target score, an optional handicap (a different target for each player), an optional
   innings limit, and equal innings: if the player who broke reaches their target, the opponent
-  gets one last inning to tie.
+  gets one last inning to tie (innings limit and equal innings only with innings).
 - Innings, current run, high run and average for both players, plus the run of every inning.
 - Settings can be changed during a game without restarting. A change that would rewrite what
   already happened (for example a target below the current score) is refused.
 - Game summary with the game's duration, rematch (the other player breaks), a **Share** button
   for the result as plain text (where the browser can share), and a head-to-head record with
-  each player's average over all their games against each other. Games between two default
-  names are not kept in the history.
+  each player's average over all their games against each other (games with innings only).
+  Games between two default names are not kept in the history.
 - Everything is saved in the browser's `localStorage`, so a reload never loses the game.
 - Keeps the screen awake while scoring, can be installed to the home screen (web app manifest),
   and works offline through a service worker.
@@ -115,6 +120,8 @@ mostly at a 360×780 phone viewport. It covers:
 - the scoreboard at 360×780, 390×664, 375×548, 360×640, 844×390, 780×360, 820×1180 and 1280×800
   in several languages: +1, miss and undo are never covered, the last-inning banner is always
   fully visible, nothing overflows sideways, and the panels keep their size between innings;
+- the same checks for points only (both +1 buttons, −1 and undo), and a full points-only game:
+  winning, undo after the end, −1, rematch, history, handicap, the locked mode and the keyboard;
 - settings changed mid-game, the sheets (close button, Escape, backdrop), the miss double-tap
   guard, the game duration (with a fake clock), handicap games, default names and renaming,
   the share button, the history averages, and saved games from older versions;
@@ -197,8 +204,9 @@ words and bucketed numbers:
 
 | Event path | When |
 | --- | --- |
-| `game-start/target-{10…50\|custom\|handicap}/limit-{none\|25…50\|custom}/equal-{on\|off}` | a game starts |
-| `game-end/innings-{1-10\|…\|76+}/minutes-{0-9\|…\|120+}/{win\|tie}` | a game ends (once per game) |
+| `game-start/target-{10…50\|custom\|handicap}/limit-{none\|25…50\|custom}/equal-{on\|off}/mode-innings` | a game with innings starts |
+| `game-start/target-{10…50\|custom\|handicap}/mode-points` | a points-only game starts |
+| `game-end/{innings-1-10\|…\|innings-76+\|mode-points}/minutes-{0-9\|…\|120+}/{win\|tie}` | a game ends (once per game) |
 | `rematch` | rematch from the game-over screen |
 | `share` | Share tapped on the game-over screen |
 | `language-switch/{from}-to-{to}` | language changed in the picker |
