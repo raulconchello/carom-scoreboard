@@ -90,6 +90,8 @@
     "errOne": "Der Name eines Spielers fehlt.",
     "errSame": "Die beiden Spieler brauchen verschiedene Namen.",
     "confirmNew": "Neue Partie starten? Der aktuelle Spielstand geht verloren.",
+    "endGame": "Partie beenden",
+    "confirmEnd": "Partie jetzt beenden? Der aktuelle Spielstand wird zum Endergebnis.",
     "saved": "Änderungen gespeichert",
     "confirmClear": "Den gesamten Partieverlauf löschen?",
     "breaksToast": "{name} hat den Anstoß",

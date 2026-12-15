@@ -90,6 +90,8 @@
     "errOne": "Manca il nome di un giocatore.",
     "errSame": "I due giocatori devono avere nomi diversi.",
     "confirmNew": "Iniziare una nuova partita? Il punteggio attuale andrà perso.",
+    "endGame": "Termina la partita",
+    "confirmEnd": "Terminare la partita adesso? Il punteggio attuale sarà il risultato finale.",
     "saved": "Modifiche salvate",
     "confirmClear": "Cancellare tutto lo storico delle partite?",
     "breaksToast": "Inizia {name}",

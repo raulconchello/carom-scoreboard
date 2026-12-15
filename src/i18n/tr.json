@@ -90,6 +90,8 @@
     "errOne": "Bir oyuncunun ismi eksik.",
     "errSame": "İki oyuncunun isimleri farklı olmalı.",
     "confirmNew": "Yeni maç başlatılsın mı? Mevcut skor silinecek.",
+    "endGame": "Maçı bitir",
+    "confirmEnd": "Maç şimdi bitirilsin mi? Mevcut skor nihai sonuç olacak.",
     "saved": "Değişiklikler kaydedildi",
     "confirmClear": "Tüm maç geçmişi silinsin mi?",
     "breaksToast": "Açılış: {name}",

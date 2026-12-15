@@ -90,6 +90,8 @@
     "errOne": "De naam van een speler ontbreekt.",
     "errSame": "Geef de twee spelers verschillende namen.",
     "confirmNew": "Nieuwe partij beginnen? De huidige stand gaat verloren.",
+    "endGame": "Partij beëindigen",
+    "confirmEnd": "De partij nu beëindigen? De huidige stand wordt de einduitslag.",
     "saved": "Wijzigingen opgeslagen",
     "confirmClear": "De hele geschiedenis van partijen wissen?",
     "breaksToast": "{name} begint",

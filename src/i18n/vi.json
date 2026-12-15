@@ -90,6 +90,8 @@
     "errOne": "Còn thiếu tên một người chơi.",
     "errSame": "Hai người chơi cần có tên khác nhau.",
     "confirmNew": "Bắt đầu ván mới? Điểm của ván hiện tại sẽ bị mất.",
+    "endGame": "Kết thúc ván",
+    "confirmEnd": "Kết thúc ván ngay bây giờ? Điểm hiện tại sẽ là kết quả cuối cùng.",
     "saved": "Đã lưu thay đổi",
     "confirmClear": "Xóa toàn bộ lịch sử các ván đấu?",
     "breaksToast": "{name} khai cuộc",

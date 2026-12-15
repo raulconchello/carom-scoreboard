@@ -113,6 +113,12 @@ main[data-d="3"]{--k:2.38}
 @container panel (max-height:136px){.stats>div:nth-child(n+3),.progress{display:none}.p-head{min-height:32px}.name{padding-block:2px;font-size:18px}.minus{height:32px} }
 @container panel (max-aspect-ratio:1/1) and (max-height:330px){.series{display:none} }
 @container panel (max-aspect-ratio:1/1) and (max-height:290px){.left{display:none}.score{--lh:0px} }
+/* No limit: no "/target", "to go" or progress bar, so the digits get that room too (--k as above, without "/target"). */
+.open .of,.open .left,.open .progress{display:none}
+.open .score{--lh:0px}
+.open main{--k:1.22}
+.open main[data-d="3"]{--k:1.82}
+.open main[data-d="4"]{--k:2.42}
 /* Points only: the panel also holds the +1 button. */
 @container panel (max-height:290px){.pts .left{display:none}.pts .score{--lh:0px} }
 @container panel (max-height:236px){.pts .progress{display:none}.pts .p-head{min-height:32px}.pts .name{padding-block:2px;font-size:18px}.pts .minus{height:32px} }
@@ -182,12 +188,27 @@ main[data-d="3"]{--k:2.38}
 .pts .miss.done .mw,.pts .miss.done .ms{font-size:15px;line-height:1.2;font-weight:700;-webkit-line-clamp:1}
 .pts .miss .sep{position:static;width:auto;height:auto;clip:auto;overflow:visible}
 
-/* Sheets */
-.overlay{position:fixed;inset:0;background:rgb(0 0 0 / .62);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+/* Sheets: a centred card on tablets and computers, with margins that keep it below the top bar
+   (and the dimmed backdrop around it, a tap there closes it). */
+.overlay{
+  position:fixed;inset:0;background:rgb(0 0 0 / .62);display:flex;align-items:center;justify-content:center;z-index:10;
+  padding:calc(72px + env(safe-area-inset-top)) 24px calc(72px + env(safe-area-inset-bottom));
+}
 .sheet{
-  position:relative;width:100%;max-width:520px;max-height:94dvh;overflow:auto;overscroll-behavior:contain;background:var(--panel);
-  border-radius:22px 22px 0 0;border-top:1px solid var(--line);
-  padding:20px 16px calc(18px + env(safe-area-inset-bottom));user-select:text;-webkit-user-select:text;
+  --pt:20px;--px:16px;--pb:18px;          /* top, side and bottom padding (the sticky start button spans them) */
+  position:relative;width:100%;max-width:520px;max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--panel);
+  border-radius:22px;border:1px solid var(--line);
+  padding:var(--pt) var(--px) var(--pb);user-select:text;-webkit-user-select:text;
+}
+/* Phones (narrow, or short in landscape): the sheets fill the screen, nothing of the board shows behind them,
+   and their content keeps clear of the notch and the rounded corners. */
+@media (max-width:599px),(max-height:600px){
+  .overlay{padding:0;background:var(--panel)}
+  .sheet{
+    --pt:calc(20px + env(safe-area-inset-top));--pb:calc(18px + env(safe-area-inset-bottom));
+    --px:max(16px,50vw - 300px,env(safe-area-inset-left) + 8px,env(safe-area-inset-right) + 8px);
+    max-width:none;height:100%;max-height:none;border:0;border-radius:0;
+  }
 }
 .brand{display:flex;align-items:center;gap:9px;margin:-4px 0 12px;font-size:15px;line-height:1.25;color:var(--muted);font-weight:700}
 .titlerow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
@@ -195,7 +216,7 @@ main[data-d="3"]{--k:2.38}
 .tr-end{display:flex;align-items:center;gap:8px;margin-inline-start:auto;max-width:100%;min-width:0}
 .x{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--muted);display:grid;place-items:center}
 .x svg{width:20px;height:20px}
-.over .x{position:absolute;top:12px;inset-inline-end:12px}
+.over .x{position:absolute;top:calc(var(--pt) - 8px);inset-inline-end:calc(var(--px) - 4px)}
 .mark{display:inline-flex;flex:none}
 .mark .ball{width:13px;height:13px}
 .mark .ball+.ball{margin-inline-start:-3px}
@@ -227,11 +248,13 @@ input:focus{outline:2px solid var(--cloth);outline-offset:-1px}
 input.bad{border-color:#ff8a7a}
 .btns{display:grid;gap:10px;margin-top:22px}
 /* First visit: the start button stays in sight while the form is scrolled. */
-.btns.sticky{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:1;margin-inline:-16px;padding:12px 16px calc(18px + env(safe-area-inset-bottom));background:var(--panel);box-shadow:0 -10px 14px -10px rgb(0 0 0 / .7)}
+.btns.sticky{position:sticky;bottom:calc(-1 * var(--pb));z-index:1;margin-inline:calc(-1 * var(--px));padding:12px var(--px) var(--pb);background:var(--panel);box-shadow:0 -10px 14px -10px rgb(0 0 0 / .7)}
 .btn{min-height:54px;padding:8px 14px;line-height:1.2;border-radius:14px;font-size:18px;font-weight:700;width:100%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn svg{width:20px;height:20px;flex:none}
 .btn.primary{background:var(--cloth);border-color:var(--cloth);color:#04212e}
 .btn.link{border:0;min-height:44px;color:var(--muted);font-weight:600}
+.btn.danger{color:#ff9d8f;border-color:rgb(255 138 122 / .45)}   /* end the game: secondary, but not harmless */
+.btn.danger:active{background:rgb(255 138 122 / .12)}
 .privacy,.report{display:flex;align-items:flex-start;gap:8px;margin-top:16px;font-size:13px;line-height:1.4;color:var(--muted)}
 .report{margin-top:10px}
 .privacy svg,.report svg{width:16px;height:16px;flex:none;margin-top:1px}
@@ -258,7 +281,9 @@ input.bad{border-color:#ff8a7a}
 .langs a{color:var(--text);text-decoration:none;padding:4px 0}
 .langs a[aria-current]{color:var(--cloth);font-weight:700}
 
-.over{text-align:center}
+.over{text-align:center;display:flex;flex-direction:column}
+.over>.trophy{margin-top:auto}          /* full screen: the result in the middle (and scrollable if it doesn't fit) */
+.over>.btns{margin-bottom:auto}
 .trophy{font-size:52px;line-height:1}
 .over h2{font-size:26px;margin-top:8px;overflow-wrap:anywhere}
 .final{font-size:54px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0 6px;letter-spacing:-.02em}
@@ -408,11 +433,11 @@ input.bad{border-color:#ff8a7a}
         <button type="button" data-v="10">10</button><button type="button" data-v="15">15</button>
         <button type="button" data-v="20">20</button><button type="button" data-v="25">25</button>
         <button type="button" data-v="30">30</button><button type="button" data-v="40">40</button>
-        <button type="button" data-v="50">50</button>
+        <button type="button" data-v="50">50</button><button type="button" data-v="0">{{ui.noLimit}}</button>
         <input type="number" id="targetIn" placeholder="{{ui.otherTarget}}" min="1" max="999" inputmode="numeric" aria-label="{{ui.customTarget}}">
       </div>
-      <!-- Handicap: a different target for each player -->
-      <div class="chips hc">
+      <!-- Handicap: a different target for each player (not with no limit) -->
+      <div class="chips hc" id="hcRow">
         <button type="button" id="hcBtn" aria-pressed="false">{{ui.handicap}}</button>
         <span class="hcins" id="hcIns" hidden>
           <label class="hcin"><span class="ball w"></span><span class="sr" id="hcL0">{{ui.whiteBall}}</span><input type="number" id="t0" min="1" max="999" inputmode="numeric" aria-labelledby="targetLbl hcL0"></label>
@@ -442,6 +467,11 @@ input.bad{border-color:#ff8a7a}
 
     <div class="btns sticky" id="setupBtns">
       <button class="btn primary" id="applyBtn" hidden>{{ui.apply}}</button>
+      <!-- During a game: end it now, the score as it is is the result (undo takes it back) -->
+      <button class="btn danger" id="endBtn" hidden>
+        <svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>
+        <span>{{js.endGame}}</span>
+      </button>
       <button class="btn primary" id="startBtn">{{js.start}}</button>
       <button class="btn link" id="closeSetup" hidden>{{ui.back}}</button>
     </div>
@@ -496,7 +526,7 @@ const CARRY_KEY = 'carom.carry';        // setup draft carried over a language s
 const SENT_KEY = 'carom.sent';          // last game whose end was reported to analytics
 // mode: 'innings' (turns at the table, innings, runs) or 'points' (only a +1 per player, no turns).
 // names: '' = no name typed, shown as "Player 1" / "Player 2" in the page's language.
-// target: one per player (different only with a handicap).
+// target: one per player (different only with a handicap); [0, 0] is no limit.
 const DEFAULT_CFG = { mode: 'innings', names: ['', ''], target: [20, 20], limit: 0, equal: true, starter: 0 };
 const MAX_NAME = 24;
 const MISS_GUARD = 600;                 // ms: a second miss this soon after the first one is a double tap
@@ -550,7 +580,7 @@ const bucket = (x, tops, from) => {
 };
 function trackStart(cfg) {
   const [a, b] = cfg.target;
-  const target = a !== b ? 'handicap' : [10, 15, 20, 25, 30, 40, 50].includes(a) ? a : 'custom';
+  const target = !a ? 'none' : a !== b ? 'handicap' : [10, 15, 20, 25, 30, 40, 50].includes(a) ? a : 'custom';
   const limit = !cfg.limit ? 'none' : [25, 30, 40, 50].includes(cfg.limit) ? cfg.limit : 'custom';
   // Points only has no innings: no limit or equal innings to report.
   track(cfg.mode === 'points' ? `game-start/target-${target}/mode-points`
@@ -564,7 +594,8 @@ function trackEnd(st) {
   const innings = st.points ? 'mode-points' : 'innings-' + bucket(st.inn[S.cfg.starter], [10, 20, 30, 40, 50, 75], 1);
   const mins = S.startedAt && S.endedAt ? Math.floor((S.endedAt - S.startedAt) / 60000) : 0;
   const duration = bucket(mins, [9, 19, 29, 44, 59, 89, 119], 0);
-  track(`game-end/${innings}/minutes-${duration}/${st.tie ? 'tie' : 'win'}`, 'Game finished');
+  // ended: finished with "End game", not at the target or the innings limit.
+  track(`game-end/${innings}/minutes-${duration}/${st.tie ? 'tie' : 'win'}${st.ended ? '/ended' : ''}`, 'Game finished');
 }
 window.addEventListener('appinstalled', () => track('app-installed/' + I18N.lang, 'App installed'));
 
@@ -572,8 +603,11 @@ window.addEventListener('appinstalled', () => track('app-installed/' + I18N.lang
 function freshState() {
   return { cfg: structuredClone(DEFAULT_CFG), events: [], gameId: null, startedAt: null, endedAt: null, overClosed: false, history: [] };
 }
-// One target per player. Older saves (and drafts) have a single number for both.
-const toTargets = x => (Array.isArray(x) ? x : [x, x]).slice(0, 2).map(v => Math.min(999, Math.max(1, v | 0 || 20)));
+// One target per player, or [0, 0] for no limit. Older saves (and drafts) have a single number for both.
+const toTargets = x => {
+  const a = (Array.isArray(x) ? x : [x, x]).slice(0, 2);
+  return a[0] === 0 && a[1] === 0 ? [0, 0] : a.map(v => Math.min(999, Math.max(1, v | 0 || 20)));
+};
 function upgrade(s, saved) {
   s.cfg = Object.assign(structuredClone(DEFAULT_CFG), s.cfg);
   s.cfg.target = toTargets(s.cfg.target);
@@ -604,7 +638,9 @@ if (!S) S = freshState();
 /* ---------- Game logic: replay the event log ----------
    Events, with innings: '+' carambola for the player at the table, 'x' miss (end of inning).
    Points only:          '+0' / '+1' a point for player 0 / 1.
-   Both modes:           '-0' / '-1' correction (remove one point from player 0 / 1).
+   Both modes:           '-0' / '-1' correction (remove one point from player 0 / 1),
+                         'e' the game was ended by hand ("End game"): the score as it is, is the result.
+   A target of 0 is no limit: the game only ends at the innings limit or with 'e'.
    st.used: how many events were played (the rest come after the end of the game).
    With trace, st.who lists who was at the table (points only: who scored) for each event. */
 function derive(cfg, events, trace) {
@@ -613,12 +649,10 @@ function derive(cfg, events, trace) {
   const st = { score: [0, 0], runs: [[], []], run: 0, cur: s, inn: [0, 0], over: false, winner: null, tie: false, final: false, used: 0 };
   if (trace) st.who = [];
   st.inn[s] = 1;
-  // The winner has made the larger share of their own target (with equal targets: the higher score).
-  const finish = () => {
+  const finish = () => {                      // the winner: see leader()
     st.over = true;
-    const a = st.score[0] * T[1], b = st.score[1] * T[0];
-    if (a === b) st.tie = true;
-    else st.winner = a > b ? 0 : 1;
+    st.winner = leader(T, st.score);
+    if (st.winner === null) st.tie = true;
   };
   const endInning = () => {
     st.runs[st.cur].push(st.run); st.run = 0;
@@ -634,12 +668,14 @@ function derive(cfg, events, trace) {
     if (trace) st.who.push(st.cur);
     if (e === '+') {
       st.score[st.cur]++; st.run++;
-      if (st.score[st.cur] >= T[st.cur]) {
+      if (T[st.cur] && st.score[st.cur] >= T[st.cur]) {
         if (!cfg.equal || st.cur === o) { st.runs[st.cur].push(st.run); st.run = 0; finish(); }
         else { st.final = true; endInning(); }   // starter reached it: opponent gets a last inning
       }
     } else if (e === 'x') {
       endInning();
+    } else if (e === 'e') {
+      st.runs[st.cur].push(st.run); st.run = 0; st.ended = true; finish();
     } else if (e === '-0' || e === '-1') {
       const p = +e[1];
       if (st.score[p] > 0) {
@@ -656,6 +692,11 @@ function derive(cfg, events, trace) {
   st.avg = [0, 1].map(p => st.inn[p] ? st.score[p] / st.inn[p] : null);
   return st;
 }
+// The winner: the larger share of their own target (with equal targets or no limit: the higher score). null: level.
+function leader(T, score) {
+  const a = score[0] * (T[1] || 1), b = score[1] * (T[0] || 1);
+  return a === b ? null : a > b ? 0 : 1;
+}
 // Points only: no turns, no innings. The first player to reach their own target wins.
 function derivePoints(cfg, events, trace) {
   const T = cfg.target;
@@ -668,8 +709,13 @@ function derivePoints(cfg, events, trace) {
     const p = +e[1];
     if (trace) st.who.push(e[0] === '+' ? p : -1);
     if (e === '+0' || e === '+1') {
-      if (++st.score[p] >= T[p]) { st.over = true; st.winner = p; }
+      if (++st.score[p] >= T[p] && T[p]) { st.over = true; st.winner = p; }
     } else if ((e === '-0' || e === '-1') && st.score[p] > 0) st.score[p]--;
+    else if (e === 'e') {
+      st.over = st.ended = true;
+      st.winner = leader(T, st.score);
+      st.tie = st.winner === null;
+    }
   }
   return st;
 }
@@ -677,10 +723,22 @@ window.__derive = derive; // for tests
 
 // A new configuration for the game in progress may only change what comes next: every event played so far
 // must still count, for the same player. Otherwise (a target or innings limit below what has already been
-// played, equal innings turned off during the last inning…) the game would be rewritten.
-function keepsPast(cfg) {
-  const a = derive(S.cfg, S.events, true), b = derive(cfg, S.events, true);
-  return b.used === S.events.length && a.who.join() === b.who.join();
+// played, equal innings turned off during the last inning…) the game would be rewritten: null.
+// Returns the events of the game under the new configuration. Switching to no limit is always possible:
+// an inning that ended by itself when the breaker reached the old target (equal innings) is kept as a miss.
+function replay(cfg) {
+  const a = derive(S.cfg, S.events, true);
+  let events = S.events, who = a.who;
+  if (!pts() && !cfg.target[0]) {
+    events = []; who = [];
+    S.events.forEach((e, i) => {
+      events.push(e); who.push(a.who[i]);
+      const next = i + 1 < S.events.length ? a.who[i + 1] : a.cur;
+      if (e !== 'x' && next !== a.who[i]) { events.push('x'); who.push(a.who[i]); }
+    });
+  }
+  const b = derive(cfg, events, true);
+  return b.used === events.length && b.who.join() === who.join() ? events : null;
 }
 
 /* ---------- Panels ---------- */
@@ -776,10 +834,17 @@ function undo() {
   lastMissAt = -Infinity;
   buzz(20);
   const who = e.length === 2 ? +e[1] : st.cur;       // '+0', '-1'…: the player is in the event
-  toast(e[0] === '+' ? t('undoPlus', { name: iso(nameOf(who)) }) :
-        e === 'x' ? t('undoMiss', { name: iso(nameOf(who)) }) :
-        t('undoMinus', { name: iso(nameOf(who)) }));
+  if (e !== 'e')                                      // "End game" undone: the summary closes, the game goes on
+    toast(e[0] === '+' ? t('undoPlus', { name: iso(nameOf(who)) }) :
+          e === 'x' ? t('undoMiss', { name: iso(nameOf(who)) }) :
+          t('undoMinus', { name: iso(nameOf(who)) }));
   render();
+}
+// From the settings, during a game: the score as it is becomes the result (undo takes it back).
+function endGame() {
+  if (!confirm(t('confirmEnd'))) return;
+  hideSheet($('#setupOv'));
+  addEvent('e');
 }
 // Same rules as the setup sheet: a name can't be empty or the same as the other player's.
 function rename(p) {
@@ -880,8 +945,10 @@ function render() {
   if (!st.over) S.endedAt = null;
   else if (S.endedAt == null) S.endedAt = Date.now();      // the moment the game ended (kept for the summary)
 
+  const open = !T[0];                                      // no limit: no "/target", "to go" or progress
   document.body.classList.toggle('pts', !!st.points);
-  panelsEl.dataset.d = Math.max(2, String(Math.max(...T)).length);   // digits of the score, for its size
+  document.body.classList.toggle('open', open);
+  panelsEl.dataset.d = Math.max(2, String(Math.max(...(open ? st.score : T))).length);   // digits of the score, for its size
   panels.forEach((P, p) => {
     P.el.classList.toggle('active', !st.over && st.cur === p);
     P.el.classList.toggle('won', st.over && st.winner === p);
@@ -889,20 +956,20 @@ function render() {
     P.plus.disabled = st.over;
     P.pn.textContent = ' ' + nameOf(p);
     P.num.textContent = st.score[p];
-    P.of.textContent = '/' + T[p];
+    P.of.textContent = open ? '' : '/' + T[p];
     const left = Math.max(0, T[p] - st.score[p]);
-    P.left.textContent = left ? t('left', { n: left }) : t('targetReached');
+    P.left.textContent = open ? '' : left ? t('left', { n: left }) : t('targetReached');
     P.run.textContent = p === st.cur && !st.over ? st.run : 0;
     P.high.textContent = st.high[p];
     P.avg.textContent = st.avg[p] === null ? '—' : fmtAvg(st.avg[p]);
     P.inn.textContent = st.inn[p];
-    P.bar.style.width = Math.min(100, st.score[p] / T[p] * 100) + '%';
+    P.bar.style.width = open ? '0%' : Math.min(100, st.score[p] / T[p] * 100) + '%';
     const runs = st.runs[p].map(r => `<span class="${r ? 'pos' : ''}">${r}</span>`);
     if (p === st.cur && !st.over) runs.push(`<span class="now">${st.run}</span>`);
     P.series.innerHTML = runs.length ? runs.join('') : `<span class="hint">${esc(t('seriesHint'))}</span>`;
   });
 
-  $('#metaVal').textContent = T[0] === T[1] ? T[0] : `${T[0]} · ${T[1]}`;
+  $('#metaVal').textContent = open ? '∞' : T[0] === T[1] ? T[0] : `${T[0]} · ${T[1]}`;
   $('#innChip').hidden = !!st.points;
   $('#innVal').textContent = st.inn[s] + (cfg.limit ? `/${cfg.limit}` : '');
 
@@ -1014,25 +1081,32 @@ const syncLimit = bindChips($('#limitChips'), $('#limitIn'), 'limit', Number);
 const syncEqual = bindChips($('#equalChips'), null, 'equal', v => v === '1');
 const syncStarter = bindChips($('#starterChips'), null, 'starter', Number);
 // Points only has no turns: who breaks, the innings limit and equal innings don't apply.
-function syncModeFields() {
-  for (const id of ['#starterField', '#limitField', '#equalField']) $(id).hidden = draft.mode === 'points';
+// No limit: no handicap, and no equal innings either (they only matter once someone reaches the target).
+const openDraft = () => !draft.hc && !draft.target[0];
+function syncFields() {
+  const points = draft.mode === 'points';
+  $('#starterField').hidden = $('#limitField').hidden = points;
+  $('#equalField').hidden = points || openDraft();
+  $('#hcRow').hidden = openDraft();
 }
-$('#modeChips').addEventListener('click', syncModeFields);
+$('#modeChips').addEventListener('click', syncFields);
 
 // Target: the chips (or "Other") set both players' target; with the handicap on, each player has their own.
 const tChips = $('#targetChips'), tIn = $('#targetIn'), hcBtn = $('#hcBtn'), tIns = [$('#t0'), $('#t1')];
 function syncTarget() {
   const [a, b] = draft.target, chips = [...tChips.querySelectorAll('button')];
-  chips.forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.v === a && a === b)));
+  chips.forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.v === a && a === b && (a > 0 || !draft.hc))));
   if (document.activeElement !== tIn) tIn.value = draft.hc || chips.some(c => +c.dataset.v === a) ? '' : a;
   hcBtn.setAttribute('aria-pressed', String(draft.hc));
   $('#targetField').classList.toggle('hc-on', draft.hc);
   $('#hcIns').hidden = !draft.hc;
   tIns.forEach((el, i) => { if (document.activeElement !== el) el.value = draft.target[i] || ''; });
+  syncFields();
 }
 tChips.addEventListener('click', ev => {
   const c = ev.target.closest('button'); if (!c) return;
   draft.target = [+c.dataset.v, +c.dataset.v];
+  if (!draft.target[0]) draft.hc = false;                   // no limit: one (missing) target for both
   tIns.forEach(el => el.classList.remove('bad'));
   syncTarget();
 });
@@ -1082,7 +1156,7 @@ function openSetup(carried) {
   $('#n0').value = draft.names[0]; $('#n1').value = draft.names[1];
   tIns.forEach(el => el.classList.remove('bad'));
   hideCfgErr();
-  syncNames(); syncTarget(); syncLimit(); syncEqual(); syncStarter(); syncMode(); syncModeFields();
+  syncNames(); syncTarget(); syncLimit(); syncEqual(); syncStarter(); syncMode(); syncFields();
   // The mode and who breaks can't change in the middle of a game (Save keeps them): only for a new one.
   $('#modeChips').querySelectorAll('button').forEach(b => { b.disabled = inProgress; });
   $('#starterChips').querySelectorAll('button').forEach(b => { b.disabled = inProgress; });
@@ -1092,6 +1166,7 @@ function openSetup(carried) {
   start.textContent = inProgress ? t('startNew') : t('start');
   start.classList.toggle('primary', !inProgress);
   $('#applyBtn').hidden = !inProgress;
+  $('#endBtn').hidden = !inProgress;
   $('#closeSetup').hidden = !S.gameId;
   $('#setupX').hidden = !S.gameId;
   $('#setupBtns').classList.toggle('sticky', !S.gameId);
@@ -1134,7 +1209,8 @@ function closeSetup() { hideSheet($('#setupOv')); render(); }
 function closeOver() { S.overClosed = true; render(); }
 function readDraft() {
   const names = [$('#n0').value.trim(), $('#n1').value.trim()].map(n => n.slice(0, MAX_NAME));
-  const target = draft.hc ? draft.target.map(v => Math.min(999, v | 0)) : [0, 0].map(() => Math.min(999, Math.max(1, draft.target[0] | 0)));
+  const one = draft.target[0] === 0 ? 0 : Math.min(999, Math.max(1, draft.target[0] | 0));   // 0: no limit
+  const target = draft.hc ? draft.target.map(v => Math.min(999, v | 0)) : [one, one];
   return { mode: draft.mode === 'points' ? 'points' : 'innings', names, target, limit: Math.max(0, draft.limit | 0), equal: draft.equal, starter: draft.starter, hc: draft.hc };
 }
 const cfgOf = d => ({ mode: d.mode, names: d.names, target: d.target, limit: d.limit, equal: d.equal, starter: d.starter });
@@ -1171,9 +1247,10 @@ $('#applyBtn').addEventListener('click', () => {
   const d = readDraft();
   if (!namesOk(d) || !targetsOk(d)) return;
   const cfg = { ...cfgOf(d), mode: S.cfg.mode, starter: S.cfg.starter };   // keep the mode and who broke, keep the score
-  if (!keepsPast(cfg)) {
+  const events = replay(cfg);
+  if (!events) {
     // Show the error under the setting that is too low (the first one, if more than one is).
-    const field = ['target', 'limit', 'equal'].find(k => !keepsPast({ ...S.cfg, [k]: cfg[k] })) || 'target';
+    const field = ['target', 'limit', 'equal'].find(k => !replay({ ...S.cfg, [k]: cfg[k] })) || 'target';
     const err = $('#cfgErr');
     $(`#${field}Field`).append(err);
     err.hidden = false;
@@ -1182,8 +1259,10 @@ $('#applyBtn').addEventListener('click', () => {
     return;
   }
   S.cfg = cfg;
+  S.events = events;
   closeSetup(); toast(t('saved'));
 });
+$('#endBtn').addEventListener('click', endGame);
 $('#closeSetup').addEventListener('click', closeSetup);
 $('#setupX').addEventListener('click', closeSetup);
 $('#clearHist').addEventListener('click', () => {

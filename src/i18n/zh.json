@@ -90,6 +90,8 @@
     "errOne": "还缺一位选手的名字。",
     "errSame": "两位选手的名字不能相同。",
     "confirmNew": "要开始新比赛吗？当前比分将会丢失。",
+    "endGame": "结束比赛",
+    "confirmEnd": "要现在结束比赛吗？当前比分将作为最终结果。",
     "saved": "更改已保存",
     "confirmClear": "要清除全部对战记录吗？",
     "breaksToast": "{name} 开球",

@@ -90,6 +90,8 @@
     "errOne": "One player's name is missing.",
     "errSame": "The two players need different names.",
     "confirmNew": "Start a new game? The current score will be lost.",
+    "endGame": "End game",
+    "confirmEnd": "End the game now? The current score will be the final result.",
     "saved": "Changes saved",
     "confirmClear": "Delete the whole game history?",
     "breaksToast": "{name} breaks",
