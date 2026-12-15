@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- Source of src/static/og-image.png (1200×630). Regenerate with: node scripts/render-images.mjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+:root{
+  --bg:#0a1216; --panel:#13232c; --panel2:#0f1b22; --line:#223a46;
+  --cloth:#19a5dc; --cloth-d:#0e7fae; --text:#eef5f8; --muted:#88a3af;
+  --white:#f3efe2; --yellow:#f5c12e; --red:#e0412d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{
+  font-family:"Noto Sans","Liberation Sans",system-ui,sans-serif;color:var(--text);
+  background:
+    radial-gradient(700px 520px at 88% 30%, rgb(25 165 220 / .30), transparent 70%),
+    radial-gradient(520px 420px at 6% 100%, rgb(25 165 220 / .12), transparent 70%),
+    var(--bg);
+  position:relative;
+}
+.ball{border-radius:50%;flex:none;box-shadow:inset -6px -8px 12px rgb(0 0 0 / .35)}
+.w{background:radial-gradient(circle at 35% 30%,#fff,var(--white) 55%,#cbc3ad)}
+.y{background:radial-gradient(circle at 35% 30%,#fff3b0,var(--yellow) 55%,#c38c0c)}
+.r{background:radial-gradient(circle at 35% 30%,#ffb19f,var(--red) 55%,#99220f)}
+
+.copy{position:absolute;left:76px;top:70px;width:640px}
+.balls{display:flex;gap:10px;margin-bottom:34px}
+.balls .ball{width:46px;height:46px}
+h1{font-size:82px;line-height:.98;font-weight:900;letter-spacing:-.025em}
+h1 span{color:var(--cloth)}
+.tag{font-size:31px;line-height:1.3;color:var(--muted);margin-top:24px;font-weight:400}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.pills b{font-size:22px;font-weight:700;padding:9px 18px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--text)}
+.url{position:absolute;left:76px;bottom:58px;font-size:30px;font-weight:700;color:var(--cloth);letter-spacing:.01em}
+
+/* Phone mock-up of the scoreboard */
+.phone{position:absolute;right:92px;top:46px;width:330px;height:640px;border-radius:44px;background:#05090b;padding:12px;
+  box-shadow:0 30px 80px rgb(0 0 0 / .55),0 0 0 2px #1d313b;transform:rotate(4deg)}
+.screen{width:100%;height:100%;border-radius:34px;background:var(--bg);overflow:hidden;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;gap:6px;align-items:center}
+.chip{font-size:13px;color:var(--muted);padding:6px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.chip b{color:var(--text);font-size:15px}
+.panel{border-radius:18px;background:var(--panel2);border:2px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.panel.on{background:var(--panel);border-color:var(--cloth);box-shadow:0 0 0 4px rgb(25 165 220 / .16)}
+.panel.off{opacity:.72}
+.head{display:flex;align-items:center;gap:8px}
+.head .ball{width:18px;height:18px}
+.nm{font-size:17px;font-weight:700}
+.badge{font-size:10px;font-weight:800;letter-spacing:.08em;color:#04212e;background:var(--cloth);padding:3px 7px;border-radius:999px}
+.minus{margin-left:auto;font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-weight:700}
+.body{display:flex;justify-content:space-between;align-items:flex-end}
+.num{font-size:74px;font-weight:900;line-height:.86;letter-spacing:-.03em}
+.of{font-size:19px;color:var(--muted);font-weight:700}
+.stats{display:grid;grid-template-columns:auto auto;gap:4px 14px;text-align:right}
+.stats i{display:block;font-style:normal;font-size:9px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.stats b{font-size:16px}
+.prog{height:5px;border-radius:3px;background:var(--line)}
+.prog i{display:block;height:100%;border-radius:3px;background:var(--cloth)}
+.series{display:flex;gap:4px}
+.series s{text-decoration:none;min-width:22px;height:22px;padding:0 5px;border-radius:7px;background:var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--text)}
+.series s.z{color:var(--muted)}
+.series s.now{background:var(--cloth);color:#04212e}
+.plus{height:92px;border-radius:16px;background:linear-gradient(180deg,var(--cloth),var(--cloth-d));box-shadow:0 5px 0 #0a5f84;display:flex;align-items:center;justify-content:center;gap:10px;font-size:40px;font-weight:900;color:#fff;margin-bottom:4px}
+.plus small{font-size:17px;font-weight:700;opacity:.9}
+.miss{height:58px;border-radius:16px;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.miss span{color:var(--cloth);margin-left:6px}
+</style>
+</head>
+<body>
+<div class="copy">
+  <div class="balls"><span class="ball w"></span><span class="ball y"></span><span class="ball r"></span></div>
+  <h1>Carom<br><span>Scoreboard</span></h1>
+  <p class="tag">Free three-cushion billiards score counter for your phone. Works offline.</p>
+  <div class="pills"><b>Innings</b><b>High run</b><b>Average</b><b>14 languages</b></div>
+</div>
+<div class="url">caromscoreboard.com</div>
+
+<div class="phone"><div class="screen">
+  <div class="bar"><span class="chip">Target <b>30</b></span><span class="chip">Inning <b>17</b></span></div>
+  <div class="panel on">
+    <div class="head"><span class="ball w"></span><span class="nm">Player 1</span><span class="badge">AT TABLE</span><span class="minus">−1</span></div>
+    <div class="body">
+      <div><span class="num">24</span><span class="of">/30</span></div>
+      <div class="stats"><div><i>Run</i><b>3</b></div><div><i>High run</i><b>6</b></div><div><i>Average</i><b>1.412</b></div><div><i>Innings</i><b>17</b></div></div>
+    </div>
+    <div class="prog"><i style="width:80%"></i></div>
+    <div class="series"><s>2</s><s class="z">0</s><s>1</s><s>6</s><s class="z">0</s><s>2</s><s>1</s><s class="now">3</s></div>
+    <div class="plus">+1 <small>carom</small></div>
+  </div>
+  <div class="panel off">
+    <div class="head"><span class="ball y"></span><span class="nm">Player 2</span><span class="minus">−1</span></div>
+    <div class="body">
+      <div><span class="num">19</span><span class="of">/30</span></div>
+      <div class="stats"><div><i>Run</i><b>0</b></div><div><i>High run</i><b>5</b></div><div><i>Average</i><b>1.188</b></div><div><i>Innings</i><b>16</b></div></div>
+    </div>
+  </div>
+  <div class="miss">Miss · <span>Player 2</span>&nbsp;to play</div>
+</div></div>
+</body>
+</html>
