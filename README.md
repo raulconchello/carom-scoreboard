@@ -1,32 +1,187 @@
-# carom-scoreboard
+# Carom Scoreboard
 
-Phone-first scoreboard for carom billiards (three-cushion, one-cushion, straight rail…).
-The interface is in Spanish. It is a single static page (`public/index.html`) with no
-dependencies, plus a small service worker so the page still reloads if the server drops.
+A free scoreboard for carom billiards (three-cushion, one-cushion, straight rail, balkline…),
+built for the phone. It runs in the browser, needs no account or app store, and works offline.
+
+**https://caromscoreboard.com** · available in 14 languages
+
+The site is plain static HTML, CSS and JavaScript with no framework and no runtime dependencies.
+The only third-party script is GoatCounter's `count.js`, for anonymous visit counts. A small Node
+script with no dependencies builds one page per language from a single template.
 
 ## Features
 
-- Asks for both players' names (white ball / yellow ball) and who breaks before the game starts.
-- Big **+1 carambola** button for the player at the table, **Fallo** to end the inning,
-  **Deshacer** (undo) and a **−1** correction per player.
-- Target score (10–50 or any number), optional innings limit, and equal innings:
-  if the player who broke reaches the target, the opponent gets one last inning.
-- Innings, current run, high run, average and the run of every inning.
-- Game-over summary, rematch (the other player breaks) and a head-to-head history.
-- Everything is stored in the browser's `localStorage`: reloading never loses the game.
-- Keeps the screen awake while scoring (needs HTTPS).
+- Asks for both players' names (white ball / yellow ball) and who breaks.
+- A big **+1** button for the player at the table, one tap to end the inning on a miss,
+  **undo**, and a **−1** correction for each player.
+- Any target score, an optional innings limit, and equal innings: if the player who broke reaches
+  the target, the opponent gets one last inning to tie.
+- Innings, current run, high run and average for both players, plus the run of every inning.
+- Game summary, rematch (the other player breaks) and a head-to-head record.
+- Everything is saved in the browser's `localStorage`, so a reload never loses the game.
+- Keeps the screen awake while scoring, can be installed to the home screen (web app manifest),
+  and works offline through a service worker.
+- Full right-to-left layout for Arabic. Numbers and dates follow each language's locale.
 
-## Running it
+## Languages
 
-Serve the `public/` folder with any static web server and open it on the phone, for example:
+| Code | Language | URL |
+| --- | --- | --- |
+| `en` | English (default, also `x-default`) | `/` |
+| `es` | Español | `/es/` |
+| `fr` | Français | `/fr/` |
+| `nl` | Nederlands | `/nl/` |
+| `de` | Deutsch | `/de/` |
+| `it` | Italiano | `/it/` |
+| `pt` | Português | `/pt/` |
+| `tr` | Türkçe | `/tr/` |
+| `ko` | 한국어 | `/ko/` |
+| `vi` | Tiếng Việt | `/vi/` |
+| `ja` | 日本語 | `/ja/` |
+| `zh` | 简体中文 (`zh-Hans`) | `/zh/` |
+| `el` | Ελληνικά | `/el/` |
+| `ar` | العربية (right to left) | `/ar/` |
 
-```bash
-python3 -m http.server 8091 --directory public
+Each language page has its own title, description, canonical URL, `hreflang` links to all the
+others, Open Graph/Twitter tags, JSON-LD (`WebApplication`) and an indexable about/how-to/FAQ
+section in the setup sheet. The setup sheet has a language picker. Switching language keeps the
+current game.
+
+On the first visit to `/`, visitors whose browser prefers another supported language are sent to
+that language's page. Once someone picks a language in the picker, that choice wins
+(it is stored in `localStorage` under `carom.lang`).
+
+## Project layout
+
+```
+src/
+  template.html       the app: markup, CSS and JS, with {{placeholders}} for the build
+  i18n/<lang>.json    one dictionary per language (UI, runtime strings, SEO and FAQ text)
+  site.json           site URL, language list, GoatCounter endpoint, colours
+  sw.js               service worker (the build fills in the precache list)
+  static/             icons, favicon and og-image.png, copied as they are
+  images/og-image.html  source of the social sharing image
+scripts/
+  build.mjs           src/ → dist/ (no dependencies)
+  serve.mjs           tiny static server for dist/ (127.0.0.1 by default)
+  render-images.mjs   regenerates the icons and og-image.png with headless Chromium
+  playwright.mjs      finds Playwright for the two dev scripts above
+tests/
+  smoke.mjs           end-to-end smoke test of the built site
+.github/workflows/pages.yml   build and deploy to GitHub Pages
 ```
 
-Then open `http://<your-computer>:8091/` from a phone on the same network or tailnet.
-Over plain HTTP everything works except keeping the screen awake and the offline cache,
-which browsers only allow on HTTPS (for example behind `tailscale serve` or any static host).
+## Build and run
+
+Needs Node 20 or newer. There is nothing to install for the site itself.
+
+```bash
+node scripts/build.mjs          # writes dist/
+node scripts/serve.mjs          # http://127.0.0.1:8080/ (options: --port 8091 --host 127.0.0.1)
+```
+
+The build checks every dictionary against `en.json`. It fails if a key is missing or extra, a
+string is empty, a `{placeholder}` is missing, a plural form does not match the language's plural
+rules, or the template uses a key that does not exist. No string falls back to another language.
+
+`dist/` contains one `index.html` and `manifest.webmanifest` per language (English at the root,
+the others in `/<lang>/`), plus `404.html`, `sitemap.xml` (with `xhtml:link` alternates),
+`robots.txt`, `CNAME`, `sw.js`, the icons and the Open Graph image.
+
+Keeping the screen awake and the offline cache only work over HTTPS (or on `localhost`/`127.0.0.1`).
+
+## Tests
+
+`tests/smoke.mjs` serves `dist/` on `127.0.0.1` and drives it with Playwright and Chromium at a
+360×780 phone viewport. It covers:
+
+- the SEO tags, manifests, sitemap, robots.txt and 404 page of every language;
+- a layout check on every page;
+- full games in Spanish, English, Arabic and Korean, including the RTL checks;
+- the root redirect, analytics events (never containing player names), and the site working with
+  analytics blocked and offline.
+
+GoatCounter is never contacted: the script and endpoint are replaced with local fakes.
+
+```bash
+npm test            # = node scripts/build.mjs && node tests/smoke.mjs
+```
+
+Playwright is only a dev tool and is not in this repo. If it is not resolvable from the project,
+point to an installed copy and, optionally, to a system Chromium:
+
+```bash
+PLAYWRIGHT_MODULE=/path/to/node_modules/playwright CHROMIUM_PATH=/usr/bin/chromium node tests/smoke.mjs
+```
+
+Other options: `SCREENSHOTS_DIR=/some/folder` saves screenshots of every language, and
+`FLOW_LANGS=es,en` picks which languages get the full game flow.
+
+## Images
+
+The icons (`icon.svg`, 192/512 PNG, maskable 192/512, `apple-touch-icon.png`, `favicon.ico`) and
+the 1200×630 `og-image.png` are committed in `src/static/`. After changing the artwork in
+`scripts/render-images.mjs` or `src/images/og-image.html`, regenerate them with:
+
+```bash
+node scripts/render-images.mjs
+```
+
+## Adding a language
+
+1. Copy `src/i18n/en.json` to `src/i18n/<code>.json` and translate every value. Fill in `meta`
+   (`hreflang`, `locale`, `numLocale`, `dir`, `ogLocale`). Plural objects must use exactly the
+   categories of `Intl.PluralRules(<locale>)`.
+2. Add the code to `languages` in `src/site.json`.
+3. Run `node scripts/build.mjs`. It lists anything missing.
+
+## Deployment
+
+`.github/workflows/pages.yml` builds `dist/` and deploys it to GitHub Pages on every push to `main`
+(it can also be started by hand). It uses `actions/upload-pages-artifact` and
+`actions/deploy-pages`. Set these once in the repository settings:
+
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+2. **Settings → Pages → Custom domain:** `caromscoreboard.com`, then turn on **Enforce HTTPS**.
+   The build also writes `dist/CNAME`.
+3. At the DNS provider, point the apex domain to GitHub Pages (`A`/`AAAA` records, or
+   `ALIAS`/`ANAME`), and optionally `www` with a `CNAME` to `<user>.github.io`.
+
+The site URL lives in `src/site.json` (`url`). Canonical links, `hreflang`, Open Graph, the
+sitemap and `CNAME` all come from it.
+
+## Analytics
+
+The site uses [GoatCounter](https://www.goatcounter.com/), which is open source, sets no cookies
+and stores no personal data. The endpoint is a single constant in `src/site.json`:
+
+```json
+"goatcounter": "https://caromscoreboard.goatcounter.com/count"
+```
+
+Set it to an empty string to turn analytics off (and update the `privacy` text in the
+dictionaries). `count.js` is loaded with `async`, so it never blocks the page, and it is skipped
+on a page that is redirecting to another language. The app works the same if the script is
+blocked or offline: events wait in a small queue and are dropped if the script never loads.
+
+GoatCounter counts page views. The app also sends these custom events, made only from fixed
+words and bucketed numbers:
+
+| Event path | When |
+| --- | --- |
+| `game-start/target-{10…50\|custom}/limit-{none\|25…50\|custom}/equal-{on\|off}` | a game starts |
+| `game-end/innings-{1-10\|…\|76+}/minutes-{0-9\|…\|120+}/{win\|tie}` | a game ends (once per game) |
+| `rematch` | rematch from the game-over screen |
+| `language-switch/{from}-to-{to}` | language changed in the picker |
+| `app-installed/{lang}` | the browser reports the app was installed |
+
+Player names and any other text typed into the app are **never** sent.
+
+## Privacy
+
+There are no cookies and no accounts. Player names, scores and history stay in the browser's
+`localStorage` on the device. Only the anonymous counts described above leave it. Every page says
+this in its own language in the setup sheet.
 
 ## License
 
